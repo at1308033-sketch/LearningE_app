@@ -55,6 +55,10 @@
     <string name="login_show_password">Hiện mật khẩu</string>
     <string name="login_submit">Đăng nhập</string>
     <string name="login_no_account">Chưa có tài khoản?</string>
+    <string name="login_guest_button">Trải nghiệm ngay không cần tài khoản →</string>
+    <string name="me_guest_title">Chế độ Khách</string>
+    <string name="me_guest_subtitle">Đăng nhập để lưu chuỗi ngày (streak), đồng bộ dữ liệu và tham gia bảng xếp hạng.</string>
+    <string name="me_guest_action">Đăng ký / Đăng nhập</string>
     <string name="login_error_password_empty">Vui lòng nhập mật khẩu</string>
     <string name="login_locked">Thử lại sau %1$d giây</string>
 
@@ -499,6 +503,9 @@
     <string name="quiz_retry">Làm lại</string>
     <string name="quiz_back_to_practice">Về luyện tập</string>
     <string name="quiz_too_few_words">Cần ít nhất 2 từ để quiz</string>
+    <string name="quiz_feedback_correct">Chính xác!</string>
+    <string name="quiz_feedback_wrong_prefix">Đáp án đúng là:</string>
+    <string name="quiz_speak_hint">Nghe phát âm</string>
 
     <!-- T-052 Nhắc học -->
     <string name="reminder_notif_title">Đến giờ học rồi! 📚</string>

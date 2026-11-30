@@ -24,6 +24,47 @@
             android:textColor="@color/on_hero" />
     </LinearLayout>
 
+    <!-- Guest Mode Banner -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_me_guest"
+        style="@style/Widget.LearningE.Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_4"
+        android:layout_marginTop="@dimen/space_4"
+        android:visibility="gone"
+        app:cardBackgroundColor="@color/surface_variant">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/space_4">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/me_guest_title"
+                android:textAppearance="@style/TextAppearance.LearningE.TitleM" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_1"
+                android:text="@string/me_guest_subtitle"
+                android:textAppearance="@style/TextAppearance.LearningE.BodyM"
+                android:textColor="@color/on_surface_variant" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_me_login"
+                style="@style/Widget.LearningE.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:text="@string/me_guest_action" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
     <com.google.android.material.card.MaterialCardView
         style="@style/Widget.LearningE.Card"
         android:layout_width="match_parent"

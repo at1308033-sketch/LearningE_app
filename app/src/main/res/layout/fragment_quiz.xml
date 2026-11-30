@@ -74,20 +74,37 @@
                     android:orientation="vertical"
                     android:padding="@dimen/space_4">
 
-                    <TextView
-                        android:id="@+id/tv_quiz_term"
-                        android:layout_width="match_parent"
+                    <LinearLayout
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:textAppearance="@style/TextAppearance.LearningE.Headline"
-                        tools:text="abandon" />
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_quiz_term"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:textAppearance="@style/TextAppearance.LearningE.Headline"
+                            tools:text="abandon" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_quiz_speak"
+                            style="@style/Widget.LearningE.IconButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_2"
+                            android:contentDescription="@string/quiz_speak_hint"
+                            app:icon="@drawable/ic_volume"
+                            app:iconTint="@color/primary" />
+                    </LinearLayout>
 
                     <TextView
                         android:id="@+id/tv_quiz_reading"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:layout_marginTop="@dimen/space_2"
+                        android:layout_marginTop="@dimen/space_1"
                         android:textAppearance="@style/TextAppearance.LearningE.BodyM"
                         android:textColor="@color/on_surface_variant"
                         android:visibility="gone"
@@ -102,6 +119,41 @@
                 android:layout_height="wrap_content"
                 android:clipChildren="false"
                 android:orientation="vertical" />
+
+            <!-- Feedback / Explanation card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_quiz_feedback"
+                style="@style/Widget.LearningE.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/surface_variant">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_3">
+
+                    <TextView
+                        android:id="@+id/tv_quiz_feedback_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.LearningE.BodyM"
+                        android:textStyle="bold"
+                        tools:text="Đáp án đúng là: mẹ" />
+
+                    <TextView
+                        android:id="@+id/tv_quiz_feedback_example"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_1"
+                        android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                        android:textColor="@color/on_surface_variant"
+                        tools:text="Ví dụ: My mother is a teacher." />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

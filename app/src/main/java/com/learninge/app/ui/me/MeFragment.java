@@ -30,6 +30,16 @@ public class MeFragment extends BaseFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         FragmentMeBinding binding = FragmentMeBinding.bind(view);
         padStatusBar(binding.headerMe);
+
+        boolean signedIn = services().sessionStore().isSignedIn();
+        binding.cardMeGuest.setVisibility(signedIn ? View.GONE : View.VISIBLE);
+        binding.rowChangePassword.setVisibility(signedIn ? View.VISIBLE : View.GONE);
+        binding.rowSessions.setVisibility(signedIn ? View.VISIBLE : View.GONE);
+
+        binding.btnMeLogin.setOnClickListener(v -> {
+            startActivity(com.learninge.app.ui.auth.AuthActivity.newTask(requireContext(), null));
+        });
+
         binding.rowProgress.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(NavMainDirections.actionGlobalProgress()));
         binding.rowSync.setOnClickListener(v -> NavHostFragment.findNavController(this)
