@@ -58,8 +58,14 @@ public class LoginFragment extends AuthFormFragment {
         binding.btnForgotPassword.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(LoginFragmentDirections.actionLoginToForgotPassword()));
         binding.btnGuestMode.setOnClickListener(v -> {
-            startActivity(new android.content.Intent(requireContext(), com.learninge.app.ui.main.MainActivity.class));
-            requireActivity().finish();
+            binding.btnGuestMode.setEnabled(false);
+            services().executors().dbWrite().execute(() -> {
+                services().authService().enterGuestMode();
+                requireActivity().runOnUiThread(() -> {
+                    startActivity(new android.content.Intent(requireContext(), com.learninge.app.ui.main.MainActivity.class));
+                    requireActivity().finish();
+                });
+            });
         });
         binding.btnAbout.setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.about_title)

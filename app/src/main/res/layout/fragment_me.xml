@@ -1,41 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
-    android:orientation="vertical">
+    android:fillViewport="true">
 
     <LinearLayout
-        android:id="@+id/header_me"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_hero_brand"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/space_4"
-        android:paddingTop="@dimen/space_5"
-        android:paddingBottom="40dp">
+        android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/tv_me_title"
+        <LinearLayout
+            android:id="@+id/header_me"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/tab_me"
-            android:textAppearance="@style/TextAppearance.LearningE.Headline"
-            android:textColor="@color/on_hero"
-            android:textStyle="bold" />
-    </LinearLayout>
+            android:background="@drawable/bg_hero_brand"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_4"
+            android:paddingTop="@dimen/space_5"
+            android:paddingBottom="52dp">
 
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+            <TextView
+                android:id="@+id/tv_me_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/tab_me"
+                android:textAppearance="@style/TextAppearance.LearningE.Headline"
+                android:textColor="@color/on_hero"
+                android:textStyle="bold" />
+        </LinearLayout>
 
+        <!-- Container with negative top margin overlapping the header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="-36dp"
             android:orientation="vertical"
-            android:paddingBottom="@dimen/space_5">
+            android:paddingBottom="@dimen/space_6">
 
             <!-- Guest Mode Banner -->
             <com.google.android.material.card.MaterialCardView
@@ -44,7 +46,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/space_4"
-                android:layout_marginTop="-24dp"
                 android:layout_marginBottom="@dimen/space_3"
                 android:visibility="gone"
                 app:cardCornerRadius="20dp"
@@ -90,7 +91,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/space_4"
-                android:layout_marginTop="-24dp"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="4dp"
                 app:strokeWidth="0dp">
@@ -153,5 +153,5 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-</LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

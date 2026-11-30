@@ -62,6 +62,15 @@ public class AuthService {
     }
 
     /**
+     * Kích hoạt chế độ Khách: tạo tài khoản cục bộ để học offline không cần mạng/đăng nhập.
+     */
+    public User enterGuestMode() {
+        User guest = accounts.ensureGuestUser(clock.millis());
+        session.enterGuest(guest.id());
+        return guest;
+    }
+
+    /**
      * Thu hồi token và xóa dữ liệu người dùng trên máy (BR-073). Nơi gọi phải đẩy hết hoặc hỏi người dùng trước.
      */
     public Result<Void> logout() {

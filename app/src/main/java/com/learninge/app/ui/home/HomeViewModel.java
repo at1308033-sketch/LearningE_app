@@ -46,6 +46,9 @@ public class HomeViewModel extends BaseViewModel {
 
     void load() {
         services.executors().dbRead().execute(() -> {
+            if (!services.sessionStore().hasSession()) {
+                services.authService().enterGuestMode();
+            }
             today.postValue(services.progressService().today());
             Result<Leaderboard> cached = services.leaderboardService().cached();
             int rank = cached.isOk() && cached.value.weekStart().equals(XpRules.weekStart(services.clock().instant()))
