@@ -35,7 +35,7 @@ public class SplashViewModel extends ViewModel {
             if (!seed.isOk()) {
                 state.postValue(State.SEED_FAILED);
             } else {
-                state.postValue(services.sessionStore().isSignedIn() ? State.SIGNED_IN : State.SIGNED_OUT);
+                state.postValue(services.sessionStore().hasSession() ? State.SIGNED_IN : State.SIGNED_OUT);
             }
         });
     }

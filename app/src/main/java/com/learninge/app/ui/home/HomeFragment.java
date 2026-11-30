@@ -80,7 +80,9 @@ public class HomeFragment extends BaseFragment {
         binding.tvMinutes.setText(hasCards ? getString(R.string.home_minutes, today.estimatedMinutes())
                 : getString(R.string.home_nothing_due));
         binding.tvDue.setText(getString(R.string.home_due, today.due()));
+        binding.tvDue.setVisibility(today.due() > 0 ? View.VISIBLE : View.GONE);
         binding.tvNewWords.setText(getString(R.string.home_new_words, today.newWords()));
+        binding.tvNewWords.setVisibility(today.newWords() > 0 ? View.VISIBLE : View.GONE);
         binding.tvGoal.setText(getString(R.string.home_goal, today.learnedToday(), today.dailyGoal()));
         binding.piGoal.setMax(today.dailyGoal());
         binding.piGoal.setProgress(Math.min(today.learnedToday(), today.dailyGoal()));

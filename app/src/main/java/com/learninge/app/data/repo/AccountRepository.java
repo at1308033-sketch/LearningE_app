@@ -32,6 +32,43 @@ public final class AccountRepository {
         syncState = new SyncStateDao(database);
     }
 
+    public static final String GUEST_UUID = "guest";
+    public static final String GUEST_EMAIL = "guest@learninge.local";
+    public static final String GUEST_NAME = "Khách";
+
+    /**
+     * Tạo hoặc lấy tài khoản Khách dùng cục bộ (không cần đăng nhập, hỗ trợ học offline).
+     */
+    public User ensureGuestUser(long now) {
+        SQLiteDatabase db = database.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            User existing = users.findByServerUuid(GUEST_UUID);
+            if (existing != null) {
+                db.setTransactionSuccessful();
+                return existing;
+            }
+            long userId = users.save(GUEST_UUID, GUEST_EMAIL, "guest", GUEST_NAME, now);
+            settings.insertDefaults(userId);
+            syncState.insertIfAbsent(userId);
+            ContentValues values = new ContentValues();
+            values.put(Sync.UUID, NotebookId.of(GUEST_UUID));
+            values.put(Decks.OWNER_USER_ID, userId);
+            values.put(Decks.NAME, NOTEBOOK_NAME);
+            values.put(Decks.NAME_NORM, TextNormalizer.normalize(NOTEBOOK_NAME));
+            values.put(Decks.LANGUAGE_CODE, "en");
+            values.put(Decks.IS_DEFAULT, 1);
+            values.put(Decks.CREATED_AT, now);
+            values.put(Sync.UPDATED_AT, now);
+            values.put(Sync.DIRTY, 0);
+            db.insertWithOnConflict(Decks.TABLE, null, values, SQLiteDatabase.CONFLICT_IGNORE);
+            db.setTransactionSuccessful();
+            return users.findById(userId);
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     /**
      * Lưu tài khoản vừa đăng nhập. Dữ liệu của tài khoản khác trên máy bị xóa (BR-059, đã hỏi người dùng trước đó).
      */

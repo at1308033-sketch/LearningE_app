@@ -76,7 +76,14 @@ public class ProgressService {
             User user = users.findById(userId);
             Settings config = settings.find(userId);
             if (user == null || config == null) {
-                return Result.error(ErrorCode.NOT_FOUND);
+                user = users.findLast();
+                if (user != null) {
+                    config = settings.find(user.id());
+                    userId = user.id();
+                }
+                if (user == null || config == null) {
+                    return Result.error(ErrorCode.NOT_FOUND);
+                }
             }
             Long deckId = progress.findLastDeckId(userId);
             DeckSummary lastDeck = deckId == null ? null : decks.findSummary(userId, today.toString(), deckId);

@@ -11,6 +11,7 @@ public final class SessionStore {
 
     private static final String FILE = "session";
     private static final String KEY_USER_ID = "user_id";
+    private static final String KEY_IS_GUEST = "is_guest";
 
     private final Context context;
 
@@ -23,15 +24,27 @@ public final class SessionStore {
     }
 
     public boolean isSignedIn() {
+        return userId() != NO_USER && !isGuest();
+    }
+
+    public boolean isGuest() {
+        return prefs().getBoolean(KEY_IS_GUEST, false);
+    }
+
+    public boolean hasSession() {
         return userId() != NO_USER;
     }
 
     public void signIn(long userId) {
-        prefs().edit().putLong(KEY_USER_ID, userId).apply();
+        prefs().edit().putLong(KEY_USER_ID, userId).putBoolean(KEY_IS_GUEST, false).apply();
+    }
+
+    public void enterGuest(long guestUserId) {
+        prefs().edit().putLong(KEY_USER_ID, guestUserId).putBoolean(KEY_IS_GUEST, true).apply();
     }
 
     public void signOut() {
-        prefs().edit().remove(KEY_USER_ID).apply();
+        prefs().edit().remove(KEY_USER_ID).remove(KEY_IS_GUEST).apply();
     }
 
     private SharedPreferences prefs() {
