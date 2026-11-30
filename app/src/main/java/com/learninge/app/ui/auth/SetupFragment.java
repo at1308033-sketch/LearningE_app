@@ -106,5 +106,6 @@ public class SetupFragment extends BaseFragment {
                             ? binding.etReminderTime.getText().toString() : "08:00");
         }
         editor.apply();
+        com.learninge.app.reminder.ReminderScheduler.reschedule(requireContext());
     }
 }

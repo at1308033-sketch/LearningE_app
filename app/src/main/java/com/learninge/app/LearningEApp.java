@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.StrictMode;
 
 import com.learninge.app.core.ServiceLocator;
+import com.learninge.app.reminder.ReminderScheduler;
 
 /**
  * Lớp Application: tạo {@link ServiceLocator} dùng chung cho cả ứng dụng (DEC-001).
@@ -23,6 +24,7 @@ public class LearningEApp extends Application {
             enableStrictMode();
         }
         services = new ServiceLocator(this);
+        ReminderScheduler.createChannel(this);
     }
 
     // NFR-P2: phát hiện đọc/ghi đĩa và gọi mạng trên luồng giao diện ở bản debug.

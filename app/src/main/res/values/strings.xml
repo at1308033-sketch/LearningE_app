@@ -499,4 +499,8 @@
     <string name="quiz_retry">Làm lại</string>
     <string name="quiz_back_to_practice">Về luyện tập</string>
     <string name="quiz_too_few_words">Cần ít nhất 2 từ để quiz</string>
+
+    <!-- T-052 Nhắc học -->
+    <string name="reminder_notif_title">Đến giờ học rồi! 📚</string>
+    <string name="reminder_notif_body">Dành vài phút ôn từ vựng nhé — chuỗi ngày học đang chờ bạn.</string>
 </resources>
