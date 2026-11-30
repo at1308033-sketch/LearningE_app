@@ -3,17 +3,32 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/hero_brand_start"
-    android:gravity="center"
+    android:background="@drawable/bg_hero_brand"
+    android:gravity="center_horizontal"
     android:orientation="vertical"
     android:padding="@dimen/space_6">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- App Logo [Ee] Squircle -->
+    <ImageView
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:importantForAccessibility="no"
+        app:srcCompat="@drawable/ic_logo_ee" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_3"
         android:text="@string/app_name"
-        android:textAppearance="@style/TextAppearance.LearningE.Display"
-        android:textColor="@color/on_hero" />
+        android:textAppearance="@style/TextAppearance.LearningE.Headline"
+        android:textColor="@color/on_hero"
+        android:textSize="28sp"
+        android:textStyle="bold" />
 
     <TextView
         android:layout_width="wrap_content"
@@ -21,18 +36,47 @@
         android:layout_marginTop="@dimen/space_2"
         android:gravity="center"
         android:text="@string/splash_slogan"
-        android:textAppearance="@style/TextAppearance.LearningE.BodyL"
+        android:textAppearance="@style/TextAppearance.LearningE.BodyM"
         android:textColor="@color/on_hero_variant" />
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Center Mascot Circle Card (Figma SCR-01) -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="160dp"
+        android:layout_height="160dp"
+        app:cardBackgroundColor="@color/surface"
+        app:cardCornerRadius="80dp"
+        app:cardElevation="6dp"
+        app:strokeWidth="0dp">
+
+        <ImageView
+            android:layout_width="120dp"
+            android:layout_height="100dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/ill_welcome_student" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1.5" />
+
+    <!-- Bottom Progress & Status -->
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/pi_splash"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/space_8"
-        android:layout_marginTop="@dimen/space_8"
         android:indeterminate="true"
         app:indicatorColor="@color/on_hero"
-        app:trackColor="@color/scrim" />
+        app:trackColor="@color/scrim"
+        app:trackCornerRadius="4dp"
+        app:trackThickness="6dp" />
 
     <TextView
         android:id="@+id/tv_splash_status"
@@ -50,7 +94,11 @@
         style="@style/Widget.LearningE.Button.White"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_4"
+        android:layout_marginTop="@dimen/space_3"
         android:text="@string/common_retry"
         android:visibility="gone" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/space_6" />
 </LinearLayout>

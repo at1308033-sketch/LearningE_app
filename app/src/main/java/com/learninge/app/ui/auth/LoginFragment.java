@@ -61,6 +61,11 @@ public class LoginFragment extends AuthFormFragment {
             startActivity(new android.content.Intent(requireContext(), com.learninge.app.ui.main.MainActivity.class));
             requireActivity().finish();
         });
+        binding.btnAbout.setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.about_title)
+                .setMessage(R.string.about_data_source_detail)
+                .setPositiveButton(android.R.string.ok, null)
+                .show());
     }
 
     private void submit(FragmentLoginBinding binding, AuthFormViewModel viewModel) {

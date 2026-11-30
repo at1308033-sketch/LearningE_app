@@ -220,8 +220,8 @@
     <style name="Widget.LearningE.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">@color/surface</item>
         <item name="cardElevation">@dimen/elevation_2</item>
-        <item name="strokeColor">@color/outline_card</item>
-        <item name="strokeWidth">@dimen/stroke_card</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="strokeWidth">0.5dp</item>
         <item name="shapeAppearance">@style/ShapeAppearance.LearningE.Large</item>
     </style>
 
@@ -235,6 +235,11 @@
     <style name="Widget.LearningE.TextField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="shapeAppearance">@style/ShapeAppearance.LearningE.Medium</item>
         <item name="boxBackgroundColor">@color/surface</item>
+        <item name="boxStrokeColor">@color/outline</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="startIconTint">@color/on_surface_variant</item>
+        <item name="endIconTint">@color/on_surface_variant</item>
         <item name="errorIconDrawable">@drawable/ic_info</item>
     </style>
 

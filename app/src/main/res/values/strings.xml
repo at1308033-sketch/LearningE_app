@@ -56,6 +56,7 @@
     <string name="login_submit">Đăng nhập</string>
     <string name="login_no_account">Chưa có tài khoản?</string>
     <string name="login_guest_button">Trải nghiệm ngay không cần tài khoản →</string>
+    <string name="login_about_app">Giới thiệu ứng dụng</string>
     <string name="me_guest_title">Chế độ Khách</string>
     <string name="me_guest_subtitle">Đăng nhập để lưu chuỗi ngày (streak), đồng bộ dữ liệu và tham gia bảng xếp hạng.</string>
     <string name="me_guest_action">Đăng ký / Đăng nhập</string>

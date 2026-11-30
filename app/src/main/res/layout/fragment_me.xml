@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background"
     android:orientation="vertical">
 
     <LinearLayout
@@ -13,7 +14,7 @@
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/space_4"
         android:paddingTop="@dimen/space_5"
-        android:paddingBottom="@dimen/space_6">
+        android:paddingBottom="40dp">
 
         <TextView
             android:id="@+id/tv_me_title"
@@ -21,111 +22,136 @@
             android:layout_height="wrap_content"
             android:text="@string/tab_me"
             android:textAppearance="@style/TextAppearance.LearningE.Headline"
-            android:textColor="@color/on_hero" />
+            android:textColor="@color/on_hero"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Guest Mode Banner -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/card_me_guest"
-        style="@style/Widget.LearningE.Card"
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/space_4"
-        android:layout_marginTop="@dimen/space_4"
-        android:visibility="gone"
-        app:cardBackgroundColor="@color/surface_variant">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/space_4">
+            android:paddingBottom="@dimen/space_5">
 
-            <TextView
+            <!-- Guest Mode Banner -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_me_guest"
+                style="@style/Widget.LearningE.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/me_guest_title"
-                android:textAppearance="@style/TextAppearance.LearningE.TitleM" />
+                android:layout_marginHorizontal="@dimen/space_4"
+                android:layout_marginTop="-24dp"
+                android:layout_marginBottom="@dimen/space_3"
+                android:visibility="gone"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="4dp"
+                app:strokeWidth="0dp">
 
-            <TextView
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/surface"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_4">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/me_guest_title"
+                        android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_1"
+                        android:text="@string/me_guest_subtitle"
+                        android:textAppearance="@style/TextAppearance.LearningE.BodyM"
+                        android:textColor="@color/on_surface_variant" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_me_login"
+                        style="@style/Widget.LearningE.Button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_3"
+                        android:text="@string/me_guest_action"
+                        app:cornerRadius="12dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Main Menu Settings Card -->
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.LearningE.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_1"
-                android:text="@string/me_guest_subtitle"
-                android:textAppearance="@style/TextAppearance.LearningE.BodyM"
-                android:textColor="@color/on_surface_variant" />
+                android:layout_marginHorizontal="@dimen/space_4"
+                android:layout_marginTop="-24dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="4dp"
+                app:strokeWidth="0dp">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_me_login"
-                style="@style/Widget.LearningE.Button"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_3"
-                android:text="@string/me_guest_action" />
+                <LinearLayout
+                    android:id="@+id/ll_me_rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:divider="@drawable/divider"
+                    android:orientation="vertical"
+                    android:showDividers="middle">
+
+                    <TextView
+                        android:id="@+id/row_progress"
+                        style="@style/Widget.LearningE.SettingRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/me_progress"
+                        app:drawableStartCompat="@drawable/ic_bar_chart" />
+
+                    <TextView
+                        android:id="@+id/row_leaderboard"
+                        style="@style/Widget.LearningE.SettingRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/leaderboard_title"
+                        app:drawableStartCompat="@drawable/ic_target" />
+
+                    <TextView
+                        android:id="@+id/row_sync"
+                        style="@style/Widget.LearningE.SettingRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sync_title"
+                        app:drawableStartCompat="@drawable/ic_refresh" />
+
+                    <TextView
+                        android:id="@+id/row_sessions"
+                        style="@style/Widget.LearningE.SettingRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sessions_title"
+                        app:drawableStartCompat="@drawable/ic_smartphone" />
+
+                    <TextView
+                        android:id="@+id/row_change_password"
+                        style="@style/Widget.LearningE.SettingRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/me_change_password"
+                        app:drawableStartCompat="@drawable/ic_lock" />
+
+                    <TextView
+                        android:id="@+id/row_about"
+                        style="@style/Widget.LearningE.SettingRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/me_about"
+                        app:drawableStartCompat="@drawable/ic_info" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <com.google.android.material.card.MaterialCardView
-        style="@style/Widget.LearningE.Card"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="@dimen/space_4">
-
-        <LinearLayout
-            android:id="@+id/ll_me_rows"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:divider="@drawable/divider"
-            android:orientation="vertical"
-            android:showDividers="middle">
-
-            <TextView
-                android:id="@+id/row_progress"
-                style="@style/Widget.LearningE.SettingRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/me_progress"
-                app:drawableStartCompat="@drawable/ic_bar_chart" />
-
-            <TextView
-                android:id="@+id/row_leaderboard"
-                style="@style/Widget.LearningE.SettingRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/leaderboard_title"
-                app:drawableStartCompat="@drawable/ic_target" />
-
-            <TextView
-                android:id="@+id/row_sync"
-                style="@style/Widget.LearningE.SettingRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/sync_title"
-                app:drawableStartCompat="@drawable/ic_refresh" />
-
-            <TextView
-                android:id="@+id/row_sessions"
-                style="@style/Widget.LearningE.SettingRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/sessions_title"
-                app:drawableStartCompat="@drawable/ic_smartphone" />
-
-            <TextView
-                android:id="@+id/row_change_password"
-                style="@style/Widget.LearningE.SettingRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/me_change_password"
-                app:drawableStartCompat="@drawable/ic_lock" />
-
-            <TextView
-                android:id="@+id/row_about"
-                style="@style/Widget.LearningE.SettingRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/me_about"
-                app:drawableStartCompat="@drawable/ic_info" />
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>
