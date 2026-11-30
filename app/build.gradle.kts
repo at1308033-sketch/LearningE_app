@@ -25,8 +25,17 @@ android {
         minSdk = 29
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = rootProject.file(setting("learninge.releaseStoreFile", "learninge-release.jks"))
+            storePassword = setting("learninge.releaseStorePassword", "")
+            keyAlias = setting("learninge.releaseKeyAlias", "learninge")
+            keyPassword = setting("learninge.releaseKeyPassword", "")
+        }
     }
 
     buildTypes {
@@ -38,6 +47,7 @@ android {
             buildConfigField("String", "GRPC_LAN_HOSTS", "\"${setting("learninge.grpcLanHosts", "")}\"")
         }
         release {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             buildConfigField("String", "GRPC_HOST", "\"${setting("learninge.releaseGrpcHost", "")}\"")
