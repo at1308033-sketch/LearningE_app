@@ -16,6 +16,7 @@ import com.learninge.app.ui.common.BaseViewModel;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * SCR-13 Quiz chủ đề: 1 câu/lần, 4 đáp án, tự động next sau 1.5s.
@@ -43,6 +44,7 @@ public class QuizViewModel extends BaseViewModel {
     private boolean answered;
     private String deckName;
     private long deckId;
+    private long startTime;
 
     public QuizViewModel(@NonNull Application application) {
         super(application);
@@ -72,6 +74,7 @@ public class QuizViewModel extends BaseViewModel {
             current = 0;
             correctCount = 0;
             answered = false;
+            startTime = System.currentTimeMillis();
             postCurrent();
         });
     }
@@ -113,7 +116,14 @@ public class QuizViewModel extends BaseViewModel {
         if (questions == null) return;
         current++;
         if (current >= questions.size()) {
-            finished.setValue(new Finished(correctCount, questions.size(), deckName));
+            int total = questions.size();
+            int durationSec = (int) Math.max(1, (System.currentTimeMillis() - startTime) / 1000);
+            String attemptUuid = UUID.randomUUID().toString();
+            services.executors().dbWrite().execute(() -> {
+                services.studyService().finishQuiz(deckId, attemptUuid, correctCount, total, durationSec);
+                services.syncScheduler().onActivityFinished();
+            });
+            finished.setValue(new Finished(correctCount, total, deckName));
             return;
         }
         answered = false;

@@ -1,76 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:background="@color/background"
+    android:fillViewport="true">
 
-    <LinearLayout
-        android:id="@+id/header_setup"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/primary_container"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar_setup"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            app:subtitle="@string/setup_subtitle"
-            app:title="@string/setup_title" />
-
-        <ImageView
-            android:layout_width="@dimen/header_art_width"
-            android:layout_height="@dimen/header_art_height"
-            android:layout_marginEnd="@dimen/space_3"
-            android:importantForAccessibility="no"
-            app:srcCompat="@drawable/ill_onboarding_goal" />
-    </LinearLayout>
-
-    <!-- Step indicators -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:padding="@dimen/space_3">
+        android:orientation="vertical">
 
-        <View
-            android:id="@+id/dot_1"
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:layout_marginHorizontal="4dp"
-            android:background="@drawable/bg_dot_active" />
-
-        <View
-            android:id="@+id/dot_2"
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:layout_marginHorizontal="4dp"
-            android:background="@drawable/bg_dot_inactive" />
-
-        <View
-            android:id="@+id/dot_3"
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:layout_marginHorizontal="4dp"
-            android:background="@drawable/bg_dot_inactive" />
-    </LinearLayout>
-
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <LinearLayout
+        <!-- Curved Hero Header with Circle Decor -->
+        <FrameLayout
+            android:id="@+id/header_setup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="@dimen/space_4">
+            android:background="@drawable/bg_hero_learn"
+            android:elevation="6dp">
 
-            <!-- Step 1: Chọn cấp độ -->
+            <!-- Decorative Circles in Background -->
+            <View
+                android:layout_width="160dp"
+                android:layout_height="160dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="-30dp"
+                android:layout_marginEnd="-40dp"
+                android:background="@drawable/bg_decor_circle_white"
+                android:importantForAccessibility="no" />
+
+            <View
+                android:layout_width="90dp"
+                android:layout_height="90dp"
+                android:layout_gravity="bottom|start"
+                android:layout_marginStart="-20dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_decor_ring_white"
+                android:importantForAccessibility="no" />
+
+            <View
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="140dp"
+                android:layout_marginTop="28dp"
+                android:background="@drawable/bg_decor_dot_yellow"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/space_4"
+                android:paddingTop="@dimen/space_5"
+                android:paddingBottom="@dimen/space_5">
+
+                <!-- Header Top Bar: Step Indicator & Skip Button -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_step_indicator"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/setup_step_1"
+                        android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+                        android:textColor="@color/on_hero"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_setup_skip"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/setup_skip"
+                        android:textColor="@color/on_hero" />
+                </LinearLayout>
+
+                <!-- Center Mascot Art -->
+                <ImageView
+                    android:id="@+id/iv_setup_art"
+                    android:layout_width="180dp"
+                    android:layout_height="130dp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ill_onboarding_level" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Main Content Area -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_4"
+            android:paddingTop="@dimen/space_4"
+            android:paddingBottom="@dimen/space_4">
+
+            <!-- Step 1: Chọn cấp độ (SCR-04 Step 1) -->
             <LinearLayout
                 android:id="@+id/step_level"
                 android:layout_width="match_parent"
@@ -81,7 +115,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/setup_level_title"
-                    android:textAppearance="@style/TextAppearance.LearningE.TitleM" />
+                    android:textAppearance="@style/TextAppearance.LearningE.TitleL"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -91,39 +126,198 @@
                     android:textAppearance="@style/TextAppearance.LearningE.BodyM"
                     android:textColor="@color/on_surface_variant" />
 
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chip_group_level"
+                <!-- Level Cards -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_level_a1"
+                    style="@style/Widget.LearningE.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_4"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
+                    android:layout_marginTop="@dimen/space_3"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:strokeWidth="1.5dp">
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_a1"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/setup_level_a1"
-                        android:checked="true" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="@dimen/space_3">
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_a2"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/setup_level_a2" />
+                        <TextView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_tile"
+                            android:backgroundTint="@color/feat_learn_container"
+                            android:gravity="center"
+                            android:text="A1"
+                            android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+                            android:textColor="@color/feat_learn"
+                            android:textStyle="bold" />
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_b1"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_3"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Mới bắt đầu"
+                                android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Từ và câu quen thuộc hằng ngày"
+                                android:textAppearance="@style/TextAppearance.LearningE.BodyM"
+                                android:textColor="@color/on_surface_variant" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/iv_check_a1"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:importantForAccessibility="no"
+                            android:visibility="gone"
+                            app:srcCompat="@drawable/ic_check"
+                            app:tint="@color/feat_learn" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_level_a2"
+                    style="@style/Widget.LearningE.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:strokeWidth="1.5dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/setup_level_b1" />
-                </com.google.android.material.chip.ChipGroup>
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="@dimen/space_3">
+
+                        <TextView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_tile"
+                            android:backgroundTint="@color/feat_learn_container"
+                            android:gravity="center"
+                            android:text="A2"
+                            android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+                            android:textColor="@color/feat_learn"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_3"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Sơ cấp"
+                                android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Giao tiếp chủ đề quen thuộc"
+                                android:textAppearance="@style/TextAppearance.LearningE.BodyM"
+                                android:textColor="@color/on_surface_variant" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/iv_check_a2"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:importantForAccessibility="no"
+                            android:visibility="visible"
+                            app:srcCompat="@drawable/ic_check"
+                            app:tint="@color/feat_learn" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_level_b1"
+                    style="@style/Widget.LearningE.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:strokeWidth="1.5dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="@dimen/space_3">
+
+                        <TextView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_tile"
+                            android:backgroundTint="@color/feat_learn_container"
+                            android:gravity="center"
+                            android:text="B1"
+                            android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+                            android:textColor="@color/feat_learn"
+                            android:textStyle="bold" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_3"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Trung cấp"
+                                android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Đọc hiểu, diễn đạt ý kiến"
+                                android:textAppearance="@style/TextAppearance.LearningE.BodyM"
+                                android:textColor="@color/on_surface_variant" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/iv_check_b1"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:importantForAccessibility="no"
+                            android:visibility="gone"
+                            app:srcCompat="@drawable/ic_check"
+                            app:tint="@color/feat_learn" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
-            <!-- Step 2: Mục tiêu hàng ngày -->
+            <!-- Step 2: Mục tiêu hàng ngày (SCR-04 Step 2) -->
             <LinearLayout
                 android:id="@+id/step_goal"
                 android:layout_width="match_parent"
@@ -135,7 +329,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/setup_goal_title"
-                    android:textAppearance="@style/TextAppearance.LearningE.TitleM" />
+                    android:textAppearance="@style/TextAppearance.LearningE.TitleL"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -145,39 +340,168 @@
                     android:textAppearance="@style/TextAppearance.LearningE.BodyM"
                     android:textColor="@color/on_surface_variant" />
 
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chip_group_goal"
+                <!-- 2x2 Grid for Goals -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_4"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
+                    android:layout_marginTop="@dimen/space_3"
+                    android:orientation="horizontal">
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_goal_5"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_goal_5"
+                        style="@style/Widget.LearningE.Card"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/setup_goal_5"
-                        android:checked="true" />
+                        android:layout_marginEnd="@dimen/space_2"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:strokeWidth="1.5dp">
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_goal_10"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/setup_goal_10" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="@dimen/space_3">
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_goal_20"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="5"
+                                android:textAppearance="@style/TextAppearance.LearningE.Headline"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_1"
+                                android:text="từ/ngày — thong thả"
+                                android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                                android:textColor="@color/on_surface_variant" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_goal_10"
+                        style="@style/Widget.LearningE.Card"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/setup_goal_20" />
-                </com.google.android.material.chip.ChipGroup>
+                        android:layout_marginStart="@dimen/space_2"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:strokeWidth="1.5dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="@dimen/space_3">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="10"
+                                android:textAppearance="@style/TextAppearance.LearningE.Headline"
+                                android:textColor="@color/primary"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_1"
+                                android:text="từ/ngày — vừa sức"
+                                android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                                android:textColor="@color/on_surface_variant" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_goal_15"
+                        style="@style/Widget.LearningE.Card"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/space_2"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:strokeWidth="1.5dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="@dimen/space_3">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="15"
+                                android:textAppearance="@style/TextAppearance.LearningE.Headline"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_1"
+                                android:text="từ/ngày — chăm chỉ"
+                                android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                                android:textColor="@color/on_surface_variant" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_goal_20"
+                        style="@style/Widget.LearningE.Card"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_2"
+                        android:layout_weight="1"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="2dp"
+                        app:strokeWidth="1.5dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="@dimen/space_3">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="20"
+                                android:textAppearance="@style/TextAppearance.LearningE.Headline"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/space_1"
+                                android:text="từ/ngày — tăng tốc"
+                                android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                                android:textColor="@color/on_surface_variant" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- Step 3: Nhắc học -->
+            <!-- Step 3: Nhắc học (SCR-04 Step 3) -->
             <LinearLayout
                 android:id="@+id/step_reminder"
                 android:layout_width="match_parent"
@@ -189,7 +513,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/setup_reminder_title"
-                    android:textAppearance="@style/TextAppearance.LearningE.TitleM" />
+                    android:textAppearance="@style/TextAppearance.LearningE.TitleL"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -199,54 +524,168 @@
                     android:textAppearance="@style/TextAppearance.LearningE.BodyM"
                     android:textColor="@color/on_surface_variant" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_4"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/setup_reminder_enable"
-                        android:textAppearance="@style/TextAppearance.LearningE.BodyL" />
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/switch_reminder"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-                </LinearLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/til_reminder_time"
-                    style="@style/Widget.LearningE.TextField"
+                <!-- Reminder Time Card -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_reminder_time"
+                    style="@style/Widget.LearningE.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_3"
-                    android:hint="@string/setup_reminder_time"
-                    android:visibility="gone">
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp">
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/et_reminder_time"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:focusable="false"
-                        android:inputType="none"
-                        android:text="@string/setup_reminder_default_time" />
-                </com.google.android.material.textfield.TextInputLayout>
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="@dimen/space_3">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/bg_tile"
+                            android:backgroundTint="@color/feat_quiz_container"
+                            android:importantForAccessibility="no"
+                            android:padding="@dimen/space_2"
+                            app:srcCompat="@drawable/ic_clock"
+                            app:tint="@color/feat_quiz" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_3"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Giờ nhắc"
+                                android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                                android:textColor="@color/on_surface_variant" />
+
+                            <TextView
+                                android:id="@+id/tv_reminder_time"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="20:00"
+                                android:textAppearance="@style/TextAppearance.LearningE.Headline"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_change_time"
+                            style="@style/Widget.Material3.Button.TonalButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Đổi giờ" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Reminder Switch Card -->
+                <com.google.android.material.card.MaterialCardView
+                    style="@style/Widget.LearningE.Card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_2"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="@dimen/space_3">
+
+                        <ImageView
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/bg_tile"
+                            android:backgroundTint="@color/feat_streak_container"
+                            android:importantForAccessibility="no"
+                            android:padding="@dimen/space_2"
+                            app:srcCompat="@drawable/ic_bell"
+                            app:tint="@color/feat_streak_decor" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_3"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/setup_reminder_title"
+                                android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="Cần quyền thông báo (Android 13+)"
+                                android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                                android:textColor="@color/on_surface_variant" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_reminder"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
+            <!-- Spacer -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!-- 3 Dots Indicator -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:layout_marginBottom="@dimen/space_3"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/dot_1"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:background="@drawable/bg_dot_active" />
+
+                <View
+                    android:id="@+id/dot_2"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:background="@drawable/bg_dot_inactive" />
+
+                <View
+                    android:id="@+id/dot_3"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:background="@drawable/bg_dot_inactive" />
+            </LinearLayout>
+
+            <!-- Action Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_setup_next"
+                style="@style/Widget.LearningE.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/button_height_l"
+                android:text="@string/setup_next"
+                app:cornerRadius="16dp" />
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_setup_next"
-        style="@style/Widget.LearningE.Button.Large"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="@dimen/space_4"
-        android:text="@string/setup_next" />
-
-</LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

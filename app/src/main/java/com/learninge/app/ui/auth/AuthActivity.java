@@ -25,6 +25,7 @@ import com.learninge.app.core.ErrorCode;
 public class AuthActivity extends AppCompatActivity {
 
     private static final String EXTRA_REASON = "reason";
+    public static final String EXTRA_FORCE_LOGIN = "force_login";
 
     /**
      * Mở lại luồng đăng nhập và xóa ngăn xếp của luồng chính. {@code reason} null = người dùng tự đăng xuất.
@@ -33,6 +34,19 @@ public class AuthActivity extends AppCompatActivity {
         return new Intent(context, AuthActivity.class)
                 .putExtra(EXTRA_REASON, reason == null ? null : reason.name())
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+    }
+
+    /**
+     * Mở luồng đăng nhập bắt buộc hiển thị màn hình đăng nhập (ví dụ từ trang profile Me).
+     */
+    public static Intent newLoginTask(Context context) {
+        return new Intent(context, AuthActivity.class)
+                .putExtra(EXTRA_FORCE_LOGIN, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+    }
+
+    public boolean isForceLogin() {
+        return getIntent().getBooleanExtra(EXTRA_FORCE_LOGIN, false);
     }
 
     /**

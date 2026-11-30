@@ -47,6 +47,19 @@ public final class SettingsDao {
                 DbContract.Settings.USER_ID + " = ?", new String[]{String.valueOf(userId)});
     }
 
+    public void updatePreferences(long userId, String level, int dailyGoal, boolean reminderEnabled,
+                                  int reminderMinute, long now) {
+        ContentValues values = new ContentValues();
+        values.put(DbContract.Settings.LEVEL, level);
+        values.put(DbContract.Settings.DAILY_GOAL, dailyGoal);
+        values.put(DbContract.Settings.REMINDER_ENABLED, reminderEnabled ? 1 : 0);
+        values.put(DbContract.Settings.REMINDER_MINUTE, reminderMinute);
+        values.put(Sync.UPDATED_AT, now);
+        values.put(Sync.DIRTY, 1);
+        database.getWritableDatabase().update(DbContract.Settings.TABLE, values,
+                DbContract.Settings.USER_ID + " = ?", new String[]{String.valueOf(userId)});
+    }
+
     public Settings find(long userId) {
         try (Cursor cursor = database.getReadableDatabase().query(DbContract.Settings.TABLE, COLUMNS,
                 DbContract.Settings.USER_ID + " = ?", new String[]{String.valueOf(userId)}, null, null, null)) {
