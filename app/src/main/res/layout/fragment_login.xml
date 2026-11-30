@@ -166,5 +166,15 @@
                 android:layout_height="wrap_content"
                 android:text="@string/register_submit" />
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_guest_mode"
+            style="@style/Widget.LearningE.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="@dimen/space_4"
+            android:text="@string/login_guest_button"
+            android:textColor="@color/primary" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

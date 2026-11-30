@@ -17,12 +17,15 @@ import com.learninge.app.R;
 import com.learninge.app.databinding.FragmentQuizBinding;
 import com.learninge.app.databinding.ItemOptionBinding;
 import com.learninge.app.ui.common.BaseFragment;
+import com.learninge.app.ui.common.TtsHelper;
 
 /**
  * SCR-13 Làm quiz chủ đề.
  */
 public class QuizFragment extends BaseFragment {
     private static final String[] LETTERS = {"A", "B", "C", "D"};
+
+    private TtsHelper tts;
 
     public QuizFragment() {
         super(R.layout.fragment_quiz);
@@ -33,6 +36,7 @@ public class QuizFragment extends BaseFragment {
         FragmentQuizBinding binding = FragmentQuizBinding.bind(view);
         QuizFragmentArgs args = QuizFragmentArgs.fromBundle(requireArguments());
         QuizViewModel viewModel = new ViewModelProvider(this).get(QuizViewModel.class);
+        tts = new TtsHelper(requireContext(), this);
 
         binding.btnQuizClose.setOnClickListener(v -> confirmExit());
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
@@ -60,10 +64,46 @@ public class QuizFragment extends BaseFragment {
         binding.tvQuizReading.setVisibility(hasReading ? View.VISIBLE : View.GONE);
         binding.tvQuizReading.setText(hasReading ? q.reading() : null);
 
+        binding.btnQuizSpeak.setOnClickListener(v ->
+                tts.speak(q.term(), "en", () -> {}));
+
         int progress = state.index() + 1;
         binding.piQuiz.setMax(state.total());
         binding.piQuiz.setProgress(progress);
         binding.tvQuizPosition.setText(getString(R.string.study_position, progress, state.total()));
+
+        // Feedback / Explanation Card
+        if (state.selectedIndex() != null) {
+            binding.cardQuizFeedback.setVisibility(View.VISIBLE);
+            String correctMeaning = q.options().get(q.correctIndex());
+            if (Boolean.TRUE.equals(state.isCorrect())) {
+                binding.cardQuizFeedback.setCardBackgroundColor(
+                        ContextCompat.getColor(requireContext(), R.color.success_container));
+                binding.tvQuizFeedbackTitle.setTextColor(
+                        ContextCompat.getColor(requireContext(), R.color.success));
+                binding.tvQuizFeedbackTitle.setText(R.string.quiz_feedback_correct);
+            } else {
+                binding.cardQuizFeedback.setCardBackgroundColor(
+                        ContextCompat.getColor(requireContext(), R.color.error_container));
+                binding.tvQuizFeedbackTitle.setTextColor(
+                        ContextCompat.getColor(requireContext(), R.color.error));
+                binding.tvQuizFeedbackTitle.setText(
+                        getString(R.string.quiz_feedback_wrong_prefix) + " " + correctMeaning);
+            }
+
+            if (q.example() != null && !q.example().isBlank()) {
+                String ex = q.example();
+                if (q.exampleTranslation() != null && !q.exampleTranslation().isBlank()) {
+                    ex += "\n" + q.exampleTranslation();
+                }
+                binding.tvQuizFeedbackExample.setText(ex);
+                binding.tvQuizFeedbackExample.setVisibility(View.VISIBLE);
+            } else {
+                binding.tvQuizFeedbackExample.setVisibility(View.GONE);
+            }
+        } else {
+            binding.cardQuizFeedback.setVisibility(View.GONE);
+        }
 
         binding.llQuizOptions.removeAllViews();
         for (int i = 0; i < q.options().size(); i++) {
