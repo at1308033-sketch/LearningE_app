@@ -59,19 +59,33 @@ public class StudyService {
         this.clock = clock;
     }
 
+    private long currentUserId() {
+        long userId = session.userId();
+        if (userId != SessionStore.NO_USER) {
+            return userId;
+        }
+        User last = users.findLast();
+        if (last != null) {
+            session.enterGuest(last.id());
+            return last.id();
+        }
+        return SessionStore.NO_USER;
+    }
+
     /**
      * Các từ Mới của bộ, số lượng theo BR-010. Gọi trên {@code dbRead}.
      */
     public Result<List<WordDetail>> newSession(long deckId) {
         try {
+            long userId = currentUserId();
             Result<DeckSummary> deck = decks.getDeck(deckId);
             if (!deck.isOk()) {
                 return Result.errorOf(deck);
             }
             int size = LeitnerScheduler.newSessionSize(decks.dailyGoal(),
-                    cards.countLearnedOn(session.userId(), LocalDate.now(clock).toString()), deck.value.newWords());
-            return cardsOf(deckId == DeckService.FAVORITES ? words.listNewFavorites(session.userId(), size)
-                    : words.listNew(session.userId(), deckId, size));
+                    cards.countLearnedOn(userId, LocalDate.now(clock).toString()), deck.value.newWords());
+            return cardsOf(deckId == DeckService.FAVORITES ? words.listNewFavorites(userId, size)
+                    : words.listNew(userId, deckId, size));
         } catch (SQLException failed) {
             return Result.error(ErrorCode.DB, failed.getMessage());
         }
@@ -82,7 +96,8 @@ public class StudyService {
      */
     public Result<List<WordDetail>> reviewSession() {
         try {
-            return cardsOf(words.listDue(session.userId(), LocalDate.now(clock).toString(), MAX_REVIEW_CARDS));
+            long userId = currentUserId();
+            return cardsOf(words.listDue(userId, LocalDate.now(clock).toString(), MAX_REVIEW_CARDS));
         } catch (SQLException failed) {
             return Result.error(ErrorCode.DB, failed.getMessage());
         }
@@ -92,7 +107,7 @@ public class StudyService {
      * Số thẻ ở hộp 1..5, để so trước và sau phiên (BR-071).
      */
     public List<Integer> boxCounts() {
-        return statistics.countByBox(session.userId());
+        return statistics.countByBox(currentUserId());
     }
 
     public int currentStreak() {
@@ -105,7 +120,11 @@ public class StudyService {
      */
     public Result<Integer> rate(long wordId, boolean remembered) {
         try {
-            return Result.ok(study.rate(session.userId(), wordId, remembered, LocalDate.now(clock), clock.millis()));
+            long userId = currentUserId();
+            if (userId == SessionStore.NO_USER) {
+                return Result.error(ErrorCode.NOT_FOUND);
+            }
+            return Result.ok(study.rate(userId, wordId, remembered, LocalDate.now(clock), clock.millis()));
         } catch (SQLException failed) {
             return Result.error(ErrorCode.DB, failed.getMessage());
         }
@@ -116,6 +135,7 @@ public class StudyService {
      */
     public Result<SessionSummary> finishSession(ActivityType kind, long deckId, int remembered, int forgotten,
                                                 int streakBefore, List<Integer> boxesBefore) {
+        long userId = currentUserId();
         // Bộ ảo "Yêu thích" và phiên ôn tập không gắn với bộ nào.
         Result<DeckSummary> deck = deckId < 0 ? null : decks.getDeck(deckId);
         Result<Streak> streak = progress.record(kind, deck == null || !deck.isOk() ? null : deck.value.deck().uuid());
@@ -123,7 +143,7 @@ public class StudyService {
             return Result.errorOf(streak);
         }
         Result<XpGain> gain = xp.recordCards(UUID.randomUUID().toString(), remembered, forgotten);
-        User user = users.findById(session.userId());
+        User user = users.findById(userId);
         return Result.ok(new SessionSummary(kind, deckId, user == null ? "" : user.displayName(), remembered, forgotten,
                 streakBefore, streak.value.current, gain.isOk() ? gain.value : XpGain.NONE, boxesBefore, boxCounts()));
     }
@@ -139,7 +159,7 @@ public class StudyService {
      * Kết thúc bài quiz chủ đề (SCR-13): ghi nhận kết quả, chuỗi ngày và XP. Gọi trên dbWrite.
      */
     public Result<Void> finishQuiz(long deckId, String attemptUuid, int correctCount, int totalCount, int durationSec) {
-        long userId = session.userId();
+        long userId = currentUserId();
         if (userId == SessionStore.NO_USER) {
             return Result.ok(null);
         }

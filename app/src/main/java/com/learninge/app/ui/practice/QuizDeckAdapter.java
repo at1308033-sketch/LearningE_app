@@ -42,12 +42,13 @@ final class QuizDeckAdapter extends ListAdapter<DeckSummary, BindingHolder<ItemT
         binding.ivTopicIcon.setImageResource(TopicArt.icon(item.deck()));
         binding.ivTopicIcon.setBackgroundTintList(ColorStateList.valueOf(tile));
         binding.vTopicBlob.setBackgroundTintList(ColorStateList.valueOf(tile));
+        int learned = item.mastered() + item.learning();
         Badges.showLevel(binding.tvTopicLevel, item.deck().level());
         binding.tvTopicName.setText(item.deck().name());
         binding.tvTopicProgress.setText(binding.getRoot().getResources()
-                .getString(com.learninge.app.R.string.topic_progress, item.mastered(), item.total()));
+                .getString(com.learninge.app.R.string.topic_progress, learned, item.total()));
         binding.piTopic.setMax(Math.max(1, item.total()));
-        binding.piTopic.setProgress(item.mastered());
+        binding.piTopic.setProgress(learned);
         binding.getRoot().setOnClickListener(v -> onClick.accept(item));
     }
 }

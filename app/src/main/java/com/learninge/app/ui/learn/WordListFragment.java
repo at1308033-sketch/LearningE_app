@@ -65,11 +65,12 @@ public class WordListFragment extends BaseFragment {
         binding.ivDeckIcon.setImageResource(TopicArt.icon(deck.deck()));
         binding.ivDeckIcon.setBackgroundTintList(ColorStateList.valueOf(
                 ContextCompat.getColor(requireContext(), TopicArt.tile(deck.deck()))));
+        int learned = deck.mastered() + deck.learning();
         Badges.showLevel(binding.tvDeckLevel, deck.deck().level());
         binding.tvDeckCounts.setText(getString(R.string.word_list_counts, deck.total(), deck.learning()));
-        binding.tvDeckMastered.setText(getString(R.string.word_list_mastered, deck.mastered(), deck.total()));
+        binding.tvDeckMastered.setText(getString(R.string.word_list_mastered, learned, deck.total()));
         binding.piDeck.setMax(Math.max(1, deck.total()));
-        binding.piDeck.setProgress(deck.mastered());
+        binding.piDeck.setProgress(learned);
         boolean hasNew = deck.newWords() > 0;
         binding.btnLearnNew.setVisibility(hasNew ? View.VISIBLE : View.GONE);
         binding.tvAllLearned.setVisibility(hasNew ? View.GONE : View.VISIBLE);

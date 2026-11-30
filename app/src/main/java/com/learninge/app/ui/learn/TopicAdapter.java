@@ -45,13 +45,14 @@ final class TopicAdapter extends ListAdapter<DeckSummary, BindingHolder<ItemTopi
         binding.ivTopicIcon.setImageResource(TopicArt.icon(item.deck()));
         binding.ivTopicIcon.setBackgroundTintList(ColorStateList.valueOf(tile));
         binding.vTopicBlob.setBackgroundTintList(ColorStateList.valueOf(tile));
+        int learned = item.mastered() + item.learning();
         Badges.showLevel(binding.tvTopicLevel, item.deck().level());
         binding.tvTopicName.setText(item.deck().name());
-        binding.tvTopicProgress.setText(resources.getString(R.string.topic_progress, item.mastered(), item.total()));
+        binding.tvTopicProgress.setText(resources.getString(R.string.topic_progress, learned, item.total()));
         binding.piTopic.setMax(Math.max(1, item.total()));
-        binding.piTopic.setProgress(item.mastered());
+        binding.piTopic.setProgress(learned);
         binding.getRoot().setContentDescription(resources.getString(R.string.topic_description, item.deck().name(),
-                item.deck().level(), item.mastered(), item.total()));
+                item.deck().level(), learned, item.total()));
         binding.getRoot().setOnClickListener(v -> onClick.accept(item));
     }
 }
