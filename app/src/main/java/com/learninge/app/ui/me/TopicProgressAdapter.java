@@ -38,10 +38,11 @@ final class TopicProgressAdapter extends ListAdapter<DeckSummary, BindingHolder<
         binding.ivTopic.setImageResource(TopicArt.icon(item.deck()));
         binding.ivTopic.setBackgroundTintList(ColorStateList.valueOf(
                 ContextCompat.getColor(binding.getRoot().getContext(), TopicArt.tile(item.deck()))));
+        int learned = item.mastered() + item.learning();
         binding.tvTopic.setText(item.deck().name());
         binding.tvTopicCount.setText(binding.getRoot().getResources()
-                .getString(R.string.home_deck_count, item.mastered(), item.total()));
+                .getString(R.string.home_deck_count, learned, item.total()));
         binding.piTopic.setMax(Math.max(1, item.total()));
-        binding.piTopic.setProgress(item.mastered());
+        binding.piTopic.setProgress(learned);
     }
 }

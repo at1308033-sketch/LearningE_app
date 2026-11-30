@@ -27,7 +27,7 @@ public class QuizViewModel extends BaseViewModel {
     private static final long AUTO_NEXT_CORRECT_MS = 1500;
     private static final long AUTO_NEXT_WRONG_MS = 3000;
 
-    record Question(String term, String reading, String example, String exampleTranslation,
+    record Question(long wordId, String term, String reading, String example, String exampleTranslation,
                     List<String> options, int correctIndex) {}
 
     record State(Question question, int index, int total, Integer selectedIndex, Boolean isCorrect) {}
@@ -98,16 +98,21 @@ public class QuizViewModel extends BaseViewModel {
         // Insert correct answer at random position
         int correctPos = (int) (Math.random() * 4);
         options.add(correctPos, correct.meaning() != null ? correct.meaning() : "—");
-        return new Question(correct.term(), correct.reading(), correct.example(),
+        return new Question(correct.id(), correct.term(), correct.reading(), correct.example(),
                 correct.exampleTranslation(), options, correctPos);
     }
 
     void select(int optionIndex) {
         if (answered || questions == null) return;
         answered = true;
-        boolean isCorrect = optionIndex == questions.get(current).correctIndex();
+        Question q = questions.get(current);
+        boolean isCorrect = optionIndex == q.correctIndex();
         if (isCorrect) correctCount++;
-        state.setValue(new State(questions.get(current), current, questions.size(), optionIndex, isCorrect));
+        state.setValue(new State(q, current, questions.size(), optionIndex, isCorrect));
+        long wordId = q.wordId();
+        services.executors().dbWrite().execute(() -> {
+            services.studyService().rate(wordId, isCorrect);
+        });
         long delay = isCorrect ? AUTO_NEXT_CORRECT_MS : AUTO_NEXT_WRONG_MS;
         handler.postDelayed(this::next, delay);
     }

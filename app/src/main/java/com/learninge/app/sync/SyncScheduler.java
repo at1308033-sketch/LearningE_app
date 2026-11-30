@@ -53,7 +53,7 @@ public class SyncScheduler {
         if (lastForegroundAt == 0 || now - lastForegroundAt >= FOREGROUND_INTERVAL_MILLIS) {
             lastForegroundAt = now;
             requestIfOnline();
-            if (network.isOnline()) {
+            if (session.isSignedIn() && network.isOnline()) {
                 executors.io().execute(contentUpdate);
             }
         }
@@ -82,7 +82,7 @@ public class SyncScheduler {
     }
 
     private void requestIfOnline() {
-        if (network.isOnline()) {
+        if (session.isSignedIn() && network.isOnline()) {
             manager.requestSync();
         }
     }
