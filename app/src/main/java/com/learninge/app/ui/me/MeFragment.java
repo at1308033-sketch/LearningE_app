@@ -37,7 +37,7 @@ public class MeFragment extends BaseFragment {
         binding.rowSessions.setVisibility(signedIn ? View.VISIBLE : View.GONE);
 
         binding.btnMeLogin.setOnClickListener(v -> {
-            startActivity(com.learninge.app.ui.auth.AuthActivity.newTask(requireContext(), null));
+            startActivity(com.learninge.app.ui.auth.AuthActivity.newLoginTask(requireContext()));
         });
 
         binding.rowProgress.setOnClickListener(v -> NavHostFragment.findNavController(this)

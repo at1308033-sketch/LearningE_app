@@ -11,35 +11,60 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/header_register"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_hero_brand"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingBottom="52dp">
+            android:elevation="6dp">
 
-            <com.google.android.material.appbar.MaterialToolbar
-                android:id="@+id/toolbar_register"
-                android:layout_width="0dp"
+            <!-- Decorative Circles Background -->
+            <View
+                android:layout_width="140dp"
+                android:layout_height="140dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="-20dp"
+                android:layout_marginEnd="-30dp"
+                android:background="@drawable/bg_decor_circle_white"
+                android:importantForAccessibility="no" />
+
+            <View
+                android:layout_width="90dp"
+                android:layout_height="90dp"
+                android:layout_gravity="bottom|start"
+                android:layout_marginStart="-20dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_decor_ring_white"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                app:navigationContentDescription="@string/common_back"
-                app:navigationIcon="@drawable/ic_arrow_left"
-                app:navigationIconTint="@color/on_hero"
-                app:subtitle="@string/register_subtitle"
-                app:subtitleTextColor="@color/on_hero_variant"
-                app:title="@string/register_title"
-                app:titleTextColor="@color/on_hero" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingBottom="56dp">
 
-            <ImageView
-                android:layout_width="@dimen/header_art_width"
-                android:layout_height="@dimen/header_art_height"
-                android:layout_marginEnd="@dimen/space_3"
-                android:importantForAccessibility="no"
-                app:srcCompat="@drawable/ill_onboarding_goal" />
-        </LinearLayout>
+                <com.google.android.material.appbar.MaterialToolbar
+                    android:id="@+id/toolbar_register"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    app:navigationContentDescription="@string/common_back"
+                    app:navigationIcon="@drawable/ic_arrow_left"
+                    app:navigationIconTint="@color/on_hero"
+                    app:subtitle="@string/register_subtitle"
+                    app:subtitleTextColor="@color/on_hero_variant"
+                    app:title="@string/register_title"
+                    app:titleTextColor="@color/on_hero" />
+
+                <ImageView
+                    android:layout_width="@dimen/header_art_width"
+                    android:layout_height="@dimen/header_art_height"
+                    android:layout_marginEnd="@dimen/space_3"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ill_onboarding_goal" />
+            </LinearLayout>
+        </FrameLayout>
 
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.LearningE.Card"

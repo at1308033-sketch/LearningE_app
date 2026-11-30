@@ -91,6 +91,11 @@ public final class AccountRepository {
         }
     }
 
+    public void updatePreferences(long userId, String level, int dailyGoal, boolean reminderEnabled,
+                                  int reminderMinute, long now) {
+        settings.updatePreferences(userId, level, dailyGoal, reminderEnabled, reminderMinute, now);
+    }
+
     public User findById(long userId) {
         return users.findById(userId);
     }

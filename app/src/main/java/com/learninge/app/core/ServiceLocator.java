@@ -158,6 +158,10 @@ public final class ServiceLocator {
         return grpcClient;
     }
 
+    public AccountRepository accountRepository() {
+        return new AccountRepository(database);
+    }
+
     public AuthService authService() {
         return new AuthService(() -> new AuthRemote(grpcClient(), Build.MODEL), new AccountRepository(database),
                 tokenStore, sessionStore, executors, clock());

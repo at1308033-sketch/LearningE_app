@@ -26,6 +26,10 @@ public class SplashViewModel extends ViewModel {
      * Nạp seed (FLOW-010) rồi kiểm tra phiên; gọi lại được khi nạp lỗi.
      */
     void start(ServiceLocator services) {
+        start(services, false);
+    }
+
+    void start(ServiceLocator services, boolean forceLogin) {
         if (state.getValue() != null && state.getValue() != State.SEED_FAILED) {
             return;
         }
@@ -34,6 +38,8 @@ public class SplashViewModel extends ViewModel {
             Result<Void> seed = services.seedLoader().loadIfNeeded(services.installStamp());
             if (!seed.isOk()) {
                 state.postValue(State.SEED_FAILED);
+            } else if (forceLogin) {
+                state.postValue(State.SIGNED_OUT);
             } else {
                 state.postValue(services.sessionStore().hasSession() ? State.SIGNED_IN : State.SIGNED_OUT);
             }

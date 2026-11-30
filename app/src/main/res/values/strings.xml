@@ -15,7 +15,7 @@
     <!-- SCR-01 Màn hình chờ -->
     <string name="splash_slogan">Học tiếng Anh mỗi ngày —\nhọc được cả khi mất mạng</string>
     <string name="splash_loading">Đang chuẩn bị dữ liệu học…</string>
-
+    <string name="splash_retry">Thử lại</string>
     <string name="splash_seed_failed">Không chuẩn bị được dữ liệu học.</string>
 
     <!-- Dùng chung -->
@@ -462,6 +462,10 @@
     <!-- SCR-04 Thiết lập lần đầu -->
     <string name="setup_title">Thiết lập</string>
     <string name="setup_subtitle">Chỉ mất 1 phút</string>
+    <string name="setup_step_1">Bước 1/3</string>
+    <string name="setup_step_2">Bước 2/3</string>
+    <string name="setup_step_3">Bước 3/3</string>
+    <string name="setup_skip">Bỏ qua</string>
     <string name="setup_next">Tiếp theo</string>
     <string name="setup_start">Bắt đầu học</string>
     <string name="setup_level_title">Trình độ của bạn?</string>

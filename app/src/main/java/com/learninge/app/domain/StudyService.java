@@ -135,6 +135,24 @@ public class StudyService {
         xp.recordCards(UUID.randomUUID().toString(), remembered, forgotten);
     }
 
+    /**
+     * Kết thúc bài quiz chủ đề (SCR-13): ghi nhận kết quả, chuỗi ngày và XP. Gọi trên dbWrite.
+     */
+    public Result<Void> finishQuiz(long deckId, String attemptUuid, int correctCount, int totalCount, int durationSec) {
+        long userId = session.userId();
+        if (userId == SessionStore.NO_USER) {
+            return Result.ok(null);
+        }
+        long now = clock.millis();
+        study.recordQuizAttempt(userId, deckId, attemptUuid, correctCount, totalCount, durationSec, now);
+        Result<DeckSummary> deck = deckId < 0 ? null : decks.getDeck(deckId);
+        String deckUuid = (deck != null && deck.isOk() && deck.value != null && deck.value.deck() != null)
+                ? deck.value.deck().uuid() : null;
+        progress.record(ActivityType.QUIZ, deckUuid);
+        xp.recordQuiz(attemptUuid, correctCount, totalCount);
+        return Result.ok(null);
+    }
+
     private Result<List<WordDetail>> cardsOf(List<WordItem> items) {
         List<WordDetail> result = new ArrayList<>();
         for (WordItem item : items) {

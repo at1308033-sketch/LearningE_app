@@ -1,17 +1,25 @@
 package com.learninge.app.ui.auth;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
-import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
 import com.learninge.app.R;
+import com.learninge.app.core.SessionStore;
 import com.learninge.app.databinding.FragmentSetupBinding;
+import com.learninge.app.reminder.ReminderScheduler;
 import com.learninge.app.ui.common.BaseFragment;
 import com.learninge.app.ui.main.MainActivity;
+
+import java.util.Locale;
 
 /**
  * SCR-04 Thiết lập lần đầu (3 bước): cấp độ → mục tiêu → nhắc học.
@@ -23,34 +31,90 @@ public class SetupFragment extends BaseFragment {
     private static final int STEP_REMINDER = 2;
 
     private int currentStep = STEP_LEVEL;
+    private String selectedLevel = "A2";
+    private int selectedGoal = 10;
+    private int reminderHour = 20;
+    private int reminderMinute = 0;
 
     public SetupFragment() {
         super(R.layout.fragment_setup);
     }
 
     @Override
+    protected boolean hasDarkHeader() {
+        return true;
+    }
+
+    @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         FragmentSetupBinding binding = FragmentSetupBinding.bind(view);
         padStatusBar(binding.headerSetup);
+
+        initLevelSelection(binding);
+        initGoalSelection(binding);
+        initReminderSelection(binding);
+
         showStep(binding, currentStep);
 
-        binding.switchReminder.setOnCheckedChangeListener((btn, checked) ->
-                binding.tilReminderTime.setVisibility(checked ? View.VISIBLE : View.GONE));
-
-        binding.etReminderTime.setOnClickListener(v -> showTimePicker(binding));
+        binding.btnSetupSkip.setOnClickListener(v -> finishSetup(binding));
 
         binding.btnSetupNext.setOnClickListener(v -> {
             if (currentStep < STEP_REMINDER) {
                 currentStep++;
                 showStep(binding, currentStep);
             } else {
-                // Lưu cài đặt vào SharedPreferences (đơn giản, không cần ViewModel)
-                savePrefs(binding);
-                startActivity(new Intent(requireContext(), MainActivity.class)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-                requireActivity().finish();
+                finishSetup(binding);
             }
         });
+    }
+
+    private void initLevelSelection(FragmentSetupBinding binding) {
+        binding.cardLevelA1.setOnClickListener(v -> selectLevel(binding, "A1"));
+        binding.cardLevelA2.setOnClickListener(v -> selectLevel(binding, "A2"));
+        binding.cardLevelB1.setOnClickListener(v -> selectLevel(binding, "B1"));
+        selectLevel(binding, selectedLevel);
+    }
+
+    private void selectLevel(FragmentSetupBinding binding, String level) {
+        selectedLevel = level;
+        boolean isA1 = "A1".equals(level);
+        boolean isA2 = "A2".equals(level);
+        boolean isB1 = "B1".equals(level);
+
+        binding.ivCheckA1.setVisibility(isA1 ? View.VISIBLE : View.GONE);
+        binding.ivCheckA2.setVisibility(isA2 ? View.VISIBLE : View.GONE);
+        binding.ivCheckB1.setVisibility(isB1 ? View.VISIBLE : View.GONE);
+
+        int activeStroke = ContextCompat.getColor(requireContext(), R.color.feat_learn);
+        int normalStroke = ContextCompat.getColor(requireContext(), R.color.outline);
+
+        binding.cardLevelA1.setStrokeColor(isA1 ? activeStroke : normalStroke);
+        binding.cardLevelA2.setStrokeColor(isA2 ? activeStroke : normalStroke);
+        binding.cardLevelB1.setStrokeColor(isB1 ? activeStroke : normalStroke);
+    }
+
+    private void initGoalSelection(FragmentSetupBinding binding) {
+        binding.cardGoal5.setOnClickListener(v -> selectGoal(binding, 5));
+        binding.cardGoal10.setOnClickListener(v -> selectGoal(binding, 10));
+        binding.cardGoal15.setOnClickListener(v -> selectGoal(binding, 15));
+        binding.cardGoal20.setOnClickListener(v -> selectGoal(binding, 20));
+        selectGoal(binding, selectedGoal);
+    }
+
+    private void selectGoal(FragmentSetupBinding binding, int goal) {
+        selectedGoal = goal;
+        int activeStroke = ContextCompat.getColor(requireContext(), R.color.primary);
+        int normalStroke = ContextCompat.getColor(requireContext(), R.color.outline);
+
+        binding.cardGoal5.setStrokeColor(goal == 5 ? activeStroke : normalStroke);
+        binding.cardGoal10.setStrokeColor(goal == 10 ? activeStroke : normalStroke);
+        binding.cardGoal15.setStrokeColor(goal == 15 ? activeStroke : normalStroke);
+        binding.cardGoal20.setStrokeColor(goal == 20 ? activeStroke : normalStroke);
+    }
+
+    private void initReminderSelection(FragmentSetupBinding binding) {
+        binding.btnChangeTime.setOnClickListener(v -> showTimePicker(binding));
+        binding.cardReminderTime.setOnClickListener(v -> showTimePicker(binding));
     }
 
     private void showStep(FragmentSetupBinding binding, int step) {
@@ -58,54 +122,77 @@ public class SetupFragment extends BaseFragment {
         binding.stepGoal.setVisibility(step == STEP_GOAL ? View.VISIBLE : View.GONE);
         binding.stepReminder.setVisibility(step == STEP_REMINDER ? View.VISIBLE : View.GONE);
 
-        // Dots
-        binding.dot1.setBackgroundResource(step == STEP_LEVEL
-                ? R.drawable.bg_dot_active : R.drawable.bg_dot_inactive);
-        binding.dot2.setBackgroundResource(step == STEP_GOAL
-                ? R.drawable.bg_dot_active : R.drawable.bg_dot_inactive);
-        binding.dot3.setBackgroundResource(step == STEP_REMINDER
-                ? R.drawable.bg_dot_active : R.drawable.bg_dot_inactive);
-
-        binding.btnSetupNext.setText(step == STEP_REMINDER
-                ? R.string.setup_start : R.string.setup_next);
+        if (step == STEP_LEVEL) {
+            binding.headerSetup.setBackgroundResource(R.drawable.bg_hero_learn);
+            binding.ivSetupArt.setImageResource(R.drawable.ill_onboarding_level);
+            binding.tvStepIndicator.setText(R.string.setup_step_1);
+            binding.btnSetupNext.setText(R.string.setup_next);
+            binding.dot1.setBackgroundResource(R.drawable.bg_dot_active);
+            binding.dot2.setBackgroundResource(R.drawable.bg_dot_inactive);
+            binding.dot3.setBackgroundResource(R.drawable.bg_dot_inactive);
+        } else if (step == STEP_GOAL) {
+            binding.headerSetup.setBackgroundResource(R.drawable.bg_hero_streak);
+            binding.ivSetupArt.setImageResource(R.drawable.ill_onboarding_goal);
+            binding.tvStepIndicator.setText(R.string.setup_step_2);
+            binding.btnSetupNext.setText(R.string.setup_next);
+            binding.dot1.setBackgroundResource(R.drawable.bg_dot_active);
+            binding.dot2.setBackgroundResource(R.drawable.bg_dot_active);
+            binding.dot3.setBackgroundResource(R.drawable.bg_dot_inactive);
+        } else {
+            binding.headerSetup.setBackgroundResource(R.drawable.bg_hero_quiz);
+            binding.ivSetupArt.setImageResource(R.drawable.ill_onboarding_reminder);
+            binding.tvStepIndicator.setText(R.string.setup_step_3);
+            binding.btnSetupNext.setText(R.string.setup_start);
+            binding.dot1.setBackgroundResource(R.drawable.bg_dot_active);
+            binding.dot2.setBackgroundResource(R.drawable.bg_dot_active);
+            binding.dot3.setBackgroundResource(R.drawable.bg_dot_active);
+        }
     }
 
     private void showTimePicker(FragmentSetupBinding binding) {
-        com.google.android.material.timepicker.MaterialTimePicker picker =
-                new com.google.android.material.timepicker.MaterialTimePicker.Builder()
-                        .setHour(8)
-                        .setMinute(0)
-                        .setTitleText(R.string.setup_reminder_time)
-                        .build();
+        MaterialTimePicker picker = new MaterialTimePicker.Builder()
+                .setTimeFormat(TimeFormat.CLOCK_24H)
+                .setHour(reminderHour)
+                .setMinute(reminderMinute)
+                .setTitleText(R.string.setup_reminder_time)
+                .build();
         picker.addOnPositiveButtonClickListener(v -> {
-            String time = String.format(java.util.Locale.getDefault(),
-                    "%02d:%02d", picker.getHour(), picker.getMinute());
-            binding.etReminderTime.setText(time);
+            reminderHour = picker.getHour();
+            reminderMinute = picker.getMinute();
+            binding.tvReminderTime.setText(String.format(Locale.getDefault(), "%02d:%02d", reminderHour, reminderMinute));
         });
         picker.show(getChildFragmentManager(), "time_picker");
     }
 
-    private void savePrefs(FragmentSetupBinding binding) {
-        android.content.SharedPreferences prefs = requireContext()
-                .getSharedPreferences("setup", android.content.Context.MODE_PRIVATE);
-        android.content.SharedPreferences.Editor editor = prefs.edit();
+    private void finishSetup(FragmentSetupBinding binding) {
+        binding.btnSetupNext.setEnabled(false);
+        boolean reminderEnabled = binding.switchReminder.isChecked();
+        int totalReminderMinutes = reminderHour * 60 + reminderMinute;
+        String reminderTimeStr = String.format(Locale.getDefault(), "%02d:%02d", reminderHour, reminderMinute);
 
-        int levelId = binding.chipGroupLevel.getCheckedChipId();
-        String level = levelId == R.id.chip_a2 ? "A2" : levelId == R.id.chip_b1 ? "B1" : "A1";
-        editor.putString("level", level);
+        // 1. SharedPreferences
+        SharedPreferences prefs = requireContext().getSharedPreferences("setup", Context.MODE_PRIVATE);
+        prefs.edit()
+                .putString("level", selectedLevel)
+                .putInt("daily_goal", selectedGoal)
+                .putBoolean("reminder", reminderEnabled)
+                .putString("reminder_time", reminderTimeStr)
+                .apply();
 
-        int goalId = binding.chipGroupGoal.getCheckedChipId();
-        int goal = goalId == R.id.chip_goal_10 ? 10 : goalId == R.id.chip_goal_20 ? 20 : 5;
-        editor.putInt("daily_goal", goal);
+        ReminderScheduler.reschedule(requireContext());
 
-        boolean reminder = binding.switchReminder.isChecked();
-        editor.putBoolean("reminder", reminder);
-        if (reminder) {
-            editor.putString("reminder_time",
-                    binding.etReminderTime.getText() != null
-                            ? binding.etReminderTime.getText().toString() : "08:00");
-        }
-        editor.apply();
-        com.learninge.app.reminder.ReminderScheduler.reschedule(requireContext());
+        // 2. Cập nhật SQLite DB user_settings
+        services().executors().dbWrite().execute(() -> {
+            long userId = services().sessionStore().userId();
+            if (userId != SessionStore.NO_USER) {
+                services().accountRepository().updatePreferences(userId, selectedLevel, selectedGoal,
+                        reminderEnabled, totalReminderMinutes, services().clock().millis());
+            }
+            requireActivity().runOnUiThread(() -> {
+                startActivity(new Intent(requireContext(), MainActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                requireActivity().finish();
+            });
+        });
     }
 }

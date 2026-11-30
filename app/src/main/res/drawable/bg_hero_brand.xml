@@ -4,4 +4,7 @@
         android:angle="315"
         android:endColor="@color/hero_brand_end"
         android:startColor="@color/hero_brand_start" />
+    <corners
+        android:bottomLeftRadius="32dp"
+        android:bottomRightRadius="32dp" />
 </shape>

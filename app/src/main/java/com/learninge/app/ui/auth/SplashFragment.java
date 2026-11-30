@@ -32,9 +32,10 @@ public class SplashFragment extends BaseFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         FragmentSplashBinding binding = FragmentSplashBinding.bind(view);
         SplashViewModel viewModel = new ViewModelProvider(this).get(SplashViewModel.class);
-        binding.btnSplashRetry.setOnClickListener(v -> viewModel.start(services()));
+        boolean forceLogin = requireActivity() instanceof AuthActivity && ((AuthActivity) requireActivity()).isForceLogin();
+        binding.btnSplashRetry.setOnClickListener(v -> viewModel.start(services(), forceLogin));
         viewModel.state().observe(getViewLifecycleOwner(), state -> render(binding, state));
-        viewModel.start(services());
+        viewModel.start(services(), forceLogin);
     }
 
     private void render(FragmentSplashBinding binding, SplashViewModel.State state) {
