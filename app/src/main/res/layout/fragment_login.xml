@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background"
     android:fillViewport="true">
 
     <LinearLayout
@@ -10,74 +11,101 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <!-- Header Purple Gradient -->
+        <LinearLayout
             android:id="@+id/header_login"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_hero_brand"
+            android:orientation="vertical"
             android:paddingHorizontal="@dimen/space_4"
             android:paddingTop="@dimen/space_6"
-            android:paddingBottom="@dimen/space_8">
+            android:paddingBottom="52dp">
 
-            <TextView
-                android:id="@+id/tv_app_name"
+            <!-- App Logo Row: [Ee] LearningE -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/app_name"
-                android:textAppearance="@style/TextAppearance.LearningE.TitleL"
-                android:textColor="@color/on_hero"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <ImageView
-                android:layout_width="@dimen/hero_art_width"
-                android:layout_height="@dimen/hero_art_height"
-                android:importantForAccessibility="no"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/ill_welcome_student" />
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ic_logo_ee" />
 
-            <TextView
-                android:id="@+id/tv_login_title"
-                android:layout_width="0dp"
+                <TextView
+                    android:id="@+id/tv_app_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_2"
+                    android:text="@string/app_name"
+                    android:textAppearance="@style/TextAppearance.LearningE.TitleL"
+                    android:textColor="@color/on_hero"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Title & Mascot Row -->
+            <RelativeLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_7"
-                android:layout_marginEnd="@dimen/hero_art_width"
-                android:text="@string/login_title"
-                android:textAppearance="@style/TextAppearance.LearningE.Headline"
-                android:textColor="@color/on_hero"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tv_app_name" />
+                android:layout_marginTop="@dimen/space_5">
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_1"
-                android:layout_marginEnd="@dimen/hero_art_width"
-                android:text="@string/login_subtitle"
-                android:textAppearance="@style/TextAppearance.LearningE.BodyM"
-                android:textColor="@color/on_hero_variant"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tv_login_title" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="@dimen/space_2"
+                    android:layout_toStartOf="@id/iv_header_art"
+                    android:orientation="vertical">
 
+                    <TextView
+                        android:id="@+id/tv_login_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/login_title"
+                        android:textAppearance="@style/TextAppearance.LearningE.Headline"
+                        android:textColor="@color/on_hero"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_login_subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_1"
+                        android:text="@string/login_subtitle"
+                        android:textAppearance="@style/TextAppearance.LearningE.BodyM"
+                        android:textColor="@color/on_hero_variant" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/iv_header_art"
+                    android:layout_width="100dp"
+                    android:layout_height="85dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:importantForAccessibility="no"
+                    app:srcCompat="@drawable/ill_welcome_student" />
+            </RelativeLayout>
+        </LinearLayout>
+
+        <!-- Floating Form Card (Overlaps header with negative margin) -->
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.LearningE.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/space_4"
-            android:layout_marginTop="@dimen/space_4">
+            android:layout_marginTop="-40dp"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="4dp"
+            app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:clipToPadding="false"
                 android:orientation="vertical"
-                android:padding="@dimen/space_4">
+                android:padding="@dimen/space_5">
 
                 <com.learninge.app.ui.common.FeedbackBannerView
                     android:id="@+id/banner_login"
@@ -92,6 +120,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/login_email"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
                     app:startIconDrawable="@drawable/ic_user">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -111,6 +143,10 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_3"
                     android:hint="@string/login_password"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
                     app:endIconContentDescription="@string/login_show_password"
                     app:endIconMode="password_toggle"
                     app:errorIconDrawable="@null"
@@ -126,29 +162,35 @@
                         android:maxLength="64" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_login"
-                    style="@style/Widget.LearningE.Button.Large"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_4"
-                    android:text="@string/login_submit" />
-
+                <!-- Quên mật khẩu? (Right below password, above login button) -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_forgot_password"
                     style="@style/Widget.LearningE.Button.Text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="end"
-                    android:text="@string/login_forgot_password" />
+                    android:text="@string/login_forgot_password"
+                    android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                    android:textColor="@color/primary" />
+
+                <!-- Đăng nhập Button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_login"
+                    style="@style/Widget.LearningE.Button.Large"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/button_height_l"
+                    android:layout_marginTop="@dimen/space_2"
+                    android:text="@string/login_submit"
+                    app:cornerRadius="16dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Chưa có tài khoản? Đăng ký -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginVertical="@dimen/space_4"
+            android:layout_marginTop="@dimen/space_5"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -164,17 +206,40 @@
                 style="@style/Widget.LearningE.Button.Text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/register_submit" />
+                android:text="@string/register_submit"
+                android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- Trải nghiệm ngay không cần tài khoản -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_guest_mode"
             style="@style/Widget.LearningE.Button.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginBottom="@dimen/space_4"
+            android:layout_marginTop="@dimen/space_1"
             android:text="@string/login_guest_button"
             android:textColor="@color/primary" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="@dimen/space_6" />
+
+        <!-- Footer: (i) Giới thiệu ứng dụng -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_about"
+            style="@style/Widget.LearningE.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="@dimen/space_3"
+            android:text="@string/login_about_app"
+            android:textAppearance="@style/TextAppearance.LearningE.Caption"
+            android:textColor="@color/on_surface_variant"
+            app:icon="@drawable/ic_info"
+            app:iconSize="16dp"
+            app:iconTint="@color/on_surface_variant" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

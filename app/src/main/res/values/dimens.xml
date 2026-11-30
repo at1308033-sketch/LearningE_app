@@ -11,7 +11,7 @@
     <dimen name="space_8">40dp</dimen>
     <dimen name="radius_s">8dp</dimen>
     <dimen name="radius_m">12dp</dimen>
-    <dimen name="radius_l">16dp</dimen>
+    <dimen name="radius_l">20dp</dimen>
     <dimen name="radius_xl">28dp</dimen>
     <dimen name="elevation_1">1dp</dimen>
     <dimen name="elevation_2">3dp</dimen>
