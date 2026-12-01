@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sinh từ docs/design/pixel/building-locked.svg; sửa SVG rồi sinh lại, không sửa tay. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="16"
+    android:viewportHeight="16">
+    <path
+        android:fillColor="#1E1B3A"
+        android:pathData="M0 9h1v1h-1zM1 8h1v1h-1zM1 10h2v1h-2zM2 7h1v1h-1zM2 11h1v4h-1zM3 6h1v1h-1zM3 15h10v1h-10zM4 5h1v1h-1zM5 4h1v1h-1zM6 3h1v1h-1zM6 11h1v1h-1zM6 10h4v1h-4zM7 13h1v1h-1zM7 2h2v1h-2zM9 11h1v1h-1zM9 3h2v1h-2zM10 1h1v2h-1zM10 4h1v1h-1zM11 0h2v1h-2zM11 5h2v1h-2zM12 6h1v1h-1zM13 1h1v4h-1zM13 7h1v1h-1zM13 11h1v4h-1zM13 10h2v1h-2zM14 8h1v1h-1zM15 9h1v1h-1z" />
+    <path
+        android:fillColor="#8683A0"
+        android:pathData="M1 9h14v1h-14zM8 3h1v1h-1zM9 4h1v1h-1zM10 5h1v1h-1zM11 6h1v1h-1zM12 7h1v1h-1zM13 8h1v1h-1z" />
+    <path
+        android:fillColor="#8E8AA8"
+        android:pathData="M4 11h2v2h-2zM10 11h1v2h-1z" />
+    <path
+        android:fillColor="#A0643C"
+        android:pathData="M12 1h1v4h-1z" />
+    <path
+        android:fillColor="#A19DBA"
+        android:pathData="M5 7h1v1h-1zM7 5h1v1h-1zM7 7h1v1h-1zM9 5h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1z" />
+    <path
+        android:fillColor="#B3AFCB"
+        android:pathData="M3 8h10v1h-10zM4 7h1v1h-1zM5 6h6v1h-6zM6 5h1v1h-1zM6 7h1v1h-1zM7 4h2v1h-2zM8 5h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1z" />
+    <path
+        android:fillColor="#C98B62"
+        android:pathData="M11 1h1v4h-1z" />
+    <path
+        android:fillColor="#CAC7DB"
+        android:pathData="M2 8h1v1h-1zM3 7h1v1h-1zM4 6h1v1h-1zM5 5h1v1h-1zM6 4h1v1h-1zM7 3h1v1h-1z" />
+    <path
+        android:fillColor="#DDDBEE"
+        android:pathData="M12 10h1v5h-1z" />
+    <path
+        android:fillColor="#EDEBF7"
+        android:pathData="M3 11h1v2h-1zM3 10h3v1h-3zM3 13h3v2h-3zM7 11h2v1h-2zM10 10h2v1h-2zM10 13h2v2h-2zM11 11h1v2h-1z" />
+    <path
+        android:fillColor="#FFC93C"
+        android:pathData="M6 13h1v1h-1zM6 12h4v1h-4zM6 14h4v1h-4zM8 13h2v1h-2z" />
+</vector>

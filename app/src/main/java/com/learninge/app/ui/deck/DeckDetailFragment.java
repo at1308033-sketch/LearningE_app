@@ -122,6 +122,9 @@ public class DeckDetailFragment extends BaseFragment {
         binding.btnDeckExport.setOnClickListener(v ->
                 saver.launch(services().importExportService().exportName(deck.name())));
         binding.btnDeckLearn.setEnabled(summary.newWords() > 0);
+        binding.btnDeckQuiz.setEnabled(summary.total() >= 2);
+        binding.btnDeckQuiz.setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(
+                NavMainDirections.actionGlobalQuiz(deckId, deck.name())));
         binding.esDeck.setVisibility(summary.total() == 0 ? View.VISIBLE : View.GONE);
         binding.esDeck.setTitle(isFavorites ? R.string.favorites_empty : R.string.word_list_empty);
         adapter.submitList(result.value.words());

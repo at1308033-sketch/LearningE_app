@@ -1,5 +1,6 @@
 package com.learninge.app.ui.common;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -10,6 +11,7 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 
 import com.learninge.app.R;
 
@@ -35,7 +37,10 @@ public final class BarChartView extends View {
     private final float gap;
     private final float radius;
     private final float minBar;
+    private static final int GROW_MILLIS = 300;
     private List<Bar> bars = List.of();
+    private float growProgress = 1f;
+    private ValueAnimator growAnimator;
 
     public BarChartView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -50,13 +55,39 @@ public final class BarChartView extends View {
     }
 
     public void setBars(List<Bar> newBars) {
+        if (growAnimator != null) {
+            growAnimator.cancel();
+            growAnimator = null;
+        }
         bars = newBars;
         StringBuilder description = new StringBuilder();
         for (Bar bar : newBars) {
             description.append(bar.label()).append(": ").append(bar.value()).append(", ");
         }
         setContentDescription(description);
-        invalidate();
+        if (Motion.isEnabled(getContext()) && !newBars.isEmpty()) {
+            growProgress = 0f;
+            growAnimator = ValueAnimator.ofFloat(0f, 1f);
+            growAnimator.setDuration(GROW_MILLIS);
+            growAnimator.setInterpolator(new FastOutSlowInInterpolator());
+            growAnimator.addUpdateListener(anim -> {
+                growProgress = (float) anim.getAnimatedValue();
+                invalidate();
+            });
+            growAnimator.start();
+        } else {
+            growProgress = 1f;
+            invalidate();
+        }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (growAnimator != null) {
+            growAnimator.cancel();
+            growAnimator = null;
+        }
+        super.onDetachedFromWindow();
     }
 
     @Override
@@ -72,7 +103,7 @@ public final class BarChartView extends View {
         float slot = (float) getWidth() / bars.size();
         for (int i = 0; i < bars.size(); i++) {
             Bar bar = bars.get(i);
-            float height = Math.max(minBar, room * bar.value() / max);
+            float height = Math.max(minBar, room * bar.value() / max) * growProgress;
             float left = slot * i + gap / 2;
             rect.set(left, bottom - height, left + slot - gap, bottom);
             barPaint.setColor(i == bars.size() - 1 ? todayColor : normalColor);

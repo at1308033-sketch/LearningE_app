@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="learn_view_grid">Xem dạng lưới</string>
+    <string name="learn_view_map">Xem dạng bản đồ</string>
+    <string name="learn_map_subtitle">15 chủ đề · mở khóa theo cấp độ</string>
+    <string name="learn_map_you_are_here">Bạn ở đây</string>
+    <string name="learn_map_active_label">Đang học</string>
+    <string name="learn_map_continue">Học tiếp</string>
+    <string name="learn_map_words_count">%1$d/%2$d từ</string>
+    <string name="learn_map_locked_level">Mở ở cấp %1$s</string>
+    <string name="learn_map_dock_meta">%1$d/%2$d từ · %3$d sao</string>
+    <string name="learn_map_locked_snackbar">Đạt cấp %1$s hoặc đổi cấp độ trong Hồ sơ để mở chủ đề này</string>
+    <string name="learn_map_desc_unlocked">%1$s, %2$s, đã thuộc %3$d trên %4$d từ, %5$d sao</string>
+    <string name="learn_map_desc_active">%1$s, %2$s, đã thuộc %3$d trên %4$d từ, %5$d sao, chủ đề đang học</string>
+    <string name="learn_map_desc_locked">%1$s, đang khóa, mở ở cấp %2$s</string>
+</resources>

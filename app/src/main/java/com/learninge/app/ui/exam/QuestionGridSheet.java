@@ -15,6 +15,7 @@ import com.learninge.app.data.model.ExamQuestion;
 import com.learninge.app.data.model.ExamSession;
 import com.learninge.app.databinding.ItemQuestionCellBinding;
 import com.learninge.app.databinding.SheetQuestionGridBinding;
+import com.learninge.app.ui.common.Motion;
 
 import java.util.function.IntConsumer;
 
@@ -48,6 +49,9 @@ final class QuestionGridSheet {
         });
         dialog.setContentView(binding.getRoot());
         dialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        if (!Motion.isEnabled(context) && dialog.getWindow() != null) {
+            dialog.getWindow().setWindowAnimations(0);
+        }
         dialog.show();
     }
 

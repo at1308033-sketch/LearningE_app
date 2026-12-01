@@ -49,7 +49,7 @@ public class MyDecksFragment extends Fragment {
         binding.btnCreateDeck.setOnClickListener(v ->
                 nav.navigate(NavMainDirections.actionGlobalDeckEdit().setDeckId(StudyService.NO_DECK)));
         MyDecksViewModel viewModel = new ViewModelProvider(this).get(MyDecksViewModel.class);
-        viewModel.decks().observe(getViewLifecycleOwner(), result -> render(binding, adapter, result));
+        viewModel.decks().observe(getViewLifecycleOwner(), result -> render(binding, adapter, viewModel, result));
         viewModel.load();
     }
 
@@ -60,10 +60,18 @@ public class MyDecksFragment extends Fragment {
         }
     }
 
-    private void render(FragmentMyDecksBinding binding, DeckAdapter adapter, Result<List<DeckSummary>> result) {
+    private void render(FragmentMyDecksBinding binding, DeckAdapter adapter, MyDecksViewModel viewModel,
+                        Result<List<DeckSummary>> result) {
         if (result.isOk()) {
+            binding.rvDecks.setVisibility(View.VISIBLE);
+            binding.esMyDecks.setVisibility(View.GONE);
             adapter.submitList(result.value);
         } else {
+            binding.rvDecks.setVisibility(View.GONE);
+            binding.esMyDecks.setVisibility(View.VISIBLE);
+            binding.esMyDecks.setTitle(ErrorMessages.of(requireContext(), result.error));
+            binding.esMyDecks.setMessage(R.string.my_decks_error_message);
+            binding.esMyDecks.setAction(R.string.common_retry, v -> viewModel.load());
             Snackbar.make(binding.getRoot(), ErrorMessages.of(requireContext(), result.error), Snackbar.LENGTH_LONG)
                     .show();
         }

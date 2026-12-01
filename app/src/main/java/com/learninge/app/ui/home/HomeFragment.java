@@ -22,6 +22,7 @@ import com.learninge.app.data.model.TodaySummary;
 import com.learninge.app.databinding.FragmentHomeBinding;
 import com.learninge.app.ui.common.BaseFragment;
 import com.learninge.app.ui.common.ErrorMessages;
+import com.learninge.app.ui.common.Motion;
 import com.learninge.app.ui.common.TopicArt;
 import com.learninge.app.ui.study.StudySource;
 
@@ -31,6 +32,9 @@ import com.learninge.app.ui.study.StudySource;
 public class HomeFragment extends BaseFragment {
     private static final int NOON = 12;
     private static final int EVENING = 18;
+    private static final long GOAL_ANIM_MILLIS = 400;
+
+    private boolean hasAnimatedGoal;
 
     public HomeFragment() {
         super(R.layout.fragment_home);
@@ -38,6 +42,7 @@ public class HomeFragment extends BaseFragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        hasAnimatedGoal = false;
         FragmentHomeBinding binding = FragmentHomeBinding.bind(view);
         padStatusBar(binding.llHome);
         HomeViewModel viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
@@ -84,8 +89,14 @@ public class HomeFragment extends BaseFragment {
         binding.tvNewWords.setText(getString(R.string.home_new_words, today.newWords()));
         binding.tvNewWords.setVisibility(today.newWords() > 0 ? View.VISIBLE : View.GONE);
         binding.tvGoal.setText(getString(R.string.home_goal, today.learnedToday(), today.dailyGoal()));
+        int goalProgress = Math.min(today.learnedToday(), today.dailyGoal());
         binding.piGoal.setMax(today.dailyGoal());
-        binding.piGoal.setProgress(Math.min(today.learnedToday(), today.dailyGoal()));
+        if (!hasAnimatedGoal) {
+            hasAnimatedGoal = true;
+            Motion.animateProgress(binding.piGoal, goalProgress, GOAL_ANIM_MILLIS);
+        } else {
+            binding.piGoal.setProgress(goalProgress);
+        }
         binding.tvGoalNote.setText(today.hasMetGoal() ? R.string.home_goal_met : R.string.home_goal_not_met);
         binding.btnStart.setOnClickListener(v -> start(today));
     }

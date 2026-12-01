@@ -32,6 +32,7 @@
                 android:textColor="@color/on_hero" />
 
             <ImageView
+                android:id="@+id/iv_learn_hero"
                 android:layout_width="@dimen/hero_art_width"
                 android:layout_height="@dimen/hero_art_height"
                 android:importantForAccessibility="no"
@@ -58,51 +59,123 @@
         </com.google.android.material.button.MaterialButtonToggleGroup>
     </LinearLayout>
 
-    <HorizontalScrollView
-        android:id="@+id/hs_levels"
+    <LinearLayout
+        android:id="@+id/ll_topics_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_4"
-        android:paddingTop="@dimen/space_2"
-        android:scrollbars="none">
+        android:paddingVertical="@dimen/space_2">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/cg_level"
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1">
+
+            <HorizontalScrollView
+                android:id="@+id/hs_levels"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/cg_level"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_all"
+                        style="@style/Widget.LearningE.FilterChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/learn_level_all" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_a1"
+                        style="@style/Widget.LearningE.FilterChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/level_a1" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_a2"
+                        style="@style/Widget.LearningE.FilterChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/level_a2" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chip_b1"
+                        style="@style/Widget.LearningE.FilterChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/level_b1" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+
+            <TextView
+                android:id="@+id/tv_map_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:text="@string/learn_map_subtitle"
+                android:textAppearance="@style/TextAppearance.LearningE.BodyM"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/tg_learn_view"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_2"
             app:selectionRequired="true"
-            app:singleLine="true"
             app:singleSelection="true">
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_all"
-                style="@style/Widget.LearningE.FilterChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/learn_level_all" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_view_grid"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="48dp"
+                android:layout_height="@dimen/touch_target_min"
+                android:contentDescription="@string/learn_view_grid"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="48dp"
+                android:minHeight="@dimen/touch_target_min"
+                android:padding="0dp"
+                app:icon="@drawable/ic_grid"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="20dp"
+                app:shapeAppearance="@style/ShapeAppearance.LearningE.Medium"
+                app:strokeColor="@color/outline"
+                app:strokeWidth="@dimen/stroke_button" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_a1"
-                style="@style/Widget.LearningE.FilterChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/level_a1" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_a2"
-                style="@style/Widget.LearningE.FilterChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/level_a2" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chip_b1"
-                style="@style/Widget.LearningE.FilterChip"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/level_b1" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_view_map"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="48dp"
+                android:layout_height="@dimen/touch_target_min"
+                android:contentDescription="@string/learn_view_map"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="48dp"
+                android:minHeight="@dimen/touch_target_min"
+                android:padding="0dp"
+                app:icon="@drawable/ic_map"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="20dp"
+                app:shapeAppearance="@style/ShapeAppearance.LearningE.Medium"
+                app:strokeColor="@color/outline"
+                app:strokeWidth="@dimen/stroke_button" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+    </LinearLayout>
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fcv_decks"
@@ -127,6 +200,75 @@
             android:paddingBottom="@dimen/space_4"
             app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
             app:spanCount="2" />
+
+        <com.learninge.app.ui.learn.TopicMapView
+            android:id="@+id/topic_map_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/card_map_current"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_map_dock"
+            android:clickable="true"
+            android:elevation="8dp"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/space_4"
+            android:paddingVertical="@dimen/space_3"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/iv_map_current_icon"
+                android:layout_width="@dimen/badge_m"
+                android:layout_height="@dimen/badge_m"
+                android:background="@drawable/bg_tile"
+                android:importantForAccessibility="no"
+                android:padding="@dimen/space_1" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_3"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/learn_map_active_label"
+                    android:textAppearance="@style/TextAppearance.LearningE.Overline"
+                    android:textColor="@color/feat_learn" />
+
+                <TextView
+                    android:id="@+id/tv_map_current_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.LearningE.TitleS" />
+
+                <TextView
+                    android:id="@+id/tv_map_current_meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.LearningE.Caption" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_map_continue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min"
+                android:paddingHorizontal="@dimen/space_4"
+                android:text="@string/learn_map_continue" />
+        </LinearLayout>
 
         <com.learninge.app.ui.common.EmptyStateView
             android:id="@+id/es_learn"

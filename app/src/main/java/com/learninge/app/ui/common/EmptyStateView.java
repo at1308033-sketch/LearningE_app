@@ -33,6 +33,15 @@ public final class EmptyStateView extends LinearLayout {
         }
     }
 
+    @Override
+    public void setVisibility(int visibility) {
+        boolean becomingVisible = getVisibility() != VISIBLE && visibility == VISIBLE;
+        super.setVisibility(visibility);
+        if (becomingVisible && binding != null && binding.ivEmptyArt.getVisibility() == VISIBLE) {
+            Motion.appear(binding.ivEmptyArt);
+        }
+    }
+
     public void setTitle(@StringRes int title) {
         setText(binding.tvEmptyTitle, getContext().getText(title));
     }

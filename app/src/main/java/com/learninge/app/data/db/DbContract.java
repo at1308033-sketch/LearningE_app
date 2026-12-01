@@ -161,6 +161,14 @@ public final class DbContract {
 
     public static final class QuizAnswers {
         public static final String TABLE = "quiz_answers";
+        public static final String ID = "id";
+        public static final String ATTEMPT_ID = "attempt_id";
+        public static final String QUESTION_TYPE = "question_type";
+        public static final String WORD_ID = "word_id";
+        public static final String PROMPT = "prompt";
+        public static final String USER_ANSWER = "user_answer";
+        public static final String CORRECT_ANSWER = "correct_answer";
+        public static final String IS_CORRECT = "is_correct";
 
         private QuizAnswers() {
         }

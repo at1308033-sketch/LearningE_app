@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SCR-12 & SCR-15 Lịch sử quiz -->
+    <string name="quiz_history_title">Lịch sử quiz</string>
+    <string name="quiz_history_note">Xem lại kết quả và câu cần ôn</string>
+    <string name="quiz_history_subtitle">%1$d lượt · điểm trung bình %2$d</string>
+    <string name="quiz_history_empty">Bạn chưa làm bài quiz nào</string>
+    <string name="quiz_history_empty_message">Chọn một chủ đề hoặc bộ từ để kiểm tra trí nhớ.</string>
+    <string name="quiz_history_row_meta">%1$s · %2$d/%3$d câu</string>
+    <string name="quiz_history_score_desc">%1$d điểm</string>
+    <string name="quiz_source_deck">Bộ từ</string>
+
+    <!-- SCR-14 Kết quả quiz -->
+    <string name="quiz_result_header">Quiz · %1$s</string>
+    <string name="quiz_result_great">Làm tốt lắm!</string>
+    <string name="quiz_result_good">Hoàn thành quiz!</string>
+    <string name="quiz_result_keep_going">Cố gắng thêm nhé!</string>
+    <string name="quiz_result_percent_sign">%</string>
+    <string name="quiz_result_summary_duration">%1$d/%2$d câu đúng · %3$d phút %4$d giây</string>
+    <string name="quiz_result_score_a11y">%1$d điểm, %2$d trên %3$d câu đúng</string>
+    <string name="quiz_wrong_section_title">%1$d câu cần ôn</string>
+    <string name="quiz_wrong_user_answer">Bạn chọn: %1$s</string>
+    <string name="quiz_wrong_correct_answer">Đáp án đúng: %1$s</string>
+
+    <!-- SCR-19 Chi tiết bộ -->
+    <string name="quiz_button_label">Quiz</string>
+
+    <!-- SCR-26 Bộ của tôi (trạng thái rỗng/lỗi) -->
+    <string name="my_decks_empty_title">Bạn chưa có bộ từ nào</string>
+    <string name="my_decks_empty_message">Tạo bộ riêng cho từ vựng công việc, kỳ thi… hoặc nhập từ tệp CSV.</string>
+    <string name="my_decks_empty_action">Tạo bộ đầu tiên</string>
+    <string name="my_decks_error_message">Không tải được danh sách bộ từ, vui lòng thử lại.</string>
+</resources>
