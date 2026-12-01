@@ -82,4 +82,17 @@ public class ProgressServiceTest {
         assertEquals(7, today.newWords());
         assertTrue(today.estimatedMinutes() > 0);
     }
+
+    @Test
+    public void today_prefersDeckWithNewerCardProgressOverOlderStudyLog() {
+        app.deck(2, "T02", null, "A1");
+        app.word(20, 2, "newerWord");
+        service.record(ActivityType.LEARN, "T01");
+        long olderTs = Long.parseLong(app.text("SELECT created_at FROM study_log WHERE ref_uuid = 'T01'"));
+        app.progress(20, 1, TestApp.TODAY);
+        app.sql("UPDATE card_progress SET last_reviewed_at = " + (olderTs + 60_000L) + " WHERE word_id = 20");
+        TodaySummary today = service.today().value;
+        assertEquals("T02", today.lastDeck().deck().code());
+        assertEquals(1, today.lastDeck().learning());
+    }
 }

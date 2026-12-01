@@ -125,9 +125,10 @@ public class HomeFragment extends BaseFragment {
         binding.ivLastDeck.setBackgroundTintList(ColorStateList.valueOf(
                 ContextCompat.getColor(requireContext(), TopicArt.tile(deck.deck()))));
         binding.tvLastDeck.setText(deck.deck().name());
-        binding.tvLastDeckCount.setText(getString(R.string.home_deck_count, deck.mastered(), deck.total()));
+        int learned = deck.mastered() + deck.learning();
+        binding.tvLastDeckCount.setText(getString(R.string.home_deck_count, learned, deck.total()));
         binding.piLastDeck.setMax(Math.max(1, deck.total()));
-        binding.piLastDeck.setProgress(deck.mastered());
+        binding.piLastDeck.setProgress(learned);
         binding.cardLastDeck.setOnClickListener(v -> openDeck(deck));
     }
 

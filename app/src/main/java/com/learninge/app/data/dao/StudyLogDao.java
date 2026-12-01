@@ -50,12 +50,23 @@ public final class StudyLogDao {
     }
 
     /**
-     * Bộ của phiên học gần nhất còn trên máy; null nếu chưa có.
+     * Bộ có hoạt động học gần nhất (từ {@code study_log} hoặc {@code card_progress}) còn trên máy; null nếu chưa có.
      */
     public Long findLastDeckId(long userId) {
-        try (Cursor cursor = database.getReadableDatabase().rawQuery("SELECT d.id FROM study_log s "
-                + "JOIN decks d ON d.uuid = s.ref_uuid AND d.deleted = 0 WHERE s.user_id = ? "
-                + "ORDER BY s.created_at DESC, s.id DESC LIMIT 1", new String[]{String.valueOf(userId)})) {
+        String uid = String.valueOf(userId);
+        String sql = "SELECT deck_id FROM ("
+                + "SELECT d.id AS deck_id, s.created_at AS ts, 1 AS source_rank, s.id AS tie "
+                + "FROM study_log s "
+                + "JOIN decks d ON d.uuid = s.ref_uuid AND d.deleted = 0 "
+                + "WHERE s.user_id = ? "
+                + "UNION ALL "
+                + "SELECT d.id AS deck_id, p.last_reviewed_at AS ts, 0 AS source_rank, p.id AS tie "
+                + "FROM card_progress p "
+                + "JOIN words w ON w.id = p.word_id AND w.deleted = 0 "
+                + "JOIN decks d ON d.id = w.deck_id AND d.deleted = 0 "
+                + "WHERE p.user_id = ?"
+                + ") ORDER BY ts DESC, source_rank DESC, tie DESC LIMIT 1";
+        try (Cursor cursor = database.getReadableDatabase().rawQuery(sql, new String[]{uid, uid})) {
             return cursor.moveToFirst() ? Long.valueOf(cursor.getLong(0)) : null;
         }
     }
