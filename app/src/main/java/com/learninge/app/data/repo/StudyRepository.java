@@ -6,9 +6,11 @@ import android.database.sqlite.SQLiteDatabase;
 import com.learninge.app.data.dao.CardProgressDao;
 import com.learninge.app.data.db.DatabaseHelper;
 import com.learninge.app.data.db.DbContract;
+import com.learninge.app.data.model.QuizAnswerInput;
 import com.learninge.app.domain.rules.LeitnerScheduler;
 
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Ghi kết quả đánh giá thẻ (BR-011, BR-012, BR-015).
@@ -40,14 +42,14 @@ public final class StudyRepository {
     }
 
     /**
-     * Ghi kết quả bài quiz chủ đề (SCR-13, SCR-14) vào bảng quiz_attempts.
+     * Ghi kết quả bài quiz chủ đề (SCR-13, SCR-14) vào bảng quiz_attempts và quiz_answers.
      */
-    public void recordQuizAttempt(long userId, long deckId, String attemptUuid, int correctCount, int totalCount,
-                                  int durationSec, long now) {
+    public long recordQuizAttempt(long userId, long deckId, String attemptUuid, int correctCount, int totalCount,
+                                  int durationSec, long now, List<QuizAnswerInput> answers) {
         SQLiteDatabase db = database.getWritableDatabase();
         db.beginTransaction();
         try {
-            int score = totalCount > 0 ? (correctCount * 100 / totalCount) : 0;
+            int score = totalCount > 0 ? (int) Math.round(correctCount * 100.0 / totalCount) : 0;
             ContentValues values = new ContentValues();
             values.put(DbContract.Sync.UUID, attemptUuid);
             values.put(DbContract.QuizAttempts.USER_ID, userId);
@@ -62,8 +64,27 @@ public final class StudyRepository {
             values.put(DbContract.QuizAttempts.CREATED_AT, now);
             values.put(DbContract.Sync.UPDATED_AT, now);
             values.put(DbContract.Sync.DIRTY, 1);
-            db.insert(DbContract.QuizAttempts.TABLE, null, values);
+            long attemptId = db.insert(DbContract.QuizAttempts.TABLE, null, values);
+            if (attemptId > 0 && answers != null) {
+                for (QuizAnswerInput answer : answers) {
+                    ContentValues row = new ContentValues();
+                    row.put(DbContract.QuizAnswers.ATTEMPT_ID, attemptId);
+                    row.put(DbContract.QuizAnswers.QUESTION_TYPE,
+                            answer.questionType() != null ? answer.questionType() : "MC_EN_VI");
+                    if (answer.wordId() > 0) {
+                        row.put(DbContract.QuizAnswers.WORD_ID, answer.wordId());
+                    }
+                    row.put(DbContract.QuizAnswers.PROMPT, answer.prompt() != null ? answer.prompt() : "");
+                    row.put(DbContract.QuizAnswers.USER_ANSWER,
+                            answer.userAnswer() != null ? answer.userAnswer() : "");
+                    row.put(DbContract.QuizAnswers.CORRECT_ANSWER,
+                            answer.correctAnswer() != null ? answer.correctAnswer() : "");
+                    row.put(DbContract.QuizAnswers.IS_CORRECT, answer.isCorrect() ? 1 : 0);
+                    db.insert(DbContract.QuizAnswers.TABLE, null, row);
+                }
+            }
             db.setTransactionSuccessful();
+            return attemptId;
         } finally {
             db.endTransaction();
         }

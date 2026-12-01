@@ -9,19 +9,26 @@ import androidx.lifecycle.MutableLiveData;
 import com.learninge.app.core.Result;
 import com.learninge.app.data.model.DeckSummary;
 import com.learninge.app.domain.DeckService;
+import com.learninge.app.domain.rules.TopicStars;
 import com.learninge.app.ui.common.BaseViewModel;
 
 import java.util.List;
 
 /**
- * Chủ đề theo cấp độ đã chọn (US-007).
+ * Chủ đề theo cấp độ đã chọn (US-007) và chế độ bản đồ SCR-06.
  */
 public class LearnViewModel extends BaseViewModel {
 
     /**
      * @param level null = tất cả
      */
-    record State(String level, Result<List<DeckSummary>> topics) {
+    record State(
+            String level,
+            String userLevel,
+            boolean isMapMode,
+            Result<List<DeckSummary>> topics,
+            Result<List<DeckSummary>> allTopics,
+            DeckSummary activeTopic) {
     }
 
     private final MutableLiveData<State> state = new MutableLiveData<>();
@@ -48,6 +55,14 @@ public class LearnViewModel extends BaseViewModel {
         isDecksShown.setValue(isShown);
     }
 
+    void setMapMode(boolean isMap) {
+        if (services.sessionStore().isLearnMapMode() == isMap && state.getValue() != null) {
+            return;
+        }
+        services.sessionStore().setLearnMapMode(isMap);
+        load();
+    }
+
     void chooseLevel(String chosen) {
         level = chosen;
         isLevelChosen = true;
@@ -60,11 +75,44 @@ public class LearnViewModel extends BaseViewModel {
     void load() {
         services.executors().dbRead().execute(() -> {
             DeckService decks = services.deckService();
+            String userLevel = decks.userLevel();
             if (!isLevelChosen) {
-                level = decks.userLevel();
+                level = userLevel;
                 isLevelChosen = true;
             }
-            state.postValue(new State(level, decks.listTopics(level)));
+            boolean isMapMode = services.sessionStore().isLearnMapMode();
+            Result<List<DeckSummary>> allTopics = decks.listTopics(null);
+            Result<List<DeckSummary>> gridTopics = level == null ? allTopics : decks.listTopics(level);
+            DeckSummary active = allTopics.isOk() ? findActiveTopic(allTopics.value, userLevel) : null;
+            state.postValue(new State(level, userLevel, isMapMode, gridTopics, allTopics, active));
         });
+    }
+
+    static DeckSummary findActiveTopic(List<DeckSummary> topics, String userLevel) {
+        if (topics == null || topics.isEmpty()) {
+            return null;
+        }
+        DeckSummary firstUnlockedIncomplete = null;
+        DeckSummary firstUnlocked = null;
+        for (DeckSummary item : topics) {
+            if (!TopicStars.isUnlocked(item.deck().level(), userLevel)) {
+                continue;
+            }
+            if (firstUnlocked == null) {
+                firstUnlocked = item;
+            }
+            if (item.mastered() < item.total()) {
+                if (firstUnlockedIncomplete == null) {
+                    firstUnlockedIncomplete = item;
+                }
+                if (item.mastered() + item.learning() > 0) {
+                    return item;
+                }
+            }
+        }
+        if (firstUnlockedIncomplete != null) {
+            return firstUnlockedIncomplete;
+        }
+        return firstUnlocked != null ? firstUnlocked : topics.get(0);
     }
 }

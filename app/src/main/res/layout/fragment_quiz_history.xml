@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical"
+    android:theme="@style/ThemeOverlay.LearningE.Quiz">
+
+    <LinearLayout
+        android:id="@+id/header_quiz_history"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_hero_quiz"
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/space_3">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar_quiz_history"
+            style="@style/Widget.LearningE.Toolbar.Hero"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:navigationContentDescription="@string/common_back"
+            app:navigationIcon="@drawable/ic_arrow_left"
+            app:title="@string/quiz_history_title" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <com.learninge.app.ui.common.EmptyStateView
+            android:id="@+id/es_quiz_history"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:visibility="gone"
+            app:emptyArt="@drawable/ill_exam_prep"
+            app:emptyMessage="@string/quiz_history_empty_message"
+            app:emptyTitle="@string/quiz_history_empty" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_quiz_history"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:padding="@dimen/space_4"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+    </FrameLayout>
+</LinearLayout>

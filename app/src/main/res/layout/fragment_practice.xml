@@ -40,7 +40,8 @@
                 style="@style/Widget.LearningE.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="@dimen/space_4">
+                android:layout_marginHorizontal="@dimen/space_4"
+                android:layout_marginTop="@dimen/space_4">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -72,6 +73,67 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/exam_hub_note"
+                            android:textAppearance="@style/TextAppearance.LearningE.BodyM" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="@dimen/icon_m"
+                        android:layout_height="@dimen/icon_m"
+                        android:importantForAccessibility="no"
+                        app:srcCompat="@drawable/ic_chevron_right"
+                        app:tint="@color/on_surface_variant" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Lịch sử quiz card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_quiz_history"
+                style="@style/Widget.LearningE.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_4"
+                android:layout_marginTop="@dimen/space_3"
+                android:layout_marginBottom="@dimen/space_3">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="@dimen/space_3">
+
+                    <FrameLayout
+                        android:layout_width="@dimen/badge_m"
+                        android:layout_height="@dimen/badge_m"
+                        android:background="@drawable/bg_pill"
+                        android:backgroundTint="@color/feat_quiz_container">
+
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            app:srcCompat="@drawable/ic_history"
+                            app:tint="@color/feat_quiz" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="@dimen/space_3"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/quiz_history_title"
+                            android:textAppearance="@style/TextAppearance.LearningE.TitleS" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/quiz_history_note"
                             android:textAppearance="@style/TextAppearance.LearningE.BodyM" />
                     </LinearLayout>
 

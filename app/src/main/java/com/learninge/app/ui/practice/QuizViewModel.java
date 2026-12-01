@@ -8,9 +8,14 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.learninge.app.R;
+import com.learninge.app.core.ErrorCode;
 import com.learninge.app.core.Result;
+import com.learninge.app.data.model.QuizAnswerInput;
 import com.learninge.app.data.model.Word;
 import com.learninge.app.data.model.WordItem;
+import com.learninge.app.domain.StudyService;
+import com.learninge.app.sync.SyncScheduler;
 import com.learninge.app.ui.common.BaseViewModel;
 
 import java.util.ArrayList;
@@ -32,16 +37,19 @@ public class QuizViewModel extends BaseViewModel {
 
     record State(Question question, int index, int total, Integer selectedIndex, Boolean isCorrect) {}
 
-    record Finished(int correct, int total, String deckName) {}
+    record Finished(long attemptId, int correct, int total, String deckName) {}
 
     private final MutableLiveData<State> state = new MutableLiveData<>();
     private final MutableLiveData<Finished> finished = new MutableLiveData<>();
+    private final MutableLiveData<Integer> error = new MutableLiveData<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private final List<QuizAnswerInput> recordedAnswers = new ArrayList<>();
 
     private List<Question> questions;
     private int current;
     private int correctCount;
     private boolean answered;
+    private boolean finishing;
     private String deckName;
     private long deckId;
     private long startTime;
@@ -52,15 +60,26 @@ public class QuizViewModel extends BaseViewModel {
 
     LiveData<State> state() { return state; }
     LiveData<Finished> finished() { return finished; }
+    LiveData<Integer> error() { return error; }
 
     void start(long deckId, String deckName) {
+        if (questions != null) {
+            return;
+        }
         this.deckId = deckId;
         this.deckName = deckName;
+        this.finishing = false;
+        this.recordedAnswers.clear();
         services.executors().dbRead().execute(() -> {
             Result<List<WordItem>> result = services.deckService().listWords(deckId);
-            if (!result.isOk() || result.value.size() < 2) {
-                // 미만 2개면 quiz 불가 — finish immediately with 0
-                finished.postValue(new Finished(0, 0, deckName));
+            if (!result.isOk()) {
+                error.postValue(result.error == ErrorCode.NOT_FOUND
+                        ? R.string.error_not_found
+                        : R.string.error_generic);
+                return;
+            }
+            if (result.value.size() < 2) {
+                error.postValue(R.string.quiz_too_few_words);
                 return;
             }
             List<WordItem> words = new ArrayList<>(result.value);
@@ -81,14 +100,16 @@ public class QuizViewModel extends BaseViewModel {
 
     private Question buildQuestion(List<WordItem> sessionWords, int idx, List<WordItem> allWords) {
         Word correct = sessionWords.get(idx).word();
-        // Gather 3 distractors from other words in deck (excluding current)
+        String correctMeaning = correct.meaning() != null ? correct.meaning() : "—";
+        // Xoay vòng ứng viên nhiễu từ (idx + 1) để tránh trùng nghĩa đúng hoặc lặp y hệt ở các câu sau.
         List<String> distractors = new ArrayList<>();
-        for (int i = 0; i < allWords.size() && distractors.size() < 3; i++) {
-            if (i != idx) {
-                String meaning = allWords.get(i).word().meaning();
-                if (meaning != null && !meaning.isBlank()) {
-                    distractors.add(meaning);
-                }
+        int total = allWords.size();
+        for (int offset = 1; offset < total && distractors.size() < 3; offset++) {
+            String meaning = allWords.get((idx + offset) % total).word().meaning();
+            if (meaning != null && !meaning.isBlank()
+                    && !meaning.equals(correctMeaning)
+                    && !distractors.contains(meaning)) {
+                distractors.add(meaning);
             }
         }
         while (distractors.size() < 3) {
@@ -97,38 +118,49 @@ public class QuizViewModel extends BaseViewModel {
         List<String> options = new ArrayList<>(distractors.subList(0, 3));
         // Insert correct answer at random position
         int correctPos = (int) (Math.random() * 4);
-        options.add(correctPos, correct.meaning() != null ? correct.meaning() : "—");
+        options.add(correctPos, correctMeaning);
         return new Question(correct.id(), correct.term(), correct.reading(), correct.example(),
                 correct.exampleTranslation(), options, correctPos);
     }
 
     void select(int optionIndex) {
-        if (answered || questions == null) return;
+        if (answered || finishing || questions == null) return;
         answered = true;
         Question q = questions.get(current);
         boolean isCorrect = optionIndex == q.correctIndex();
         if (isCorrect) correctCount++;
+        String userAnswer = q.options().get(optionIndex);
+        String correctAnswer = q.options().get(q.correctIndex());
+        recordedAnswers.add(new QuizAnswerInput(
+                q.wordId(), "MC_EN_VI", q.term(), userAnswer, correctAnswer, isCorrect));
         state.setValue(new State(q, current, questions.size(), optionIndex, isCorrect));
         long wordId = q.wordId();
-        services.executors().dbWrite().execute(() -> {
-            services.studyService().rate(wordId, isCorrect);
-        });
+        StudyService studyService = services.studyService();
+        services.executors().dbWrite().execute(() -> studyService.rate(wordId, isCorrect));
         long delay = isCorrect ? AUTO_NEXT_CORRECT_MS : AUTO_NEXT_WRONG_MS;
         handler.postDelayed(this::next, delay);
     }
 
     private void next() {
-        if (questions == null) return;
+        if (questions == null || finishing) return;
         current++;
         if (current >= questions.size()) {
+            finishing = true;
             int total = questions.size();
+            int correct = correctCount;
+            String name = deckName;
             int durationSec = (int) Math.max(1, (System.currentTimeMillis() - startTime) / 1000);
             String attemptUuid = UUID.randomUUID().toString();
+            List<QuizAnswerInput> snapshot = new ArrayList<>(recordedAnswers);
+            StudyService studyService = services.studyService();
+            SyncScheduler syncScheduler = services.syncScheduler();
             services.executors().dbWrite().execute(() -> {
-                services.studyService().finishQuiz(deckId, attemptUuid, correctCount, total, durationSec);
-                services.syncScheduler().onActivityFinished();
+                Result<Long> res = studyService.finishQuiz(
+                        deckId, attemptUuid, correct, total, durationSec, snapshot);
+                syncScheduler.onActivityFinished();
+                long attemptId = res.isOk() && res.value != null ? res.value : -1L;
+                finished.postValue(new Finished(attemptId, correct, total, name));
             });
-            finished.setValue(new Finished(correctCount, total, deckName));
             return;
         }
         answered = false;

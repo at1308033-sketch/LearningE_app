@@ -23,11 +23,16 @@ import com.learninge.app.databinding.ItemExamAnswerBinding;
 import com.learninge.app.ui.common.BaseFragment;
 import com.learninge.app.ui.common.ErrorMessages;
 import com.learninge.app.ui.common.FeedbackBannerView;
+import com.learninge.app.ui.common.Motion;
 
 /**
  * SCR-32 Kết quả thi thử (US-036).
  */
 public class ExamResultFragment extends BaseFragment {
+    private static final long SCORE_ANIM_MILLIS = 600;
+    private static final int SCORE_MAX = 100;
+
+    private boolean isFirstRender = true;
 
     public ExamResultFragment() {
         super(R.layout.fragment_exam_result);
@@ -40,6 +45,7 @@ public class ExamResultFragment extends BaseFragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        isFirstRender = true;
         FragmentExamResultBinding binding = FragmentExamResultBinding.bind(view);
         padStatusBar(binding.headerExamResult);
         ExamResultFragmentArgs args = ExamResultFragmentArgs.fromBundle(requireArguments());
@@ -62,8 +68,15 @@ public class ExamResultFragment extends BaseFragment {
         }
         ExamAttempt attempt = result.value.attempt();
         binding.tvExamResultTest.setText(attempt.test().title());
-        binding.tvExamScore.setText(String.valueOf(attempt.score()));
-        binding.piExamScore.setProgressCompat(attempt.score(), true);
+        if (isFirstRender) {
+            isFirstRender = false;
+            Motion.animateScoreRing(binding.piExamScore, binding.tvExamScore, attempt.score(), SCORE_ANIM_MILLIS);
+            Motion.appear(binding.ivExamCelebration);
+        } else {
+            binding.piExamScore.setMax(SCORE_MAX);
+            binding.piExamScore.setProgress(attempt.score());
+            binding.tvExamScore.setText(String.valueOf(attempt.score()));
+        }
         binding.tvExamSummary.setText(getString(R.string.exam_summary, attempt.correct(), attempt.total(),
                 attempt.durationSec() / 60, attempt.durationSec() % 60));
         binding.btnExamRetry.setOnClickListener(v -> nav.navigate(

@@ -13,6 +13,7 @@ import com.learninge.app.data.dao.ExamDao;
 import com.learninge.app.data.dao.FavoriteDao;
 import com.learninge.app.data.dao.LanguageDao;
 import com.learninge.app.data.dao.LeaderboardCacheDao;
+import com.learninge.app.data.dao.QuizAttemptDao;
 import com.learninge.app.data.dao.SettingsDao;
 import com.learninge.app.data.dao.StatisticsDao;
 import com.learninge.app.data.dao.UserDao;
@@ -193,8 +194,8 @@ public final class ServiceLocator {
 
     public StudyService studyService() {
         return new StudyService(new WordDao(database), new CardProgressDao(database), new StudyRepository(database),
-                new StatisticsDao(database), new UserDao(database), deckService(), progressService(), xpService(),
-                sessionStore, clock());
+                new QuizAttemptDao(database), new StatisticsDao(database), new UserDao(database), deckService(),
+                progressService(), xpService(), sessionStore, clock());
     }
 
     public XpService xpService() {

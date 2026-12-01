@@ -5,18 +5,22 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.transition.TransitionManager;
 
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
+import com.google.android.material.transition.MaterialSharedAxis;
 import com.learninge.app.R;
 import com.learninge.app.core.SessionStore;
 import com.learninge.app.databinding.FragmentSetupBinding;
 import com.learninge.app.reminder.ReminderScheduler;
 import com.learninge.app.ui.common.BaseFragment;
+import com.learninge.app.ui.common.Motion;
 import com.learninge.app.ui.main.MainActivity;
 
 import java.util.Locale;
@@ -26,11 +30,13 @@ import java.util.Locale;
  */
 public class SetupFragment extends BaseFragment {
 
+    private static final int NO_STEP = -1;
     private static final int STEP_LEVEL = 0;
     private static final int STEP_GOAL = 1;
     private static final int STEP_REMINDER = 2;
 
     private int currentStep = STEP_LEVEL;
+    private int lastShownStep = NO_STEP;
     private String selectedLevel = "A2";
     private int selectedGoal = 10;
     private int reminderHour = 20;
@@ -54,6 +60,7 @@ public class SetupFragment extends BaseFragment {
         initGoalSelection(binding);
         initReminderSelection(binding);
 
+        lastShownStep = NO_STEP;
         showStep(binding, currentStep);
 
         binding.btnSetupSkip.setOnClickListener(v -> finishSetup(binding));
@@ -118,6 +125,11 @@ public class SetupFragment extends BaseFragment {
     }
 
     private void showStep(FragmentSetupBinding binding, int step) {
+        if (lastShownStep != NO_STEP && lastShownStep != step && Motion.isEnabled(requireContext())) {
+            TransitionManager.beginDelayedTransition((ViewGroup) binding.getRoot(),
+                    new MaterialSharedAxis(MaterialSharedAxis.X, step > lastShownStep));
+        }
+        lastShownStep = step;
         binding.stepLevel.setVisibility(step == STEP_LEVEL ? View.VISIBLE : View.GONE);
         binding.stepGoal.setVisibility(step == STEP_GOAL ? View.VISIBLE : View.GONE);
         binding.stepReminder.setVisibility(step == STEP_REMINDER ? View.VISIBLE : View.GONE);

@@ -1,9 +1,13 @@
 package com.learninge.app.ui.practice;
 
+import android.animation.Animator;
+import android.animation.ArgbEvaluator;
+import android.animation.ValueAnimator;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -17,15 +21,22 @@ import com.learninge.app.R;
 import com.learninge.app.databinding.FragmentQuizBinding;
 import com.learninge.app.databinding.ItemOptionBinding;
 import com.learninge.app.ui.common.BaseFragment;
+import com.learninge.app.ui.common.Motion;
 import com.learninge.app.ui.common.TtsHelper;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * SCR-13 Làm quiz chủ đề.
  */
 public class QuizFragment extends BaseFragment {
     private static final String[] LETTERS = {"A", "B", "C", "D"};
+    private static final long COLOR_ANIM_MS = 200;
 
+    private final List<Animator> optionAnimators = new ArrayList<>();
     private TtsHelper tts;
+    private int lastAnimatedIndex = -1;
 
     public QuizFragment() {
         super(R.layout.fragment_quiz);
@@ -48,10 +59,19 @@ public class QuizFragment extends BaseFragment {
                 });
 
         viewModel.state().observe(getViewLifecycleOwner(), state -> render(binding, viewModel, state));
+        viewModel.error().observe(getViewLifecycleOwner(), resId -> {
+            if (resId == null) return;
+            Toast.makeText(requireContext(), resId, Toast.LENGTH_LONG).show();
+            NavHostFragment.findNavController(this).navigateUp();
+        });
         viewModel.finished().observe(getViewLifecycleOwner(), fin -> {
             NavHostFragment.findNavController(this).navigate(
-                    QuizFragmentDirections.actionQuizToResult(
-                            args.getDeckId(), fin.deckName(), fin.correct(), fin.total()));
+                    QuizFragmentDirections.actionQuizToResult()
+                            .setDeckId(args.getDeckId())
+                            .setDeckName(fin.deckName())
+                            .setCorrect(fin.correct())
+                            .setTotal(fin.total())
+                            .setAttemptId(fin.attemptId()));
         });
 
         viewModel.start(args.getDeckId(), args.getDeckName());
@@ -73,8 +93,15 @@ public class QuizFragment extends BaseFragment {
         binding.tvQuizPosition.setText(getString(R.string.study_position, progress, state.total()));
 
         // Feedback / Explanation Card
-        if (state.selectedIndex() != null) {
+        boolean hasResult = state.selectedIndex() != null;
+        boolean shouldAnimate = false;
+        if (hasResult) {
+            shouldAnimate = (lastAnimatedIndex != state.index()) && Motion.isEnabled(requireContext());
+            lastAnimatedIndex = state.index();
             binding.cardQuizFeedback.setVisibility(View.VISIBLE);
+            if (shouldAnimate) {
+                Motion.appear(binding.cardQuizFeedback);
+            }
             String correctMeaning = q.options().get(q.correctIndex());
             if (Boolean.TRUE.equals(state.isCorrect())) {
                 binding.cardQuizFeedback.setCardBackgroundColor(
@@ -105,7 +132,10 @@ public class QuizFragment extends BaseFragment {
             binding.cardQuizFeedback.setVisibility(View.GONE);
         }
 
+        cancelOptionAnimators();
         binding.llQuizOptions.removeAllViews();
+        int startBg = ContextCompat.getColor(requireContext(), R.color.surface);
+        int startStroke = ContextCompat.getColor(requireContext(), R.color.outline_strong);
         for (int i = 0; i < q.options().size(); i++) {
             ItemOptionBinding item = ItemOptionBinding.inflate(
                     LayoutInflater.from(binding.llQuizOptions.getContext()), binding.llQuizOptions, true);
@@ -113,7 +143,7 @@ public class QuizFragment extends BaseFragment {
             item.tvLetter.setText(LETTERS[i]);
             item.tvOption.setText(q.options().get(i));
 
-            if (state.selectedIndex() != null) {
+            if (hasResult) {
                 // Show result colors
                 boolean isCorrect = i == q.correctIndex();
                 boolean isSelected = state.selectedIndex() == i;
@@ -134,8 +164,14 @@ public class QuizFragment extends BaseFragment {
                     letterBg = R.color.surface_variant;
                     letterColor = R.color.on_surface;
                 }
-                item.cardOption.setCardBackgroundColor(ContextCompat.getColor(requireContext(), cardColor));
-                item.cardOption.setStrokeColor(ContextCompat.getColor(requireContext(), strokeColor));
+                int targetBg = ContextCompat.getColor(requireContext(), cardColor);
+                int targetStroke = ContextCompat.getColor(requireContext(), strokeColor);
+                if (shouldAnimate && (isCorrect || isSelected)) {
+                    animateCardColor(item, startBg, targetBg, startStroke, targetStroke);
+                } else {
+                    item.cardOption.setCardBackgroundColor(targetBg);
+                    item.cardOption.setStrokeColor(targetStroke);
+                }
                 item.cardOption.setStrokeWidth(getResources().getDimensionPixelSize(
                         isCorrect || isSelected ? R.dimen.stroke_selected : R.dimen.stroke_card));
                 item.tvLetter.setBackgroundTintList(ColorStateList.valueOf(
@@ -145,8 +181,8 @@ public class QuizFragment extends BaseFragment {
                 item.cardOption.setClickable(false);
             } else {
                 // Normal unselected state
-                item.cardOption.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.surface));
-                item.cardOption.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.outline_strong));
+                item.cardOption.setCardBackgroundColor(startBg);
+                item.cardOption.setStrokeColor(startStroke);
                 item.cardOption.setStrokeWidth(getResources().getDimensionPixelSize(R.dimen.stroke_card));
                 item.tvLetter.setBackgroundTintList(ColorStateList.valueOf(
                         ContextCompat.getColor(requireContext(), R.color.surface_variant)));
@@ -155,6 +191,33 @@ public class QuizFragment extends BaseFragment {
                 item.cardOption.setOnClickListener(v -> viewModel.select(idx));
             }
         }
+    }
+
+    private void animateCardColor(ItemOptionBinding item, int fromBg, int toBg, int fromStroke, int toStroke) {
+        ValueAnimator bgAnim = ValueAnimator.ofObject(new ArgbEvaluator(), fromBg, toBg);
+        bgAnim.setDuration(COLOR_ANIM_MS);
+        bgAnim.addUpdateListener(anim -> item.cardOption.setCardBackgroundColor((int) anim.getAnimatedValue()));
+        optionAnimators.add(bgAnim);
+        bgAnim.start();
+
+        ValueAnimator strokeAnim = ValueAnimator.ofObject(new ArgbEvaluator(), fromStroke, toStroke);
+        strokeAnim.setDuration(COLOR_ANIM_MS);
+        strokeAnim.addUpdateListener(anim -> item.cardOption.setStrokeColor((int) anim.getAnimatedValue()));
+        optionAnimators.add(strokeAnim);
+        strokeAnim.start();
+    }
+
+    private void cancelOptionAnimators() {
+        for (Animator anim : optionAnimators) {
+            anim.cancel();
+        }
+        optionAnimators.clear();
+    }
+
+    @Override
+    public void onDestroyView() {
+        cancelOptionAnimators();
+        super.onDestroyView();
     }
 
     private void confirmExit() {

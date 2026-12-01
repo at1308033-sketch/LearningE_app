@@ -6,11 +6,15 @@ import com.learninge.app.core.ErrorCode;
 import com.learninge.app.core.Result;
 import com.learninge.app.core.SessionStore;
 import com.learninge.app.data.dao.CardProgressDao;
+import com.learninge.app.data.dao.QuizAttemptDao;
 import com.learninge.app.data.dao.StatisticsDao;
 import com.learninge.app.data.dao.UserDao;
 import com.learninge.app.data.dao.WordDao;
 import com.learninge.app.data.model.ActivityType;
 import com.learninge.app.data.model.DeckSummary;
+import com.learninge.app.data.model.QuizAnswerInput;
+import com.learninge.app.data.model.QuizAttemptDetail;
+import com.learninge.app.data.model.QuizAttemptSummary;
 import com.learninge.app.data.model.SessionSummary;
 import com.learninge.app.data.model.User;
 import com.learninge.app.data.model.WordDetail;
@@ -36,6 +40,7 @@ public class StudyService {
     private final WordDao words;
     private final CardProgressDao cards;
     private final StudyRepository study;
+    private final QuizAttemptDao quizAttempts;
     private final StatisticsDao statistics;
     private final UserDao users;
     private final DeckService decks;
@@ -44,12 +49,13 @@ public class StudyService {
     private final SessionStore session;
     private final Clock clock;
 
-    public StudyService(WordDao words, CardProgressDao cards, StudyRepository study, StatisticsDao statistics,
-                        UserDao users, DeckService decks, ProgressService progress, XpService xp,
-                        SessionStore session, Clock clock) {
+    public StudyService(WordDao words, CardProgressDao cards, StudyRepository study, QuizAttemptDao quizAttempts,
+                        StatisticsDao statistics, UserDao users, DeckService decks, ProgressService progress,
+                        XpService xp, SessionStore session, Clock clock) {
         this.words = words;
         this.cards = cards;
         this.study = study;
+        this.quizAttempts = quizAttempts;
         this.statistics = statistics;
         this.users = users;
         this.decks = decks;
@@ -156,21 +162,61 @@ public class StudyService {
     }
 
     /**
-     * Kết thúc bài quiz chủ đề (SCR-13): ghi nhận kết quả, chuỗi ngày và XP. Gọi trên dbWrite.
+     * Kết thúc bài quiz chủ đề (SCR-13): ghi nhận kết quả, câu trả lời, chuỗi ngày và XP. Gọi trên dbWrite.
      */
-    public Result<Void> finishQuiz(long deckId, String attemptUuid, int correctCount, int totalCount, int durationSec) {
-        long userId = currentUserId();
-        if (userId == SessionStore.NO_USER) {
-            return Result.ok(null);
+    public Result<Long> finishQuiz(long deckId, String attemptUuid, int correctCount, int totalCount,
+                                   int durationSec, List<QuizAnswerInput> answers) {
+        try {
+            long userId = currentUserId();
+            if (userId == SessionStore.NO_USER) {
+                return Result.ok(-1L);
+            }
+            long now = clock.millis();
+            long attemptId = study.recordQuizAttempt(
+                    userId, deckId, attemptUuid, correctCount, totalCount, durationSec, now, answers);
+            Result<DeckSummary> deck = deckId < 0 ? null : decks.getDeck(deckId);
+            String deckUuid = (deck != null && deck.isOk() && deck.value != null && deck.value.deck() != null)
+                    ? deck.value.deck().uuid() : null;
+            progress.record(ActivityType.QUIZ, deckUuid);
+            xp.recordQuiz(attemptUuid, correctCount, totalCount);
+            return Result.ok(attemptId);
+        } catch (SQLException failed) {
+            return Result.error(ErrorCode.DB, failed.getMessage());
         }
-        long now = clock.millis();
-        study.recordQuizAttempt(userId, deckId, attemptUuid, correctCount, totalCount, durationSec, now);
-        Result<DeckSummary> deck = deckId < 0 ? null : decks.getDeck(deckId);
-        String deckUuid = (deck != null && deck.isOk() && deck.value != null && deck.value.deck() != null)
-                ? deck.value.deck().uuid() : null;
-        progress.record(ActivityType.QUIZ, deckUuid);
-        xp.recordQuiz(attemptUuid, correctCount, totalCount);
-        return Result.ok(null);
+    }
+
+    /**
+     * Lịch sử các lượt làm quiz của người dùng hiện tại, mới nhất trước. Gọi trên {@code dbRead}.
+     */
+    public Result<List<QuizAttemptSummary>> listQuizHistory() {
+        try {
+            long userId = currentUserId();
+            if (userId == SessionStore.NO_USER) {
+                return Result.ok(List.of());
+            }
+            return Result.ok(quizAttempts.listByUser(userId));
+        } catch (SQLException failed) {
+            return Result.error(ErrorCode.DB, failed.getMessage());
+        }
+    }
+
+    /**
+     * Chi tiết một lượt quiz gồm tóm tắt và danh sách câu trả lời sai. Gọi trên {@code dbRead}.
+     */
+    public Result<QuizAttemptDetail> getQuizAttempt(long attemptId) {
+        try {
+            long userId = currentUserId();
+            if (userId == SessionStore.NO_USER) {
+                return Result.error(ErrorCode.NOT_FOUND);
+            }
+            QuizAttemptSummary summary = quizAttempts.findById(attemptId, userId);
+            if (summary == null) {
+                return Result.error(ErrorCode.NOT_FOUND);
+            }
+            return Result.ok(new QuizAttemptDetail(summary, quizAttempts.listWrongAnswers(attemptId)));
+        } catch (SQLException failed) {
+            return Result.error(ErrorCode.DB, failed.getMessage());
+        }
     }
 
     private Result<List<WordDetail>> cardsOf(List<WordItem> items) {

@@ -47,6 +47,14 @@ public final class SessionStore {
         prefs().edit().remove(KEY_USER_ID).remove(KEY_IS_GUEST).apply();
     }
 
+    public boolean isLearnMapMode() {
+        return prefs().getBoolean("learn_map_mode_" + userId(), false);
+    }
+
+    public void setLearnMapMode(boolean isMap) {
+        prefs().edit().putBoolean("learn_map_mode_" + userId(), isMap).apply();
+    }
+
     private SharedPreferences prefs() {
         return context.getSharedPreferences(FILE, Context.MODE_PRIVATE);
     }

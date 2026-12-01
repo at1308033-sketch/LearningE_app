@@ -13,6 +13,10 @@
         <action
             android:id="@+id/action_splash_to_login"
             app:destination="@id/login_fragment"
+            app:enterAnim="@anim/nav_enter"
+            app:exitAnim="@anim/nav_exit"
+            app:popEnterAnim="@anim/nav_pop_enter"
+            app:popExitAnim="@anim/nav_pop_exit"
             app:popUpTo="@id/splash_fragment"
             app:popUpToInclusive="true" />
     </fragment>
@@ -24,11 +28,19 @@
 
         <action
             android:id="@+id/action_login_to_register"
-            app:destination="@id/register_fragment" />
+            app:destination="@id/register_fragment"
+            app:enterAnim="@anim/nav_enter"
+            app:exitAnim="@anim/nav_exit"
+            app:popEnterAnim="@anim/nav_pop_enter"
+            app:popExitAnim="@anim/nav_pop_exit" />
 
         <action
             android:id="@+id/action_login_to_forgot_password"
-            app:destination="@id/forgot_password_fragment" />
+            app:destination="@id/forgot_password_fragment"
+            app:enterAnim="@anim/nav_enter"
+            app:exitAnim="@anim/nav_exit"
+            app:popEnterAnim="@anim/nav_pop_enter"
+            app:popExitAnim="@anim/nav_pop_exit" />
     </fragment>
 
     <fragment
@@ -39,6 +51,10 @@
         <action
             android:id="@+id/action_register_to_setup"
             app:destination="@id/setup_fragment"
+            app:enterAnim="@anim/nav_enter"
+            app:exitAnim="@anim/nav_exit"
+            app:popEnterAnim="@anim/nav_pop_enter"
+            app:popExitAnim="@anim/nav_pop_exit"
             app:popUpTo="@id/login_fragment"
             app:popUpToInclusive="true" />
     </fragment>

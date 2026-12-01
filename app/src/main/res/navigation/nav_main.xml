@@ -8,7 +8,11 @@
 
     <action
         android:id="@+id/action_global_word_list"
-        app:destination="@id/word_list_fragment" />
+        app:destination="@id/word_list_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/word_list_fragment"
@@ -22,7 +26,11 @@
 
     <action
         android:id="@+id/action_global_progress"
-        app:destination="@id/progress_fragment" />
+        app:destination="@id/progress_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/progress_fragment"
@@ -31,7 +39,11 @@
 
     <action
         android:id="@+id/action_global_word_detail"
-        app:destination="@id/word_detail_fragment" />
+        app:destination="@id/word_detail_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/word_detail_fragment"
@@ -45,7 +57,11 @@
 
     <action
         android:id="@+id/action_global_flashcard"
-        app:destination="@id/flashcard_fragment" />
+        app:destination="@id/flashcard_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/flashcard_fragment"
@@ -64,6 +80,10 @@
         <action
             android:id="@+id/action_flashcard_to_result"
             app:destination="@id/session_result_fragment"
+            app:enterAnim="@anim/nav_enter"
+            app:exitAnim="@anim/nav_exit"
+            app:popEnterAnim="@anim/nav_pop_enter"
+            app:popExitAnim="@anim/nav_pop_exit"
             app:popUpTo="@id/flashcard_fragment"
             app:popUpToInclusive="true" />
     </fragment>
@@ -120,7 +140,11 @@
 
     <action
         android:id="@+id/action_global_deck_detail"
-        app:destination="@id/deck_detail_fragment" />
+        app:destination="@id/deck_detail_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/deck_detail_fragment"
@@ -134,7 +158,11 @@
 
     <action
         android:id="@+id/action_global_deck_edit"
-        app:destination="@id/deck_edit_fragment" />
+        app:destination="@id/deck_edit_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/deck_edit_fragment"
@@ -149,7 +177,11 @@
 
     <action
         android:id="@+id/action_global_word_edit"
-        app:destination="@id/word_edit_fragment" />
+        app:destination="@id/word_edit_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/word_edit_fragment"
@@ -168,7 +200,11 @@
 
     <action
         android:id="@+id/action_global_leaderboard"
-        app:destination="@id/leaderboard_fragment" />
+        app:destination="@id/leaderboard_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/leaderboard_fragment"
@@ -177,7 +213,11 @@
 
     <action
         android:id="@+id/action_global_sync"
-        app:destination="@id/sync_fragment" />
+        app:destination="@id/sync_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/sync_fragment"
@@ -186,7 +226,11 @@
 
     <action
         android:id="@+id/action_global_sessions"
-        app:destination="@id/sessions_fragment" />
+        app:destination="@id/sessions_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/sessions_fragment"
@@ -195,7 +239,11 @@
 
     <action
         android:id="@+id/action_global_quiz"
-        app:destination="@id/quiz_fragment" />
+        app:destination="@id/quiz_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/quiz_fragment"
@@ -213,9 +261,21 @@
         <action
             android:id="@+id/action_quiz_to_result"
             app:destination="@id/quiz_result_fragment"
+            app:enterAnim="@anim/nav_enter"
+            app:exitAnim="@anim/nav_exit"
+            app:popEnterAnim="@anim/nav_pop_enter"
+            app:popExitAnim="@anim/nav_pop_exit"
             app:popUpTo="@id/quiz_fragment"
             app:popUpToInclusive="true" />
     </fragment>
+
+    <action
+        android:id="@+id/action_global_quiz_result"
+        app:destination="@id/quiz_result_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/quiz_result_fragment"
@@ -224,30 +284,60 @@
 
         <argument
             android:name="deckId"
+            android:defaultValue="-1L"
             app:argType="long" />
 
         <argument
             android:name="deckName"
+            android:defaultValue=""
             app:argType="string" />
 
         <argument
             android:name="correct"
+            android:defaultValue="0"
             app:argType="integer" />
 
         <argument
             android:name="total"
+            android:defaultValue="0"
             app:argType="integer" />
+
+        <argument
+            android:name="attemptId"
+            android:defaultValue="-1L"
+            app:argType="long" />
 
         <action
             android:id="@+id/action_quiz_result_to_quiz"
             app:destination="@id/quiz_fragment"
+            app:enterAnim="@anim/nav_enter"
+            app:exitAnim="@anim/nav_exit"
+            app:popEnterAnim="@anim/nav_pop_enter"
+            app:popExitAnim="@anim/nav_pop_exit"
             app:popUpTo="@id/quiz_result_fragment"
             app:popUpToInclusive="true" />
     </fragment>
 
     <action
+        android:id="@+id/action_global_quiz_history"
+        app:destination="@id/quiz_history_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
+
+    <fragment
+        android:id="@+id/quiz_history_fragment"
+        android:name="com.learninge.app.ui.practice.QuizHistoryFragment"
+        tools:layout="@layout/fragment_quiz_history" />
+
+    <action
         android:id="@+id/action_global_exam_hub"
-        app:destination="@id/exam_hub_fragment" />
+        app:destination="@id/exam_hub_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/exam_hub_fragment"
@@ -256,7 +346,11 @@
 
     <action
         android:id="@+id/action_global_exam"
-        app:destination="@id/exam_fragment" />
+        app:destination="@id/exam_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/exam_fragment"
@@ -270,13 +364,21 @@
         <action
             android:id="@+id/action_exam_to_result"
             app:destination="@id/exam_result_fragment"
+            app:enterAnim="@anim/nav_enter"
+            app:exitAnim="@anim/nav_exit"
+            app:popEnterAnim="@anim/nav_pop_enter"
+            app:popExitAnim="@anim/nav_pop_exit"
             app:popUpTo="@id/exam_fragment"
             app:popUpToInclusive="true" />
     </fragment>
 
     <action
         android:id="@+id/action_global_exam_result"
-        app:destination="@id/exam_result_fragment" />
+        app:destination="@id/exam_result_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/exam_result_fragment"
@@ -295,13 +397,21 @@
         <action
             android:id="@+id/action_result_to_exam"
             app:destination="@id/exam_fragment"
+            app:enterAnim="@anim/nav_enter"
+            app:exitAnim="@anim/nav_exit"
+            app:popEnterAnim="@anim/nav_pop_enter"
+            app:popExitAnim="@anim/nav_pop_exit"
             app:popUpTo="@id/exam_result_fragment"
             app:popUpToInclusive="true" />
     </fragment>
 
     <action
         android:id="@+id/action_global_exam_history"
-        app:destination="@id/exam_history_fragment" />
+        app:destination="@id/exam_history_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/exam_history_fragment"
@@ -310,7 +420,11 @@
 
     <action
         android:id="@+id/action_global_exam_resources"
-        app:destination="@id/exam_resources_fragment" />
+        app:destination="@id/exam_resources_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/exam_resources_fragment"
@@ -319,7 +433,11 @@
 
     <action
         android:id="@+id/action_global_import"
-        app:destination="@id/import_fragment" />
+        app:destination="@id/import_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/import_fragment"
@@ -333,7 +451,11 @@
 
     <action
         android:id="@+id/action_global_change_password"
-        app:destination="@id/change_password_fragment" />
+        app:destination="@id/change_password_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/change_password_fragment"
@@ -342,7 +464,11 @@
 
     <action
         android:id="@+id/action_global_about"
-        app:destination="@id/about_fragment" />
+        app:destination="@id/about_fragment"
+        app:enterAnim="@anim/nav_enter"
+        app:exitAnim="@anim/nav_exit"
+        app:popEnterAnim="@anim/nav_pop_enter"
+        app:popExitAnim="@anim/nav_pop_exit" />
 
     <fragment
         android:id="@+id/about_fragment"

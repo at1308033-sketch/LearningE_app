@@ -4,57 +4,158 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
+    android:background="@color/background"
     android:orientation="vertical"
-    android:padding="@dimen/space_4"
     android:theme="@style/ThemeOverlay.LearningE.Quiz">
 
-    <TextView
-        android:id="@+id/tv_quiz_result_title"
+    <LinearLayout
+        android:id="@+id/header_quiz_result"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:textAppearance="@style/TextAppearance.LearningE.TitleL"
-        tools:text="Animals" />
+        android:background="@drawable/bg_hero_quiz"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="@dimen/space_4">
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/pi_quiz_result"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_6"
-        android:importantForAccessibility="no" />
+        <TextView
+            android:id="@+id/tv_quiz_result_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.LearningE.Caption"
+            android:textColor="@color/on_hero_variant"
+            tools:text="Quiz · Gia đình" />
 
-    <TextView
-        android:id="@+id/tv_quiz_result_pct"
+        <TextView
+            android:id="@+id/tv_quiz_result_headline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/quiz_result_great"
+            android:textAppearance="@style/TextAppearance.LearningE.TitleL"
+            android:textColor="@color/on_hero" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_3"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:id="@+id/fl_quiz_score_ring"
+                android:layout_width="@dimen/score_ring"
+                android:layout_height="@dimen/score_ring"
+                android:background="@drawable/bg_hero_card"
+                android:focusable="true">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/pi_quiz_result"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    app:indicatorColor="@color/success"
+                    app:indicatorSize="@dimen/score_ring_inner"
+                    app:trackColor="@color/outline"
+                    app:trackThickness="10dp" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:baselineAligned="true"
+                    android:importantForAccessibility="noHideDescendants"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_quiz_result_score_num"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.LearningE.Display"
+                        tools:text="80" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="2dp"
+                        android:text="@string/quiz_result_percent_sign"
+                        android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+                        android:textColor="@color/on_surface_variant" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <ImageView
+                android:id="@+id/iv_quiz_celebration"
+                android:layout_width="144dp"
+                android:layout_height="120dp"
+                android:layout_marginStart="@dimen/space_3"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ill_celebration" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_quiz_result_score"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_3"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.LearningE.Label"
+            android:textColor="@color/on_hero"
+            tools:text="8/10 câu đúng · 3 phút 12 giây" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:layout_marginTop="@dimen/space_3"
-        android:textAppearance="@style/TextAppearance.LearningE.Headline"
-        tools:text="80%" />
+        android:layout_height="match_parent">
 
-    <TextView
-        android:id="@+id/tv_quiz_result_score"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:layout_marginTop="@dimen/space_2"
-        android:textAppearance="@style/TextAppearance.LearningE.BodyL"
-        tools:text="8/10 câu đúng" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:orientation="vertical"
+            android:padding="@dimen/space_4">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_quiz_retry"
-        style="@style/Widget.LearningE.Button"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_7"
-        android:text="@string/quiz_retry" />
+            <LinearLayout
+                android:id="@+id/ll_quiz_wrong_section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_quiz_back"
-        style="@style/Widget.LearningE.Button.Outlined"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_3"
-        android:text="@string/quiz_back_to_practice" />
+                <TextView
+                    android:id="@+id/tv_quiz_wrong_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_3"
+                    android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+                    tools:text="2 câu cần ôn" />
+
+                <LinearLayout
+                    android:id="@+id/ll_quiz_wrong"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_quiz_retry"
+                style="@style/Widget.LearningE.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:text="@string/quiz_retry"
+                app:icon="@drawable/ic_refresh"
+                app:iconGravity="textStart" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_quiz_back"
+                style="@style/Widget.LearningE.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:text="@string/quiz_back_to_practice" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

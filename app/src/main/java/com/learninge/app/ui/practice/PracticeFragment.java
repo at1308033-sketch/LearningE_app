@@ -34,6 +34,8 @@ public class PracticeFragment extends BaseFragment {
 
         binding.cardExam.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(NavMainDirections.actionGlobalExamHub()));
+        binding.cardQuizHistory.setOnClickListener(v -> NavHostFragment.findNavController(this)
+                .navigate(NavMainDirections.actionGlobalQuizHistory()));
 
         QuizDeckAdapter adapter = new QuizDeckAdapter(item ->
                 NavHostFragment.findNavController(this).navigate(
