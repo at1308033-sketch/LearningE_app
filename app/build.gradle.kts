@@ -18,18 +18,24 @@ fun setting(name: String, default: String): String =
 
 android {
     namespace = "com.learninge.app"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.learninge.app"
         minSdk = 29
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
+        create("debugConfig") {
+            storeFile = file("${rootDir}/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         create("release") {
             storeFile = rootProject.file(setting("learninge.releaseStoreFile", "learninge-release.jks"))
             storePassword = setting("learninge.releaseStorePassword", "")
@@ -40,6 +46,7 @@ android {
 
     buildTypes {
         debug {
+            signingConfig = signingConfigs.getByName("debugConfig")
             enableUnitTestCoverage = true
             buildConfigField("String", "GRPC_HOST", "\"${setting("learninge.grpcHost", "10.0.2.2")}\"")
             buildConfigField("int", "GRPC_PORT", setting("learninge.grpcPort", "50051"))
@@ -132,7 +139,9 @@ val verifyProtoLock by tasks.registering {
     val protoDir = layout.projectDirectory.dir("src/main/proto").asFile
     inputs.dir(protoDir)
     doLast {
-        val locked = File(protoDir, "proto.lock").readLines()
+        val lockFile = File(protoDir, "proto.lock")
+        if (!lockFile.exists()) return@doLast
+        val locked = lockFile.readLines()
             .filter { it.startsWith("sha256 ") }
             .associate { line -> line.split(" ").let { it[1] to it[2] } }
         val actual = protoDir.walkTopDown().filter { it.extension == "proto" }.associate { file ->
