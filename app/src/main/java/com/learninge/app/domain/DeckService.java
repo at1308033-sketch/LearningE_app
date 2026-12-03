@@ -147,6 +147,22 @@ public class DeckService {
         return words.search(session.userId(), query);
     }
 
+    /**
+     * SCR-18 chip "Yêu thích": chỉ tìm trong các từ đã đánh dấu tim (US-011).
+     */
+    public List<WordItem> searchFavorites(String query) {
+        return words.searchFavorites(session.userId(), query);
+    }
+
+    /**
+     * SCR-18 chip "Sổ tay": bộ mặc định của người dùng ({@code is_default=1}, chưa xoá).
+     * Chưa có bộ mặc định thì trả danh sách rỗng (BR-046).
+     */
+    public List<WordItem> listNotebookWords(String query) {
+        long deckId = decks.findDefaultDeckId(session.userId());
+        return deckId == DeckDao.NONE ? new ArrayList<>() : words.searchInDeck(session.userId(), deckId, query);
+    }
+
     public Result<WordDetail> getWord(long wordId) {
         try {
             WordItem item = words.findById(session.userId(), wordId);

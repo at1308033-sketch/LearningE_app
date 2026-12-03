@@ -15,6 +15,7 @@ import com.learninge.app.domain.rules.WordInput;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -82,12 +83,41 @@ public final class WordDao {
      * Tìm từ theo term/reading/nghĩa. Trả tối đa 50 kết quả, ưu tiên khớp term trước.
      */
     public List<WordItem> search(long userId, String query) {
-        String key = TextNormalizer.stripMarks(query.trim().toLowerCase());
-        if (key.isEmpty()) return new ArrayList<>();
-        String like = "%" + key + "%";
+        String like = likePattern(query);
+        if (like == null) return new ArrayList<>();
         return list("(w.search_term LIKE ?2 OR w.search_reading LIKE ?2 OR w.search_meaning LIKE ?2) "
                 + "ORDER BY CASE WHEN w.search_term LIKE ?2 THEN 0 ELSE 1 END, w.id LIMIT 50",
                 String.valueOf(userId), like);
+    }
+
+    /**
+     * SCR-18 chip "Yêu thích": tìm trong các từ người dùng đã đánh dấu tim.
+     */
+    public List<WordItem> searchFavorites(long userId, String query) {
+        String like = likePattern(query);
+        if (like == null) return new ArrayList<>();
+        return list("f.word_id IS NOT NULL AND (w.search_term LIKE ?2 OR w.search_reading LIKE ?2 "
+                + "OR w.search_meaning LIKE ?2) ORDER BY f.created_at DESC, w.id LIMIT 50",
+                String.valueOf(userId), like);
+    }
+
+    /**
+     * SCR-18 chip "Sổ tay": tìm trong một bộ cụ thể (bộ mặc định của người dùng).
+     */
+    public List<WordItem> searchInDeck(long userId, long deckId, String query) {
+        String like = likePattern(query);
+        if (like == null) return new ArrayList<>();
+        return list("w.deck_id = CAST(?2 AS INTEGER) AND (w.search_term LIKE ?3 OR w.search_reading LIKE ?3 "
+                + "OR w.search_meaning LIKE ?3) ORDER BY w.sort_order, w.id LIMIT 50",
+                String.valueOf(userId), String.valueOf(deckId), like);
+    }
+
+    /**
+     * Mẫu LIKE đã chuẩn hoá; null nếu từ khoá rỗng.
+     */
+    private static String likePattern(String query) {
+        String key = TextNormalizer.stripMarks(query == null ? "" : query.trim().toLowerCase(Locale.ROOT));
+        return key.isEmpty() ? null : "%" + key + "%";
     }
 
     public boolean existsTerm(long deckId, String searchTerm, long exceptId) {
