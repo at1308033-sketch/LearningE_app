@@ -18,6 +18,7 @@ import com.learninge.app.core.ErrorCode;
 import com.learninge.app.core.Result;
 import com.learninge.app.data.model.DeckSummary;
 import com.learninge.app.databinding.FragmentImportBinding;
+import com.learninge.app.databinding.ItemImportSampleBinding;
 import com.learninge.app.domain.ImportExportService;
 import com.learninge.app.domain.rules.DeckRules;
 import com.learninge.app.domain.rules.ImportPreview;
@@ -53,7 +54,7 @@ public class ImportFragment extends BaseFragment {
     }
 
     private void render(FragmentImportBinding binding, ImportViewModel viewModel, ImportViewModel.State state) {
-        binding.piImport.setVisibility(View.GONE);
+        showImportProgress(binding, false);
         boolean isOk = state.preview().isOk();
         binding.svImport.setVisibility(isOk ? View.VISIBLE : View.GONE);
         binding.esImport.setVisibility(isOk ? View.GONE : View.VISIBLE);
@@ -76,7 +77,7 @@ public class ImportFragment extends BaseFragment {
                 : getString(R.string.import_submit, preview.words().size()));
         binding.btnImport.setOnClickListener(v -> {
             binding.btnImport.setEnabled(false);
-            binding.piImport.setVisibility(View.VISIBLE);
+            showImportProgress(binding, true);
             viewModel.importInto(preview, targetId(binding));
         });
     }
@@ -96,13 +97,23 @@ public class ImportFragment extends BaseFragment {
     }
 
     private void renderSample(FragmentImportBinding binding, ImportPreview preview) {
-        StringBuilder lines = new StringBuilder();
-        for (WordInput word : preview.sample()) {
-            lines.append(getString(R.string.import_sample_line, word.term().strip(), word.meaning().strip()))
-                    .append('\n');
-        }
+        binding.llSampleRows.removeAllViews();
         binding.cardSample.setVisibility(preview.words().isEmpty() ? View.GONE : View.VISIBLE);
-        binding.tvSample.setText(lines.toString().stripTrailing());
+        for (WordInput word : preview.sample()) {
+            ItemImportSampleBinding row = ItemImportSampleBinding.inflate(getLayoutInflater(),
+                    binding.llSampleRows, false);
+            row.tvSampleTerm.setText(word.term().strip());
+            String reading = word.reading() == null ? "" : word.reading().strip();
+            row.tvSampleReading.setText(reading.isEmpty() ? getString(R.string.polish_import_no_reading)
+                    : reading);
+            row.tvSampleMeaning.setText(word.meaning().strip());
+            binding.llSampleRows.addView(row.getRoot());
+        }
+    }
+
+    private void showImportProgress(FragmentImportBinding binding, boolean running) {
+        binding.piImport.setVisibility(running ? View.VISIBLE : View.GONE);
+        binding.tvImportProgress.setVisibility(running ? View.VISIBLE : View.GONE);
     }
 
     private void renderTargets(FragmentImportBinding binding, ImportPreview preview) {
@@ -123,7 +134,7 @@ public class ImportFragment extends BaseFragment {
     }
 
     private void onImported(FragmentImportBinding binding, Result<ImportExportService.ImportResult> result) {
-        binding.piImport.setVisibility(View.GONE);
+        showImportProgress(binding, false);
         if (!result.isOk()) {
             binding.btnImport.setEnabled(true);
             Snackbar.make(binding.getRoot(), ErrorMessages.of(requireContext(), result.error), Snackbar.LENGTH_LONG)

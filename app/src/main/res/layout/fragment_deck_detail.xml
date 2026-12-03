@@ -109,6 +109,15 @@
                 android:paddingBottom="@dimen/fab_space"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
+            <!-- Hiện khi chưa có state (lần tải đầu hoặc bấm Thử lại). -->
+            <ProgressBar
+                android:id="@+id/pi_deck"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:contentDescription="@string/common_loading"
+                android:indeterminate="true" />
+
             <com.learninge.app.ui.common.EmptyStateView
                 android:id="@+id/es_deck"
                 android:layout_width="match_parent"
