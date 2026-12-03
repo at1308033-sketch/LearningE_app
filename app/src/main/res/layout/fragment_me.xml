@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
@@ -89,6 +90,279 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Profile Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_me_profile"
+                style="@style/Widget.LearningE.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_4"
+                android:layout_marginBottom="@dimen/space_3"
+                android:visibility="gone"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="4dp"
+                app:strokeWidth="0dp"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/surface"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_4">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_me_avatar"
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            android:background="@drawable/bg_pill"
+                            android:backgroundTint="@color/primary_container"
+                            android:gravity="center"
+                            android:importantForAccessibility="no"
+                            android:textAppearance="@style/TextAppearance.LearningE.TitleL"
+                            android:textColor="@color/primary"
+                            android:textStyle="bold"
+                            tools:text="M" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_3"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_me_display_name"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+                                android:textStyle="bold"
+                                tools:text="Minh" />
+
+                            <TextView
+                                android:id="@+id/tv_me_nickname"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textAppearance="@style/TextAppearance.LearningE.BodyM"
+                                android:textColor="@color/on_surface_variant"
+                                tools:text="@minh.ng" />
+
+                            <TextView
+                                android:id="@+id/tv_me_email"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                                android:textColor="@color/on_surface_variant"
+                                tools:text="minh@learninge.test" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_me_edit"
+                        style="@style/Widget.LearningE.Button.Outlined"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_3"
+                        android:text="@string/me_profile_edit"
+                        app:icon="@drawable/ic_pencil"
+                        app:iconGravity="textStart" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Study Settings Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_me_settings"
+                style="@style/Widget.LearningE.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_4"
+                android:layout_marginBottom="@dimen/space_3"
+                android:visibility="gone"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="4dp"
+                app:strokeWidth="0dp"
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/surface"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_4">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/me_settings_title"
+                        android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_3"
+                        android:text="@string/me_level_label"
+                        android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                        android:textColor="@color/on_surface_variant" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_me_level_a1"
+                            style="@style/Widget.LearningE.FilterChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checkable="true"
+                            android:text="@string/me_level_a1" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_me_level_a2"
+                            style="@style/Widget.LearningE.FilterChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_2"
+                            android:checkable="true"
+                            android:text="@string/me_level_a2" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_me_level_b1"
+                            style="@style/Widget.LearningE.FilterChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_2"
+                            android:checkable="true"
+                            android:text="@string/me_level_b1" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:text="@string/me_goal_label"
+                        android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                        android:textColor="@color/on_surface_variant" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_me_goal_5"
+                            style="@style/Widget.LearningE.FilterChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checkable="true"
+                            android:text="@string/me_goal_5" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_me_goal_10"
+                            style="@style/Widget.LearningE.FilterChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_2"
+                            android:checkable="true"
+                            android:text="@string/me_goal_10" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_me_goal_20"
+                            style="@style/Widget.LearningE.FilterChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_2"
+                            android:checkable="true"
+                            android:text="@string/me_goal_20" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_4"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/me_reminder_label"
+                                android:textAppearance="@style/TextAppearance.LearningE.TitleS"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/me_reminder_hint"
+                                android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                                android:textColor="@color/on_surface_variant" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_me_reminder"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/me_reminder_label" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/row_me_reminder_time"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_1"
+                        android:background="?attr/selectableItemBackground"
+                        android:contentDescription="@string/me_reminder_time_label"
+                        android:gravity="center_vertical"
+                        android:minHeight="@dimen/touch_target_min"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="@dimen/icon_m"
+                            android:layout_height="@dimen/icon_m"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_clock"
+                            app:tint="@color/on_surface_variant" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/space_2"
+                            android:layout_weight="1"
+                            android:text="@string/me_reminder_time_label"
+                            android:textAppearance="@style/TextAppearance.LearningE.BodyM" />
+
+                        <TextView
+                            android:id="@+id/tv_me_reminder_time"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.LearningE.Label"
+                            android:textColor="@color/primary"
+                            tools:text="20:00" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Main Menu Settings Card -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.LearningE.Card"
@@ -154,6 +428,28 @@
                         android:layout_height="wrap_content"
                         android:text="@string/me_about"
                         app:drawableStartCompat="@drawable/ic_info" />
+
+                    <TextView
+                        android:id="@+id/row_logout"
+                        style="@style/Widget.LearningE.SettingRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/me_logout"
+                        android:visibility="gone"
+                        app:drawableStartCompat="@drawable/ic_log_out"
+                        tools:visibility="visible" />
+
+                    <TextView
+                        android:id="@+id/row_delete_account"
+                        style="@style/Widget.LearningE.SettingRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/me_delete_account"
+                        android:textColor="@color/error"
+                        android:visibility="gone"
+                        app:drawableStartCompat="@drawable/ic_trash"
+                        app:drawableTint="@color/error"
+                        tools:visibility="visible" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>

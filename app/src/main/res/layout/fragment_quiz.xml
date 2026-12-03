@@ -74,6 +74,17 @@
                     android:orientation="vertical"
                     android:padding="@dimen/space_4">
 
+                    <TextView
+                        android:id="@+id/tv_quiz_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/space_2"
+                        android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                        android:textColor="@color/on_surface_variant"
+                        android:visibility="gone"
+                        tools:text="Nghe vÃ  chá»n tá»« Ä‘Ãºng" />
+
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -108,7 +119,7 @@
                         android:textAppearance="@style/TextAppearance.LearningE.BodyM"
                         android:textColor="@color/on_surface_variant"
                         android:visibility="gone"
-                        tools:text="[ə'bændən]" />
+                        tools:text="[É™'bÃ¦ndÉ™n]" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -119,6 +130,85 @@
                 android:layout_height="wrap_content"
                 android:clipChildren="false"
                 android:orientation="vertical" />
+
+            <!-- CÃ¢u Ä‘iá»n tá»«: má»™t Ã´ nháº­p + nÃºt kiá»ƒm tra -->
+            <LinearLayout
+                android:id="@+id/ll_quiz_fill"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/til_quiz_answer"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/quiz_fill_hint">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_quiz_answer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:imeOptions="actionDone"
+                        android:inputType="textCapSentences"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_quiz_fill_submit"
+                    style="@style/Widget.LearningE.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:text="@string/quiz_check" />
+            </LinearLayout>
+
+            <!-- CÃ¢u sáº¯p xáº¿p: cÃ¢u cá»§a báº¡n + kho tá»« -->
+            <LinearLayout
+                android:id="@+id/ll_quiz_order"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/quiz_answer_area"
+                    android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                    android:textColor="@color/on_surface_variant" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/cg_quiz_answer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_1"
+                    app:singleLine="false" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:text="@string/quiz_word_bank"
+                    android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                    android:textColor="@color/on_surface_variant" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/cg_quiz_bank"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_1"
+                    app:singleLine="false" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_quiz_order_submit"
+                    style="@style/Widget.LearningE.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:text="@string/quiz_check" />
+            </LinearLayout>
 
             <!-- Feedback / Explanation card -->
             <com.google.android.material.card.MaterialCardView
@@ -142,7 +232,7 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.LearningE.BodyM"
                         android:textStyle="bold"
-                        tools:text="Đáp án đúng là: mẹ" />
+                        tools:text="ÄÃ¡p Ã¡n Ä‘Ãºng lÃ : máº¹" />
 
                     <TextView
                         android:id="@+id/tv_quiz_feedback_example"
@@ -151,7 +241,7 @@
                         android:layout_marginTop="@dimen/space_1"
                         android:textAppearance="@style/TextAppearance.LearningE.Caption"
                         android:textColor="@color/on_surface_variant"
-                        tools:text="Ví dụ: My mother is a teacher." />
+                        tools:text="VÃ­ dá»¥: My mother is a teacher." />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>

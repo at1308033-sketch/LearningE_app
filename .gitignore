@@ -44,3 +44,4 @@ gw.sh
 # Bản nháp báo cáo môn giữ ở máy, nộp trong file zip
 docs/report/
 docs/export/
+docs/.idea/

@@ -9,6 +9,7 @@ import com.learninge.app.core.SessionStore;
 import com.learninge.app.data.model.DeviceSession;
 import com.learninge.app.data.model.User;
 import com.learninge.app.data.remote.AuthRemote;
+import com.learninge.app.data.remote.RemoteProfile;
 import com.learninge.app.data.remote.RemoteSession;
 import com.learninge.app.data.remote.TokenStore;
 import com.learninge.app.data.repo.AccountRepository;
@@ -77,6 +78,45 @@ public class AuthService {
         long userId = session.userId();
         // Không gọi được EP-04 thì vẫn đăng xuất: token trên máy bị xóa, token trên server tự hết hạn (D-01).
         remote.get().logout();
+        tokens.clear();
+        session.signOut();
+        return write(() -> {
+            accounts.delete(userId);
+            return null;
+        });
+    }
+
+    /**
+     * EP-06: sửa hồ sơ. Máy chủ nhận trước rồi mới cập nhật bản trên máy.
+     */
+    public Result<User> updateProfile(String nickname, String displayName) {
+        Set<AccountRules.Field> errors = AccountRules.checkProfile(nickname, displayName);
+        if (!errors.isEmpty()) {
+            return invalid(errors);
+        }
+        Result<RemoteProfile> result = remote.get().updateMe(nickname, displayName);
+        if (!result.isOk()) {
+            return Result.errorOf(result);
+        }
+        long userId = session.userId();
+        return write(() -> {
+            accounts.updateProfile(userId, result.value.nickname(), result.value.displayName());
+            return accounts.findById(userId);
+        });
+    }
+
+    /**
+     * EP-10: xóa tài khoản (BR-005). Chỉ xóa dữ liệu trên máy khi máy chủ đã xóa xong.
+     */
+    public Result<Void> deleteAccount(String password) {
+        if (password.isEmpty()) {
+            return Result.error(ErrorCode.VALIDATION, AccountRules.Field.PASSWORD.name());
+        }
+        long userId = session.userId();
+        Result<Void> result = remote.get().deleteAccount(password);
+        if (!result.isOk()) {
+            return result;
+        }
         tokens.clear();
         session.signOut();
         return write(() -> {

@@ -1,17 +1,23 @@
 package com.learninge.app.ui.auth;
 
+import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.transition.TransitionManager;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 import com.google.android.material.transition.MaterialSharedAxis;
@@ -35,12 +41,38 @@ public class SetupFragment extends BaseFragment {
     private static final int STEP_GOAL = 1;
     private static final int STEP_REMINDER = 2;
 
+    /** FLOW-002/BR-006: "Bỏ qua" dùng mặc định A1, 10 từ, nhắc học 20:00. */
+    private static final String DEFAULT_LEVEL = "A1";
+    private static final int DEFAULT_GOAL = 10;
+    private static final int DEFAULT_REMINDER_HOUR = 20;
+    private static final int DEFAULT_REMINDER_MINUTE = 0;
+    private static final boolean DEFAULT_REMINDER_ENABLED = true;
+
     private int currentStep = STEP_LEVEL;
     private int lastShownStep = NO_STEP;
     private String selectedLevel = "A2";
     private int selectedGoal = 10;
     private int reminderHour = 20;
     private int reminderMinute = 0;
+    private boolean renderingReminderSwitch;
+    private boolean awaitingReminderPermission;
+
+    private final ActivityResultLauncher<String> notificationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (getView() == null) {
+                    return;
+                }
+                awaitingReminderPermission = false;
+                FragmentSetupBinding binding = FragmentSetupBinding.bind(getView());
+                // Từ chối quyền ⇒ tắt nhắc học (FN-003 ngoại lệ), chấp nhận ⇒ giữ bật.
+                renderingReminderSwitch = true;
+                binding.switchReminder.setChecked(granted);
+                renderingReminderSwitch = false;
+                if (!granted) {
+                    Snackbar.make(binding.getRoot(), R.string.me_reminder_permission_denied,
+                            Snackbar.LENGTH_LONG).show();
+                }
+            });
 
     public SetupFragment() {
         super(R.layout.fragment_setup);
@@ -63,7 +95,7 @@ public class SetupFragment extends BaseFragment {
         lastShownStep = NO_STEP;
         showStep(binding, currentStep);
 
-        binding.btnSetupSkip.setOnClickListener(v -> finishSetup(binding));
+        binding.btnSetupSkip.setOnClickListener(v -> skipSetup(binding));
 
         binding.btnSetupNext.setOnClickListener(v -> {
             if (currentStep < STEP_REMINDER) {
@@ -122,6 +154,24 @@ public class SetupFragment extends BaseFragment {
     private void initReminderSelection(FragmentSetupBinding binding) {
         binding.btnChangeTime.setOnClickListener(v -> showTimePicker(binding));
         binding.cardReminderTime.setOnClickListener(v -> showTimePicker(binding));
+        binding.switchReminder.setOnCheckedChangeListener((button, checked) -> {
+            if (renderingReminderSwitch) {
+                return;
+            }
+            if (checked && !hasNotificationPermission(requireContext())) {
+                renderingReminderSwitch = true;
+                binding.switchReminder.setChecked(false);
+                renderingReminderSwitch = false;
+                awaitingReminderPermission = true;
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        });
+    }
+
+    private static boolean hasNotificationPermission(Context context) {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED;
     }
 
     private void showStep(FragmentSetupBinding binding, int step) {
@@ -159,6 +209,22 @@ public class SetupFragment extends BaseFragment {
             binding.dot2.setBackgroundResource(R.drawable.bg_dot_active);
             binding.dot3.setBackgroundResource(R.drawable.bg_dot_active);
         }
+        if (step == STEP_REMINDER) {
+            requestReminderPermissionIfNeeded(binding);
+        }
+    }
+
+    /**
+     * B1: switch nhắc học mặc định bật nên phải xin quyền ngay khi vào bước 3, không chỉ khi bấm bật lại.
+     */
+    private void requestReminderPermissionIfNeeded(FragmentSetupBinding binding) {
+        if (awaitingReminderPermission
+                || !binding.switchReminder.isChecked()
+                || hasNotificationPermission(requireContext())) {
+            return;
+        }
+        awaitingReminderPermission = true;
+        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);
     }
 
     private void showTimePicker(FragmentSetupBinding binding) {
@@ -177,16 +243,33 @@ public class SetupFragment extends BaseFragment {
     }
 
     private void finishSetup(FragmentSetupBinding binding) {
+        // B1(b): thiếu quyền thông báo thì không lưu nhắc học = bật (FN-003 ngoại lệ).
+        boolean reminderEnabled = binding.switchReminder.isChecked()
+                && hasNotificationPermission(requireContext());
+        saveSetup(binding, selectedLevel, selectedGoal, reminderEnabled, reminderHour, reminderMinute);
+    }
+
+    /**
+     * B2/FLOW-002: "Bỏ qua" lưu mặc định A1 / 10 từ / 20:00, không lấy state UI đang chọn.
+     */
+    private void skipSetup(FragmentSetupBinding binding) {
+        boolean reminderEnabled = DEFAULT_REMINDER_ENABLED && hasNotificationPermission(requireContext());
+        saveSetup(binding, DEFAULT_LEVEL, DEFAULT_GOAL, reminderEnabled,
+                DEFAULT_REMINDER_HOUR, DEFAULT_REMINDER_MINUTE);
+    }
+
+    private void saveSetup(FragmentSetupBinding binding, String level, int dailyGoal,
+                           boolean reminderEnabled, int hour, int minute) {
         binding.btnSetupNext.setEnabled(false);
-        boolean reminderEnabled = binding.switchReminder.isChecked();
-        int totalReminderMinutes = reminderHour * 60 + reminderMinute;
-        String reminderTimeStr = String.format(Locale.getDefault(), "%02d:%02d", reminderHour, reminderMinute);
+        binding.btnSetupSkip.setEnabled(false);
+        int totalReminderMinutes = hour * 60 + minute;
+        String reminderTimeStr = String.format(Locale.getDefault(), "%02d:%02d", hour, minute);
 
         // 1. SharedPreferences
         SharedPreferences prefs = requireContext().getSharedPreferences("setup", Context.MODE_PRIVATE);
         prefs.edit()
-                .putString("level", selectedLevel)
-                .putInt("daily_goal", selectedGoal)
+                .putString("level", level)
+                .putInt("daily_goal", dailyGoal)
                 .putBoolean("reminder", reminderEnabled)
                 .putString("reminder_time", reminderTimeStr)
                 .apply();
@@ -197,7 +280,7 @@ public class SetupFragment extends BaseFragment {
         services().executors().dbWrite().execute(() -> {
             long userId = services().sessionStore().userId();
             if (userId != SessionStore.NO_USER) {
-                services().accountRepository().updatePreferences(userId, selectedLevel, selectedGoal,
+                services().accountRepository().updatePreferences(userId, level, dailyGoal,
                         reminderEnabled, totalReminderMinutes, services().clock().millis());
             }
             requireActivity().runOnUiThread(() -> {

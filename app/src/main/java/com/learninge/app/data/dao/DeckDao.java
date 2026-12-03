@@ -59,6 +59,17 @@ public final class DeckDao {
         return list("d.owner_user_id = CAST(?1 AS INTEGER)", String.valueOf(userId), today);
     }
 
+    /**
+     * Id bộ mặc định "Sổ tay của tôi" của người dùng (BR-046); {@link #NONE} nếu chưa có.
+     */
+    public long findDefaultDeckId(long userId) {
+        try (Cursor cursor = database.getReadableDatabase().rawQuery("SELECT id FROM decks "
+                        + "WHERE owner_user_id = ? AND is_default = 1 AND deleted = 0 ORDER BY id LIMIT 1",
+                new String[]{String.valueOf(userId)})) {
+            return cursor.moveToFirst() ? cursor.getLong(0) : NONE;
+        }
+    }
+
     public boolean existsName(long userId, String nameNorm, long exceptId) {
         try (Cursor cursor = database.getReadableDatabase().rawQuery("SELECT 1 FROM decks WHERE owner_user_id = ? "
                         + "AND name_norm = ? AND deleted = 0 AND id <> ?",

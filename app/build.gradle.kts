@@ -46,7 +46,11 @@ android {
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.getByName("debugConfig")
+            // debug.keystore là khoá debug cục bộ (bị .gitignore) — chỉ dùng khi có file, nếu không thì để Gradle
+            // dùng khoá debug mặc định; nếu thiếu sẽ làm `assembleDebug` (và CI) thất bại.
+            if (file("${rootDir}/debug.keystore").exists()) {
+                signingConfig = signingConfigs.getByName("debugConfig")
+            }
             enableUnitTestCoverage = true
             buildConfigField("String", "GRPC_HOST", "\"${setting("learninge.grpcHost", "10.0.2.2")}\"")
             buildConfigField("int", "GRPC_PORT", setting("learninge.grpcPort", "50051"))

@@ -98,17 +98,22 @@
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_me"
                 style="@style/Widget.LearningE.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="@dimen/space_3"
+                android:accessibilityLiveRegion="polite"
+                android:focusable="true"
                 app:cardBackgroundColor="@color/primary"
                 app:strokeWidth="0dp">
 
                 <LinearLayout
+                    android:id="@+id/ll_me"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
+                    android:importantForAccessibility="noHideDescendants"
                     android:minHeight="@dimen/rank_row"
                     android:orientation="horizontal"
                     android:padding="@dimen/space_3">

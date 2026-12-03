@@ -61,6 +61,14 @@ public class AccountRulesTest {
     }
 
     @Test
+    public void checkProfile_onlyNeedsNicknameAndDisplayName() {
+        assertTrue(AccountRules.checkProfile("minh.ng", "Minh").isEmpty());
+        assertEquals(Set.of(Field.NICKNAME), AccountRules.checkProfile("x", "Minh"));
+        assertEquals(Set.of(Field.DISPLAY_NAME), AccountRules.checkProfile("minh.ng", "x"));
+        assertEquals(Set.of(Field.NICKNAME, Field.DISPLAY_NAME), AccountRules.checkProfile("x", "x"));
+    }
+
+    @Test
     public void form_toString_hidesPassword() {
         assertFalse(VALID.toString().contains("matkhau123"));
     }

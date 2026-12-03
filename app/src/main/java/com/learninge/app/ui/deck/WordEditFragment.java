@@ -53,8 +53,10 @@ public class WordEditFragment extends BaseFragment {
     private void fill(FragmentWordEditBinding binding, WordEditViewModel.Form form, boolean isFirstTime) {
         binding.toolbarWordEdit.setSubtitle(getString(R.string.word_edit_subtitle, form.deck().deck().name(),
                 form.deck().deck().languageCode().toUpperCase(Locale.ROOT)));
-        // Nhãn cách đọc theo ngôn ngữ của bộ (BR-052).
-        binding.tilReading.setHelperText(form.language().readingLabel());
+        // Nhãn cách đọc theo ngôn ngữ của bộ (BR-052): IPA / kana-romaji / Pinyin / Romaja.
+        String readingLabel = form.language() == null ? null : form.language().readingLabel();
+        binding.tilReading.setHint(readingLabel == null || readingLabel.isBlank()
+                ? getString(R.string.word_reading) : readingLabel);
         if (isFirstTime && form.word() != null) {
             binding.etTerm.setText(form.word().term());
             binding.etReading.setText(form.word().reading());

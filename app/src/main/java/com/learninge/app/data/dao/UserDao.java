@@ -55,6 +55,17 @@ public final class UserDao {
     }
 
     /**
+     * Cập nhật hồ sơ hiển thị; email và mã máy chủ không đổi.
+     */
+    public void updateProfile(long id, String nickname, String displayName) {
+        ContentValues values = new ContentValues();
+        values.put(Users.NICKNAME, nickname);
+        values.put(Users.DISPLAY_NAME, displayName);
+        database.getWritableDatabase().update(Users.TABLE, values, Users.ID + " = ?",
+                new String[]{String.valueOf(id)});
+    }
+
+    /**
      * Xóa người dùng cùng toàn bộ dữ liệu của họ trên máy (CASCADE).
      */
     public void delete(long id) {

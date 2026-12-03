@@ -63,7 +63,7 @@ public class DeckDetailFragment extends BaseFragment {
         binding.btnDeckLearn.setOnClickListener(v ->
                 nav.navigate(NavMainDirections.actionGlobalFlashcard(StudySource.NEW).setDeckId(deckId)));
         binding.fabAddWord.setOnClickListener(v -> nav.navigate(NavMainDirections.actionGlobalWordEdit(deckId)));
-        viewModel.state().observe(getViewLifecycleOwner(), result -> render(binding, adapter, result));
+        viewModel.state().observe(getViewLifecycleOwner(), result -> render(binding, adapter, viewModel, result));
         viewModel.deleted().observe(getViewLifecycleOwner(), result -> {
             if (result.isOk()) {
                 nav.navigateUp();
@@ -99,12 +99,18 @@ public class DeckDetailFragment extends BaseFragment {
     }
 
     private void render(FragmentDeckDetailBinding binding, WordAdapter adapter,
-                        Result<DeckDetailViewModel.State> result) {
+                        DeckDetailViewModel viewModel, Result<DeckDetailViewModel.State> result) {
+        binding.piDeck.setVisibility(View.GONE);
         if (!result.isOk()) {
+            // SCR-19: lỗi tải phải có message và lối thoát, không để người dùng kẹt màn hình.
+            binding.rvDeckWords.setVisibility(View.GONE);
             binding.esDeck.setVisibility(View.VISIBLE);
             binding.esDeck.setTitle(ErrorMessages.of(requireContext(), result.error));
+            binding.esDeck.setAction(R.string.common_retry, v -> retry(binding, viewModel));
             return;
         }
+        binding.rvDeckWords.setVisibility(View.VISIBLE);
+        binding.esDeck.findViewById(R.id.btn_empty_action).setVisibility(View.GONE);
         DeckSummary summary = result.value.deck();
         Deck deck = summary.deck();
         boolean isFavorites = deck.id() == DeckService.FAVORITES;
@@ -128,5 +134,11 @@ public class DeckDetailFragment extends BaseFragment {
         binding.esDeck.setVisibility(summary.total() == 0 ? View.VISIBLE : View.GONE);
         binding.esDeck.setTitle(isFavorites ? R.string.favorites_empty : R.string.word_list_empty);
         adapter.submitList(result.value.words());
+    }
+
+    private void retry(FragmentDeckDetailBinding binding, DeckDetailViewModel viewModel) {
+        binding.esDeck.setVisibility(View.GONE);
+        binding.piDeck.setVisibility(View.VISIBLE);
+        viewModel.load(deckId);
     }
 }

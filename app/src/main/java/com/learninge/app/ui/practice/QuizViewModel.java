@@ -5,26 +5,33 @@ import android.os.Handler;
 import android.os.Looper;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.learninge.app.R;
 import com.learninge.app.core.ErrorCode;
 import com.learninge.app.core.Result;
+import com.learninge.app.data.model.DeckSummary;
 import com.learninge.app.data.model.QuizAnswerInput;
-import com.learninge.app.data.model.Word;
 import com.learninge.app.data.model.WordItem;
 import com.learninge.app.domain.StudyService;
+import com.learninge.app.domain.rules.AnswerChecker;
+import com.learninge.app.domain.rules.QuizGenerator;
+import com.learninge.app.domain.rules.QuizQuestionType;
 import com.learninge.app.sync.SyncScheduler;
 import com.learninge.app.ui.common.BaseViewModel;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 
 /**
- * SCR-13 Quiz chủ đề: 1 câu/lần, 4 đáp án, tự động next sau 1.5s.
+ * SCR-13 Quiz chủ đề: 10 câu, 5 dạng xoay vòng (BR-020), chấm theo dạng (BR-024/BR-025), sai thì đưa thẻ về hộp 1
+ * (BR-021).
  */
 public class QuizViewModel extends BaseViewModel {
 
@@ -32,20 +39,29 @@ public class QuizViewModel extends BaseViewModel {
     private static final long AUTO_NEXT_CORRECT_MS = 1500;
     private static final long AUTO_NEXT_WRONG_MS = 3000;
 
-    record Question(long wordId, String term, String reading, String example, String exampleTranslation,
-                    List<String> options, int correctIndex) {}
+    /**
+     * Trạng thái một câu đang hiển thị.
+     *
+     * @param prompt văn bản gợi ý chính (đã chọn theo dạng câu)
+     * @param hint   nhãn dạng câu (nghe / điền từ / sắp xếp), null với trắc nghiệm
+     */
+    record State(QuizQuestionType type, String prompt, String term, String reading, String example,
+                 String exampleTranslation, List<String> options, List<String> tokens, String hint,
+                 int index, int total, Integer selectedIndex, boolean answered, boolean correct,
+                 String correctAnswer, String userAnswer) {
+    }
 
-    record State(Question question, int index, int total, Integer selectedIndex, Boolean isCorrect) {}
-
-    record Finished(long attemptId, int correct, int total, String deckName) {}
+    record Finished(long attemptId, int correct, int total, String deckName) {
+    }
 
     private final MutableLiveData<State> state = new MutableLiveData<>();
     private final MutableLiveData<Finished> finished = new MutableLiveData<>();
     private final MutableLiveData<Integer> error = new MutableLiveData<>();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final List<QuizAnswerInput> recordedAnswers = new ArrayList<>();
+    private final Map<Long, QuizGenerator.Candidate> candidates = new HashMap<>();
 
-    private List<Question> questions;
+    private List<QuizGenerator.Question> questions;
     private int current;
     private int correctCount;
     private boolean answered;
@@ -58,9 +74,17 @@ public class QuizViewModel extends BaseViewModel {
         super(application);
     }
 
-    LiveData<State> state() { return state; }
-    LiveData<Finished> finished() { return finished; }
-    LiveData<Integer> error() { return error; }
+    LiveData<State> state() {
+        return state;
+    }
+
+    LiveData<Finished> finished() {
+        return finished;
+    }
+
+    LiveData<Integer> error() {
+        return error;
+    }
 
     void start(long deckId, String deckName) {
         if (questions != null) {
@@ -82,14 +106,25 @@ public class QuizViewModel extends BaseViewModel {
                 error.postValue(R.string.quiz_too_few_words);
                 return;
             }
-            List<WordItem> words = new ArrayList<>(result.value);
-            Collections.shuffle(words);
-            int size = Math.min(SESSION_SIZE, words.size());
-            List<Question> qs = new ArrayList<>(size);
-            for (int i = 0; i < size; i++) {
-                qs.add(buildQuestion(words, i, words));
+            String level = levelOf(deckId);
+            String deckKey = String.valueOf(deckId);
+            List<QuizGenerator.Candidate> pool = new ArrayList<>(result.value.size());
+            candidates.clear();
+            for (WordItem item : result.value) {
+                QuizGenerator.Candidate candidate = new QuizGenerator.Candidate(
+                        item.word().id(), item.word().term(), item.word().reading(), item.word().meaning(),
+                        item.word().example(), item.word().exampleTranslation(),
+                        item.box() == null ? 0 : item.box(), deckKey, level);
+                pool.add(candidate);
+                candidates.put(candidate.wordId(), candidate);
             }
-            questions = qs;
+            List<QuizGenerator.Question> generated = QuizGenerator.generate(
+                    pool, pool, SESSION_SIZE, new Random());
+            if (generated.isEmpty()) {
+                error.postValue(R.string.quiz_too_few_words);
+                return;
+            }
+            questions = generated;
             current = 0;
             correctCount = 0;
             answered = false;
@@ -98,51 +133,71 @@ public class QuizViewModel extends BaseViewModel {
         });
     }
 
-    private Question buildQuestion(List<WordItem> sessionWords, int idx, List<WordItem> allWords) {
-        Word correct = sessionWords.get(idx).word();
-        String correctMeaning = correct.meaning() != null ? correct.meaning() : "—";
-        // Xoay vòng ứng viên nhiễu từ (idx + 1) để tránh trùng nghĩa đúng hoặc lặp y hệt ở các câu sau.
-        List<String> distractors = new ArrayList<>();
-        int total = allWords.size();
-        for (int offset = 1; offset < total && distractors.size() < 3; offset++) {
-            String meaning = allWords.get((idx + offset) % total).word().meaning();
-            if (meaning != null && !meaning.isBlank()
-                    && !meaning.equals(correctMeaning)
-                    && !distractors.contains(meaning)) {
-                distractors.add(meaning);
-            }
-        }
-        while (distractors.size() < 3) {
-            distractors.add("—"); // fallback if deck has very few words
-        }
-        List<String> options = new ArrayList<>(distractors.subList(0, 3));
-        // Insert correct answer at random position
-        int correctPos = (int) (Math.random() * 4);
-        options.add(correctPos, correctMeaning);
-        return new Question(correct.id(), correct.term(), correct.reading(), correct.example(),
-                correct.exampleTranslation(), options, correctPos);
+    private String levelOf(long deckId) {
+        Result<DeckSummary> deck = services.deckService().getDeck(deckId);
+        return deck.isOk() ? deck.value.deck().level() : null;
     }
 
+    /**
+     * Trắc nghiệm và nghe chọn từ: {@code optionIndex} là lựa chọn người dùng chạm.
+     */
     void select(int optionIndex) {
-        if (answered || finishing || questions == null) return;
+        if (answered || finishing || questions == null) {
+            return;
+        }
+        QuizGenerator.Question question = questions.get(current);
+        if (optionIndex < 0 || optionIndex >= question.options().size()) {
+            return;
+        }
+        submit(question.options().get(optionIndex), optionIndex);
+    }
+
+    /**
+     * Câu điền từ: chấm theo BR-025 (bỏ khoảng trắng hai đầu, không phân biệt hoa/thường).
+     */
+    void submitText(@Nullable String text) {
+        if (answered || finishing || questions == null) {
+            return;
+        }
+        submit(text == null ? "" : text, null);
+    }
+
+    /**
+     * Câu sắp xếp: ghép các token theo đúng thứ tự người dùng đã chọn.
+     */
+    void submitOrder(@NonNull List<String> tokens) {
+        if (answered || finishing || questions == null) {
+            return;
+        }
+        submit(String.join(" ", tokens), null);
+    }
+
+    private void submit(@Nullable String userAnswer, @Nullable Integer selectedIndex) {
+        if (answered || finishing || questions == null) {
+            return;
+        }
+        QuizGenerator.Question question = questions.get(current);
         answered = true;
-        Question q = questions.get(current);
-        boolean isCorrect = optionIndex == q.correctIndex();
-        if (isCorrect) correctCount++;
-        String userAnswer = q.options().get(optionIndex);
-        String correctAnswer = q.options().get(q.correctIndex());
-        recordedAnswers.add(new QuizAnswerInput(
-                q.wordId(), "MC_EN_VI", q.term(), userAnswer, correctAnswer, isCorrect));
-        state.setValue(new State(q, current, questions.size(), optionIndex, isCorrect));
-        long wordId = q.wordId();
+        boolean isCorrect = AnswerChecker.isCorrect(question.type(), userAnswer, question);
+        if (isCorrect) {
+            correctCount++;
+        }
+        recordedAnswers.add(new QuizAnswerInput(question.wordId(), question.type().name(), question.prompt(),
+                userAnswer == null ? "" : userAnswer, question.answer(), isCorrect));
+        state.setValue(stateOf(question, selectedIndex, true, isCorrect, userAnswer));
+
+        long wordId = question.wordId();
         StudyService studyService = services.studyService();
         services.executors().dbWrite().execute(() -> studyService.rate(wordId, isCorrect));
+
         long delay = isCorrect ? AUTO_NEXT_CORRECT_MS : AUTO_NEXT_WRONG_MS;
         handler.postDelayed(this::next, delay);
     }
 
     private void next() {
-        if (questions == null || finishing) return;
+        if (questions == null || finishing) {
+            return;
+        }
         current++;
         if (current >= questions.size()) {
             finishing = true;
@@ -168,7 +223,44 @@ public class QuizViewModel extends BaseViewModel {
     }
 
     private void postCurrent() {
-        state.postValue(new State(questions.get(current), current, questions.size(), null, null));
+        QuizGenerator.Question question = questions.get(current);
+        state.postValue(stateOf(question, null, false, false, null));
+    }
+
+    private State stateOf(QuizGenerator.Question question, @Nullable Integer selectedIndex, boolean isAnswered,
+                          boolean isCorrect, @Nullable String userAnswer) {
+        QuizGenerator.Candidate word = candidates.get(question.wordId());
+        String term = word == null ? question.answer() : word.term();
+        String reading = word == null ? null : word.reading();
+        String meaning = word == null ? null : word.meaning();
+        String example = word == null ? null : word.example();
+        String exampleTranslation = word == null ? null : word.exampleTranslation();
+        String prompt;
+        String hint = null;
+        switch (question.type()) {
+            case MCQ_TERM_MEANING:
+                prompt = term;
+                break;
+            case MCQ_MEANING_TERM:
+                prompt = meaning;
+                break;
+            case LISTEN:
+                prompt = null;
+                hint = getApplication().getString(R.string.quiz_type_listen);
+                break;
+            case FILL:
+                prompt = question.prompt();
+                hint = getApplication().getString(R.string.quiz_type_fill);
+                break;
+            case REORDER:
+            default:
+                prompt = meaning;
+                hint = getApplication().getString(R.string.quiz_type_reorder);
+                break;
+        }
+        return new State(question.type(), prompt, term, reading, example, exampleTranslation,
+                question.options(), question.tokens(), hint, current, questions.size(), selectedIndex,
+                isAnswered, isCorrect, question.answer(), userAnswer);
     }
 
     @Override

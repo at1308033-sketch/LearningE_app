@@ -9,6 +9,7 @@ import com.learninge.app.data.dao.UserDao;
 import com.learninge.app.data.db.DatabaseHelper;
 import com.learninge.app.data.db.DbContract.Decks;
 import com.learninge.app.data.db.DbContract.Sync;
+import com.learninge.app.data.model.Settings;
 import com.learninge.app.data.model.User;
 import com.learninge.app.data.remote.RemoteSession;
 import com.learninge.app.domain.rules.NotebookId;
@@ -96,8 +97,19 @@ public final class AccountRepository {
         settings.updatePreferences(userId, level, dailyGoal, reminderEnabled, reminderMinute, now);
     }
 
+    public void updateProfile(long userId, String nickname, String displayName) {
+        users.updateProfile(userId, nickname, displayName);
+    }
+
     public User findById(long userId) {
         return users.findById(userId);
+    }
+
+    /**
+     * Cài đặt học của tài khoản, null nếu chưa có.
+     */
+    public Settings findSettings(long userId) {
+        return settings.find(userId);
     }
 
     public User findLast() {
