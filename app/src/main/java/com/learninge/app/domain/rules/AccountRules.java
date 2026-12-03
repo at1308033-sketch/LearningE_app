@@ -71,6 +71,16 @@ public final class AccountRules {
         return errors;
     }
 
+    /**
+     * Sửa hồ sơ (EP-06): chỉ nickname và tên hiển thị, email không đổi.
+     */
+    public static Set<Field> checkProfile(String nickname, String displayName) {
+        Set<Field> errors = EnumSet.noneOf(Field.class);
+        check(errors, nickname != null && isNickname(nickname), Field.NICKNAME);
+        check(errors, displayName != null && isDisplayName(displayName), Field.DISPLAY_NAME);
+        return errors;
+    }
+
     private static void check(Set<Field> errors, boolean isValid, Field field) {
         if (!isValid) {
             errors.add(field);

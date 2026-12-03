@@ -68,6 +68,17 @@ public final class ReminderScheduler {
                 cal.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pi);
     }
 
+    /**
+     * Tắt hẳn nhắc học: ghi prefs "reminder" = false rồi hủy alarm, để {@link #reschedule} lúc khởi động
+     * không đặt lại (dùng khi đăng xuất / xóa tài khoản).
+     */
+    public static void disable(Context context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putBoolean("reminder", false)
+                .apply();
+        cancel(context);
+    }
+
     /** Hủy alarm đã đặt. */
     public static void cancel(Context context) {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);

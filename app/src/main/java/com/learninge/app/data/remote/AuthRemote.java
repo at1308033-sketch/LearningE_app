@@ -9,6 +9,7 @@ import com.learninge.proto.app.v1.AuthServiceGrpc;
 import com.learninge.proto.app.v1.AuthSession;
 import com.learninge.proto.app.v1.ChangePasswordRequest;
 import com.learninge.proto.app.v1.ChangePasswordResponse;
+import com.learninge.proto.app.v1.DeleteAccountRequest;
 import com.learninge.proto.app.v1.GetResetQuestionRequest;
 import com.learninge.proto.app.v1.GetResetQuestionResponse;
 import com.learninge.proto.app.v1.ListSessionsRequest;
@@ -19,6 +20,9 @@ import com.learninge.proto.app.v1.RegisterRequest;
 import com.learninge.proto.app.v1.ResetPasswordRequest;
 import com.learninge.proto.app.v1.RevokeOtherSessionsRequest;
 import com.learninge.proto.app.v1.RevokeSessionRequest;
+import com.learninge.proto.app.v1.UpdateMeRequest;
+import com.learninge.proto.app.v1.UpdateMeResponse;
+import com.learninge.proto.app.v1.User;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -69,6 +73,39 @@ public class AuthRemote {
     public Result<Void> logout() {
         Result<?> result = client.call(Rpc.LOGOUT, AuthServiceGrpc::newBlockingStub,
                 stub -> stub.logout(LogoutRequest.getDefaultInstance()));
+        return result.isOk() ? Result.ok(null) : Result.errorOf(result);
+    }
+
+    /**
+     * EP-06: sửa hồ sơ. Trường null giữ nguyên.
+     */
+    public Result<RemoteProfile> updateMe(String nickname, String displayName) {
+        UpdateMeRequest.Builder request = UpdateMeRequest.newBuilder();
+        if (nickname != null) {
+            request.setNickname(nickname);
+        }
+        if (displayName != null) {
+            request.setDisplayName(displayName);
+        }
+        Result<UpdateMeResponse> result = client.call(Rpc.UPDATE_ME, AuthServiceGrpc::newBlockingStub,
+                stub -> stub.updateMe(request.build()));
+        if (!result.isOk()) {
+            return Result.errorOf(result);
+        }
+        User user = result.value.getUser();
+        if (user.getEmail().isEmpty()) {
+            return Result.error(ErrorCode.BAD_RESPONSE);
+        }
+        return Result.ok(new RemoteProfile(user.getEmail(), user.getNickname(), user.getDisplayName()));
+    }
+
+    /**
+     * EP-10: xóa tài khoản vĩnh viễn.
+     */
+    public Result<Void> deleteAccount(String password) {
+        DeleteAccountRequest request = DeleteAccountRequest.newBuilder().setPassword(password).build();
+        Result<?> result = client.call(Rpc.DELETE_ACCOUNT, AuthServiceGrpc::newBlockingStub,
+                stub -> stub.deleteAccount(request));
         return result.isOk() ? Result.ok(null) : Result.errorOf(result);
     }
 

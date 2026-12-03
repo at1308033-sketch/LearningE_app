@@ -515,4 +515,45 @@
     <!-- T-052 Nhắc học -->
     <string name="reminder_notif_title">Đến giờ học rồi! 📚</string>
     <string name="reminder_notif_body">Dành vài phút ôn từ vựng nhé — chuỗi ngày học đang chờ bạn.</string>
+    <!-- SCR-22 Tôi: hồ sơ và cài đặt -->
+    <string name="me_profile_edit">Sửa hồ sơ</string>
+    <string name="me_profile_nickname">Biệt danh</string>
+    <string name="me_profile_display_name">Tên hiển thị</string>
+    <string name="me_profile_handle">&#64;%1$s</string>
+    <string name="me_profile_save">Lưu</string>
+    <string name="me_profile_saved">Đã cập nhật hồ sơ</string>
+    <string name="me_profile_nickname_error">Biệt danh 3–20 ký tự: chữ không dấu, số, \'.\' hoặc \'_\'</string>
+    <string name="me_profile_display_name_error">Tên hiển thị 2–30 ký tự</string>
+    <string name="me_settings_title">Cài đặt học</string>
+    <string name="me_level_label">Trình độ</string>
+    <string name="me_level_a1">A1</string>
+    <string name="me_level_a2">A2</string>
+    <string name="me_level_b1">B1</string>
+    <string name="me_goal_label">Mục tiêu ngày</string>
+    <string name="me_goal_5">5 từ</string>
+    <string name="me_goal_10">10 từ</string>
+    <string name="me_goal_20">20 từ</string>
+    <string name="me_reminder_label">Nhắc học</string>
+    <string name="me_reminder_hint">Nhận thông báo nhắc học mỗi ngày</string>
+    <string name="me_reminder_time_label">Giờ nhắc</string>
+    <string name="me_logout">Đăng xuất</string>
+    <string name="me_logout_title">Đăng xuất?</string>
+    <string name="me_logout_confirm_message">Đăng xuất khỏi tài khoản này? Dữ liệu đã đồng bộ sẽ bị xóa khỏi máy.</string>
+    <string name="me_logout_confirm">Đăng xuất</string>
+    <string name="me_delete_account">Xóa tài khoản</string>
+    <string name="me_delete_title">Xóa tài khoản?</string>
+    <string name="me_delete_message">Toàn bộ dữ liệu học trên máy và trên máy chủ sẽ bị xóa vĩnh viễn. Nhập mật khẩu để xác nhận.</string>
+    <string name="me_delete_password">Mật khẩu</string>
+    <string name="me_delete_confirm">Xóa vĩnh viễn</string>
+    <string name="me_delete_password_required">Nhập mật khẩu để xác nhận</string>
+    <plurals name="me_logout_pending">
+        <item quantity="other">Còn %d thay đổi chưa đồng bộ. Nếu đăng xuất bây giờ, các thay đổi này sẽ mất trên máy này.</item>
+    </plurals>
+    <string name="me_logout_anyway">Vẫn đăng xuất</string>
+    <string name="me_reminder_permission_denied">Cần quyền thông báo để nhắc học. Bạn có thể bật lại trong Cài đặt.</string>
+    <string name="me_profile_nickname_taken">Biệt danh đã được sử dụng</string>
+    <string name="me_reminder_time_a11y">Giờ nhắc, %1$s</string>
+    <string name="me_delete_wrong_password">Mật khẩu hiện tại không đúng</string>
+    <string name="me_delete_offline">Cần kết nối mạng để xóa tài khoản</string>
+    <string name="me_profile_offline">Cần kết nối mạng để sửa hồ sơ</string>
 </resources>

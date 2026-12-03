@@ -54,10 +54,25 @@ public final class SettingsDao {
         values.put(DbContract.Settings.DAILY_GOAL, dailyGoal);
         values.put(DbContract.Settings.REMINDER_ENABLED, reminderEnabled ? 1 : 0);
         values.put(DbContract.Settings.REMINDER_MINUTE, reminderMinute);
-        values.put(Sync.UPDATED_AT, now);
-        values.put(Sync.DIRTY, 1);
+        String[] args = {String.valueOf(userId)};
+        // BR-030: giờ/bật tắt nhắc là cài đặt riêng của máy, chỉ đánh dấu đồng bộ khi level/mục tiêu đổi.
+        if (preferencesChanged(userId, level, dailyGoal)) {
+            values.put(Sync.UPDATED_AT, now);
+            values.put(Sync.DIRTY, 1);
+        }
         database.getWritableDatabase().update(DbContract.Settings.TABLE, values,
-                DbContract.Settings.USER_ID + " = ?", new String[]{String.valueOf(userId)});
+                DbContract.Settings.USER_ID + " = ?", args);
+    }
+
+    private boolean preferencesChanged(long userId, String level, int dailyGoal) {
+        String[] columns = {DbContract.Settings.LEVEL, DbContract.Settings.DAILY_GOAL};
+        try (Cursor cursor = database.getReadableDatabase().query(DbContract.Settings.TABLE, columns,
+                DbContract.Settings.USER_ID + " = ?", new String[]{String.valueOf(userId)},
+                null, null, null)) {
+            return !cursor.moveToFirst()
+                    || !level.equals(cursor.getString(0))
+                    || dailyGoal != cursor.getInt(1);
+        }
     }
 
     public Settings find(long userId) {
