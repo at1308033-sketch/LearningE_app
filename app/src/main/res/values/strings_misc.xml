@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SCR-26: trạng thái rỗng của "Bộ của tôi". -->
+    <string name="misc_my_decks_empty_title">Bạn chưa có bộ từ nào</string>
+    <string name="misc_my_decks_empty_action">Tạo bộ từ</string>
+</resources>
