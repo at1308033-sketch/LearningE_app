@@ -95,6 +95,23 @@ public class SeedParserExamTest {
         }
     }
 
+    /**
+     * Bản debug không được để file seed mẫu trùng đường dẫn đè nội dung chính thức ở main (QA T-202 phát hiện).
+     */
+    @Test
+    public void debugSeed_doesNotShadowOfficialExamContent() throws Exception {
+        assertSameIfPresent(new File("src/debug/assets/seed/exams.json"), new File(SEED, "exams.json"));
+        assertSameIfPresent(new File("src/debug/assets/seed/decks/X01.json"), new File(SEED, "decks/X01.json"));
+    }
+
+    private static void assertSameIfPresent(File debugFile, File mainFile) throws Exception {
+        if (!debugFile.exists()) {
+            return;
+        }
+        assertEquals(debugFile + " phải giống bản main, nếu không bản debug sẽ đè nội dung chính thức",
+                read(mainFile), read(debugFile));
+    }
+
     private static void assertQuestionNumbers(SeedExam exam) {
         List<Integer> numbers = exam.questions().stream().map(SeedQuestion::number).collect(Collectors.toList());
         List<Integer> expected = new ArrayList<>();
