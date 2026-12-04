@@ -11,7 +11,7 @@ captures/
 !.idea/codeStyles/
 .DS_Store
 
-# Bí mật: keystore và mật khẩu ký bản release (REPO_CONVENTIONS) — không bao giờ commit
+# Bí mật: keystore và mật khẩu ký bản release — không bao giờ commit
 *.jks
 *.keystore
 keystore.properties
@@ -20,8 +20,6 @@ keystore.properties
 *.db
 *.db-journal
 
-# Báo cáo: file sinh ra (chạy lại docs/report/build_report.py để tạo)
-docs/report/*.pdf
 ~$*.docx
 
 # Công cụ và cấu hình cá nhân của từng thành viên — không đưa lên repo chung.

@@ -1,4 +1,4 @@
-# Version catalog — một nơi duy nhất cho phiên bản thư viện (xem CONTRIBUTING.md).
+# Version catalog — một nơi duy nhất cho phiên bản thư viện.
 [versions]
 agp = "9.1.1"
 appcompat = "1.8.0"
