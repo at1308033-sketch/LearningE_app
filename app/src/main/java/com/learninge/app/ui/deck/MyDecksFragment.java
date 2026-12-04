@@ -19,6 +19,7 @@ import com.learninge.app.R;
 import com.learninge.app.core.Result;
 import com.learninge.app.data.model.DeckSummary;
 import com.learninge.app.databinding.FragmentMyDecksBinding;
+import com.learninge.app.domain.DeckService;
 import com.learninge.app.domain.StudyService;
 import com.learninge.app.ui.common.ErrorMessages;
 
@@ -46,6 +47,8 @@ public class MyDecksFragment extends Fragment {
                 nav.navigate(NavMainDirections.actionGlobalDeckDetail(deck.deck().id())));
         binding.rvDecks.setAdapter(adapter);
         binding.btnImportDeck.setOnClickListener(v -> picker.launch(CSV_TYPES));
+        binding.btnMyDecksHint.setOnClickListener(v ->
+                nav.navigate(NavMainDirections.actionGlobalDeckEdit().setDeckId(StudyService.NO_DECK)));
         binding.btnCreateDeck.setOnClickListener(v ->
                 nav.navigate(NavMainDirections.actionGlobalDeckEdit().setDeckId(StudyService.NO_DECK)));
         MyDecksViewModel viewModel = new ViewModelProvider(this).get(MyDecksViewModel.class);
@@ -65,6 +68,7 @@ public class MyDecksFragment extends Fragment {
                         MyDecksViewModel viewModel, Result<List<DeckSummary>> result) {
         binding.piMyDecks.setVisibility(View.GONE);
         if (!result.isOk()) {
+            binding.cardMyDecksHint.setVisibility(View.GONE);
             binding.rvDecks.setVisibility(View.GONE);
             binding.esMyDecks.setVisibility(View.VISIBLE);
             binding.esMyDecks.setTitle(ErrorMessages.of(requireContext(), result.error));
@@ -75,6 +79,10 @@ public class MyDecksFragment extends Fragment {
             return;
         }
         adapter.submitList(result.value);
+        // Danh sách luôn có "Yêu thích" và bộ có sẵn, nên "chưa có bộ" nghĩa là không có bộ riêng nào.
+        boolean hasOwned = result.value != null && result.value.stream().anyMatch(item ->
+                item.deck().id() != DeckService.FAVORITES && !item.deck().isBuiltin());
+        binding.cardMyDecksHint.setVisibility(hasOwned ? View.GONE : View.VISIBLE);
         boolean isEmpty = result.value == null || result.value.isEmpty();
         binding.rvDecks.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         binding.esMyDecks.setVisibility(isEmpty ? View.VISIBLE : View.GONE);

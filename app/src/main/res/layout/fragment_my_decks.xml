@@ -37,6 +37,46 @@
             app:iconGravity="textStart" />
     </LinearLayout>
 
+    <!-- Gợi ý khi người dùng chưa có bộ riêng nào (danh sách vẫn có Yêu thích và bộ có sẵn). -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_my_decks_hint"
+        style="@style/Widget.LearningE.Card.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_4"
+        android:layout_marginTop="@dimen/space_1"
+        android:layout_marginBottom="@dimen/space_2"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/space_4">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/my_decks_empty_title"
+                android:textAppearance="@style/TextAppearance.LearningE.TitleS" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_1"
+                android:text="@string/my_decks_empty_message"
+                android:textAppearance="@style/TextAppearance.LearningE.BodyM" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_my_decks_hint"
+                style="@style/Widget.LearningE.Button.Tonal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:text="@string/my_decks_empty_action" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
