@@ -22,7 +22,7 @@ import com.learninge.app.ui.auth.AuthActivity;
 import com.learninge.app.ui.main.MainActivity;
 
 /**
- * Nhận alarm từ {@link ReminderScheduler}, hiện notification nhắc học (T-052, BR-030).
+ * Nhận báo thức từ {@link ReminderScheduler}: đặt báo thức cho ngày mai, rồi hiện thông báo nhắc học nếu cần.
  */
 public class ReminderReceiver extends BroadcastReceiver {
 
@@ -31,7 +31,9 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        // B1/minor: prefs "reminder" = false (thiếu quyền, khách, đã tắt) thì không báo.
+        // Báo thức chỉ đặt một lần: đặt lần kế tiếp trước (reschedule tự hủy nếu nhắc học đã tắt).
+        ReminderScheduler.reschedule(context);
+        // Nhắc học đã tắt (thiếu quyền, khách, người dùng tắt) thì không báo.
         if (!isReminderEnabled(context) || !canNotify(context)) {
             return;
         }
@@ -57,7 +59,7 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     /**
-     * BR-030: chỉ nhắc khi hôm nay chưa đạt mục tiêu hoặc còn thẻ đến hạn.
+     * Chỉ nhắc khi hôm nay chưa đạt mục tiêu hoặc còn thẻ đến hạn.
      */
     private static boolean shouldNotify(ServiceLocator services) {
         try {
@@ -92,7 +94,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 != PackageManager.PERMISSION_GRANTED) {
             return;
         }
-        // Minor: bấm thông báo phải vào đúng màn theo hiện trạng phiên.
+        // Bấm thông báo: vào màn chính nếu đã có phiên, không thì vào màn đăng nhập.
         boolean hasSession = LearningEApp.services(context).sessionStore().hasSession();
         Intent tap = new Intent(context, hasSession ? MainActivity.class : AuthActivity.class)
                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
