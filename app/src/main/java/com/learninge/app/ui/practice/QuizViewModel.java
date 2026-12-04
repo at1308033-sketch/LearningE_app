@@ -35,6 +35,9 @@ import java.util.UUID;
 public class QuizViewModel extends BaseViewModel {
 
     static final int SESSION_SIZE = 10;
+    /** Chủ đề dưới ngưỡng này thì bổ sung nhiễu từ kho chung. */
+    private static final int MIN_NOISE_SOURCE = 12;
+    private static final int EXTRA_NOISE_LIMIT = 30;
     private static final long AUTO_NEXT_CORRECT_MS = 1500;
     private static final long AUTO_NEXT_WRONG_MS = 3000;
 
@@ -117,8 +120,23 @@ public class QuizViewModel extends BaseViewModel {
                 pool.add(candidate);
                 candidates.put(candidate.wordId(), candidate);
             }
+            List<QuizGenerator.Candidate> noise = new ArrayList<>(pool);
+            if (pool.size() < MIN_NOISE_SOURCE) {
+                // Chủ đề ít từ: bổ sung từ nhiễu cùng cấp độ từ kho từ chung để đủ 4 lựa chọn.
+                Result<List<WordItem>> extra = services.deckService()
+                        .listDistractorWords(deckId, level, EXTRA_NOISE_LIMIT);
+                if (extra.isOk()) {
+                    for (WordItem item : extra.value) {
+                        noise.add(new QuizGenerator.Candidate(
+                                item.word().id(), item.word().term(), item.word().reading(),
+                                item.word().meaning(), item.word().example(),
+                                item.word().exampleTranslation(), 0,
+                                String.valueOf(item.word().deckId()), level));
+                    }
+                }
+            }
             List<QuizGenerator.Question> generated = QuizGenerator.generate(
-                    pool, pool, SESSION_SIZE, new Random());
+                    pool, noise, SESSION_SIZE, new Random());
             if (generated.isEmpty()) {
                 error.postValue(R.string.quiz_too_few_words);
                 return;

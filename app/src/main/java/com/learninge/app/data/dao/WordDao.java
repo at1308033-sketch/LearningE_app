@@ -51,6 +51,16 @@ public final class WordDao {
                 + "LIMIT CAST(?3 AS INTEGER)", String.valueOf(userId), String.valueOf(deckId), String.valueOf(limit));
     }
 
+    /**
+     * Từ của các bộ có sẵn cùng cấp độ (trừ bộ {@code exceptDeckId}), lấy ngẫu nhiên, dùng làm đáp án nhiễu.
+     */
+    public List<WordItem> listRandomByLevel(long userId, String level, long exceptDeckId, int limit) {
+        return list("w.deck_id <> CAST(?2 AS INTEGER) AND w.deck_id IN (SELECT d.id FROM decks d "
+                + "WHERE d.owner_user_id IS NULL AND d.deleted = 0 AND d.level = ?3) "
+                + "ORDER BY RANDOM() LIMIT CAST(?4 AS INTEGER)",
+                String.valueOf(userId), String.valueOf(exceptDeckId), level, String.valueOf(limit));
+    }
+
     public List<WordItem> listFavorites(long userId) {
         return list("f.word_id IS NOT NULL ORDER BY f.created_at DESC, w.id", String.valueOf(userId));
     }

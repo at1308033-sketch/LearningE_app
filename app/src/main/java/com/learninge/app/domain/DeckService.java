@@ -135,6 +135,21 @@ public class DeckService {
         }
     }
 
+    /**
+     * Từ cùng cấp độ ở các bộ có sẵn khác, dùng bổ sung đáp án nhiễu khi bộ hiện tại quá ít từ.
+     * Cấp độ rỗng thì trả danh sách rỗng.
+     */
+    public Result<List<WordItem>> listDistractorWords(long deckId, String level, int limit) {
+        if (level == null || level.isBlank() || limit <= 0) {
+            return Result.ok(new ArrayList<>());
+        }
+        try {
+            return Result.ok(words.listRandomByLevel(session.userId(), level, deckId, limit));
+        } catch (SQLException failed) {
+            return Result.error(ErrorCode.DB, failed.getMessage());
+        }
+    }
+
     public Result<List<WordItem>> listWords(long deckId) {
         if (deckId == FAVORITES) {
             return Result.ok(words.listFavorites(session.userId()));
