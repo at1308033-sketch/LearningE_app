@@ -12,6 +12,8 @@ public final class SessionStore {
     private static final String FILE = "session";
     private static final String KEY_USER_ID = "user_id";
     private static final String KEY_IS_GUEST = "is_guest";
+    /** EP-10: id cần xoá lại dữ liệu cục bộ khi lần xoá trước đó lỗi (BR-005). */
+    private static final String KEY_CLEANUP_PENDING = "cleanup_pending_user_id";
 
     private final Context context;
 
@@ -45,6 +47,18 @@ public final class SessionStore {
 
     public void signOut() {
         prefs().edit().remove(KEY_USER_ID).remove(KEY_IS_GUEST).apply();
+    }
+
+    public void markCleanupPending(long userId) {
+        prefs().edit().putLong(KEY_CLEANUP_PENDING, userId).apply();
+    }
+
+    public long cleanupPendingUserId() {
+        return prefs().getLong(KEY_CLEANUP_PENDING, NO_USER);
+    }
+
+    public void clearCleanupPending() {
+        prefs().edit().remove(KEY_CLEANUP_PENDING).apply();
     }
 
     public boolean isLearnMapMode() {

@@ -78,12 +78,7 @@ public class AuthService {
         long userId = session.userId();
         // Không gọi được Logout thì vẫn đăng xuất: token trên máy bị xóa, token trên server tự hết hạn.
         remote.get().logout();
-        tokens.clear();
-        session.signOut();
-        return write(() -> {
-            accounts.delete(userId);
-            return null;
-        });
+        return finishLocalDeletion(userId, false);
     }
 
     /**
@@ -114,15 +109,53 @@ public class AuthService {
         }
         long userId = session.userId();
         Result<Void> result = remote.get().deleteAccount(password);
-        if (!result.isOk()) {
+        // Server đã xoá thì lần thử lại (khi xoá CSDL lỗi) vẫn coi là thành công.
+        if (!result.isOk() && result.error != ErrorCode.NOT_FOUND) {
             return result;
         }
-        tokens.clear();
-        session.signOut();
-        return write(() -> {
+        return finishLocalDeletion(userId, true);
+    }
+
+    /**
+     * BR-005/BR-073: xoá dữ liệu cục bộ trước khi mất token/phiên. Nếu xoá lỗi thì giữ phiên để thử
+     * lại; với EP-10 còn ghi cờ bền để tự xoá ở lần mở app sau.
+     */
+    private Result<Void> finishLocalDeletion(long userId, boolean markPendingOnFailure) {
+        Result<Void> cleanup = write(() -> {
             accounts.delete(userId);
             return null;
         });
+        if (!cleanup.isOk()) {
+            if (markPendingOnFailure && userId != SessionStore.NO_USER) {
+                session.markCleanupPending(userId);
+            }
+            return cleanup;
+        }
+        tokens.clear();
+        session.signOut();
+        session.clearCleanupPending();
+        return cleanup;
+    }
+
+    /** EP-10: thử lại phần xoá cục bộ còn dở từ lần trước khi app khởi động. */
+    public void retryPendingCleanup() {
+        long userId = session.cleanupPendingUserId();
+        if (userId == SessionStore.NO_USER) {
+            return;
+        }
+        Result<Void> cleanup = write(() -> {
+            accounts.delete(userId);
+            return null;
+        });
+        if (!cleanup.isOk()) {
+            return;
+        }
+        session.clearCleanupPending();
+        // Không đăng xuất người khác nếu họ đã đăng nhập vào tài khoản mới sau lần xoá lỗi.
+        if (!session.hasSession() || session.userId() == userId) {
+            tokens.clear();
+            session.signOut();
+        }
     }
 
     /**
@@ -196,14 +229,17 @@ public class AuthService {
      */
     public void endSession(ErrorCode reason) {
         long userId = session.userId();
-        tokens.clear();
-        session.signOut();
         if (reason == ErrorCode.ACCOUNT_DELETED) {
-            write(() -> {
+            Result<Void> cleanup = write(() -> {
                 accounts.delete(userId);
                 return null;
             });
+            if (!cleanup.isOk() && userId != SessionStore.NO_USER) {
+                session.markCleanupPending(userId);
+            }
         }
+        tokens.clear();
+        session.signOut();
     }
 
     private Result<User> complete(Result<RemoteSession> result) {

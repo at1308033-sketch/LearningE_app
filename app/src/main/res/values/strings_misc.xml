@@ -3,4 +3,6 @@
     <!-- SCR-26: trạng thái rỗng của "Bộ của tôi". -->
     <string name="misc_my_decks_empty_title">Bạn chưa có bộ từ nào</string>
     <string name="misc_my_decks_empty_action">Tạo bộ từ</string>
+    <!-- BR-073: cảnh báo an toàn khi không đọc được số thay đổi chưa đồng bộ. -->
+    <string name="misc_logout_pending_unknown">Không kiểm tra được thay đổi chưa đồng bộ. Đăng xuất có thể làm mất dữ liệu học.</string>
 </resources>

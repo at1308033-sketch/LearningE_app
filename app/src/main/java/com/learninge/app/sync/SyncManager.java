@@ -35,8 +35,7 @@ public class SyncManager {
     private final AppExecutors executors;
     private final Clock clock;
     private final MutableLiveData<SyncStatus> status = new MutableLiveData<>(SyncStatus.IDLE);
-    private boolean isRunning;
-    private boolean isRequestedAgain;
+    private final SyncGate gate = new SyncGate();
 
     public SyncManager(Supplier<SyncRemote> remote, SyncRepository repository, SessionStore session,
                        AppExecutors executors, Clock clock) {
@@ -55,34 +54,41 @@ public class SyncManager {
      * Đặt một lượt đồng bộ lên luồng {@code io}, trả về ngay.
      */
     public void requestSync() {
-        synchronized (this) {
-            if (isRunning) {
-                isRequestedAgain = true;
-                return;
-            }
-            isRunning = true;
+        if (gate.tryStart()) {
+            executors.io().execute(this::runUntilQuiet);
         }
-        executors.io().execute(this::runUntilQuiet);
     }
 
     private void runUntilQuiet() {
-        boolean shouldRunAgain = true;
-        while (shouldRunAgain) {
-            boolean hasSucceeded = syncOnce().isOk();
-            synchronized (this) {
-                // Lỗi thì dừng tới lần kích hoạt sau, không lặp ngay.
-                shouldRunAgain = isRequestedAgain && hasSucceeded;
-                isRequestedAgain = false;
-                isRunning = shouldRunAgain;
+        try {
+            boolean shouldRunAgain = true;
+            while (shouldRunAgain) {
+                shouldRunAgain = gate.finishPass(runPass());
             }
+        } catch (RuntimeException failed) {
+            Log.w(TAG, "sync stopped", failed);
+            gate.release();
+        } finally {
+            status.postValue(SyncStatus.IDLE);
         }
-        status.postValue(SyncStatus.IDLE);
     }
 
     /**
-     * Chạy một lượt ngay trên luồng hiện tại (luồng {@code io}).
+     * Chạy một lượt ngay trên luồng hiện tại, dùng chung khoá với {@link #requestSync()} (BR-077).
+     * Nếu lượt nền đang chạy thì chờ và dùng lại kết quả của lượt đó thay vì chạy chồng.
+     */
+    public Result<Void> syncNow() {
+        return gate.runExclusive(this::runPass);
+    }
+
+    /**
+     * Giữ tên cũ cho nơi gọi/test hiện có; luôn chạy độc quyền như {@link #syncNow()}.
      */
     public Result<Void> syncOnce() {
+        return syncNow();
+    }
+
+    private Result<Void> runPass() {
         if (!session.isSignedIn()) {
             return Result.error(ErrorCode.UNAUTHENTICATED);
         }
