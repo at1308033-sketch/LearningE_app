@@ -59,7 +59,12 @@
         </LinearLayout>
     </LinearLayout>
 
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/sv_exam_hub"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
@@ -108,4 +113,15 @@
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+        <!-- Lỗi tải: có thông báo và nút thử lại, danh sách được ẩn. -->
+        <com.learninge.app.ui.common.EmptyStateView
+            android:id="@+id/es_exam_hub"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/background"
+            android:gravity="center"
+            android:visibility="gone"
+            app:emptyArt="@drawable/ill_exam_prep" />
+    </FrameLayout>
 </LinearLayout>

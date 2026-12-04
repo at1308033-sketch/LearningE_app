@@ -15,7 +15,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.learninge.app.NavMainDirections;
 import com.learninge.app.R;
 import com.learninge.app.core.Result;
@@ -53,18 +52,22 @@ public class ExamHubFragment extends BaseFragment {
         binding.rowHistory.setOnClickListener(v -> nav.navigate(NavMainDirections.actionGlobalExamHistory()));
         binding.rowResources.setOnClickListener(v -> nav.navigate(NavMainDirections.actionGlobalExamResources()));
         ExamHubViewModel viewModel = new ViewModelProvider(this).get(ExamHubViewModel.class);
-        viewModel.groups().observe(getViewLifecycleOwner(), result -> render(binding, nav, result));
+        viewModel.groups().observe(getViewLifecycleOwner(), result -> render(binding, nav, viewModel, result));
         viewModel.load();
     }
 
-    private void render(FragmentExamHubBinding binding, NavController nav,
+    private void render(FragmentExamHubBinding binding, NavController nav, ExamHubViewModel viewModel,
                         Result<List<ExamHubViewModel.Group>> result) {
         binding.llGroups.removeAllViews();
         if (!result.isOk()) {
-            Snackbar.make(binding.getRoot(), ErrorMessages.of(requireContext(), result.error), Snackbar.LENGTH_LONG)
-                    .show();
+            binding.svExamHub.setVisibility(View.GONE);
+            binding.esExamHub.setVisibility(View.VISIBLE);
+            binding.esExamHub.setTitle(ErrorMessages.of(requireContext(), result.error));
+            binding.esExamHub.setAction(R.string.common_retry, v -> viewModel.load());
             return;
         }
+        binding.esExamHub.setVisibility(View.GONE);
+        binding.svExamHub.setVisibility(View.VISIBLE);
         result.value.forEach(group -> addGroup(binding.llGroups, nav, group));
     }
 
