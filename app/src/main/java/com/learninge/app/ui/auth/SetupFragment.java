@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.database.SQLException;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -15,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentActivity;
 import androidx.transition.TransitionManager;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -22,6 +24,7 @@ import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 import com.google.android.material.transition.MaterialSharedAxis;
 import com.learninge.app.R;
+import com.learninge.app.core.ServiceLocator;
 import com.learninge.app.core.SessionStore;
 import com.learninge.app.databinding.FragmentSetupBinding;
 import com.learninge.app.reminder.ReminderScheduler;
@@ -59,10 +62,10 @@ public class SetupFragment extends BaseFragment {
 
     private final ActivityResultLauncher<String> notificationPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                awaitingReminderPermission = false;
                 if (getView() == null) {
                     return;
                 }
-                awaitingReminderPermission = false;
                 FragmentSetupBinding binding = FragmentSetupBinding.bind(getView());
                 // Từ chối quyền ⇒ tắt nhắc học (ngoại lệ của bước nhắc học), chấp nhận ⇒ giữ bật.
                 renderingReminderSwitch = true;
@@ -276,17 +279,37 @@ public class SetupFragment extends BaseFragment {
 
         ReminderScheduler.reschedule(requireContext());
 
-        // 2. Cập nhật SQLite DB user_settings
-        services().executors().dbWrite().execute(() -> {
-            long userId = services().sessionStore().userId();
-            if (userId != SessionStore.NO_USER) {
-                services().accountRepository().updatePreferences(userId, level, dailyGoal,
-                        reminderEnabled, totalReminderMinutes, services().clock().millis());
+        // 2. Cập nhật SQLite DB user_settings. Lấy activity/services trước khi vào luồng nền để không
+        // phụ thuộc vào việc fragment còn gắn hay chưa.
+        FragmentActivity activity = requireActivity();
+        ServiceLocator appServices = services();
+        appServices.executors().dbWrite().execute(() -> {
+            boolean saved = true;
+            try {
+                long userId = appServices.sessionStore().userId();
+                if (userId != SessionStore.NO_USER) {
+                    appServices.accountRepository().updatePreferences(userId, level, dailyGoal,
+                            reminderEnabled, totalReminderMinutes, appServices.clock().millis());
+                }
+            } catch (SQLException failed) {
+                saved = false;
             }
-            requireActivity().runOnUiThread(() -> {
-                startActivity(new Intent(requireContext(), MainActivity.class)
+            boolean ok = saved;
+            activity.runOnUiThread(() -> {
+                if (!ok) {
+                    if (isAdded() && getView() != null) {
+                        binding.btnSetupNext.setEnabled(true);
+                        binding.btnSetupSkip.setEnabled(true);
+                        Snackbar.make(binding.getRoot(), R.string.error_generic, Snackbar.LENGTH_LONG).show();
+                    }
+                    return;
+                }
+                if (activity.isFinishing() || activity.isDestroyed()) {
+                    return;
+                }
+                activity.startActivity(new Intent(activity, MainActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-                requireActivity().finish();
+                activity.finish();
             });
         });
     }
