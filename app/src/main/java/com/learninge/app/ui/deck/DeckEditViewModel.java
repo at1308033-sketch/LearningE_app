@@ -15,7 +15,7 @@ import com.learninge.app.ui.common.BaseViewModel;
 import java.util.List;
 
 /**
- * Tạo/sửa bộ (SCR-27).
+ * Tạo/sửa bộ.
  */
 public class DeckEditViewModel extends BaseViewModel {
 

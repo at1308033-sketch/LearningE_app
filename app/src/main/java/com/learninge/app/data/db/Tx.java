@@ -5,7 +5,7 @@ import android.database.sqlite.SQLiteDatabase;
 import java.util.function.Supplier;
 
 /**
- * Chạy nhiều thao tác ghi trong một giao dịch (NFR-A3). Lồng nhau được: giao dịch trong nhập vào giao dịch ngoài.
+ * Chạy nhiều thao tác ghi trong một giao dịch. Lồng nhau được: giao dịch trong nhập vào giao dịch ngoài.
  */
 public final class Tx {
 

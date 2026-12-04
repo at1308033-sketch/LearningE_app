@@ -17,7 +17,7 @@ import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 import com.google.android.material.progressindicator.CircularProgressIndicator;
 
 /**
- * Tôn trọng "Xóa hiệu ứng" của hệ thống (UI-UX-SPECIFICATION §Motion).
+ * Tôn trọng "Xóa hiệu ứng" của hệ thống.
  */
 public final class Motion {
     private static final int APPEAR_MILLIS = 250;

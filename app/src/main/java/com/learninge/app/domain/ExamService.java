@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Thi thử (API-SPECIFICATION §3.5). Phương thức đọc gọi trên {@code dbRead}, còn lại trên {@code dbWrite}.
+ * Thi thử. Phương thức đọc gọi trên {@code dbRead}, còn lại trên {@code dbWrite}.
  */
 public class ExamService {
     private final ExamDao exams;
@@ -50,7 +50,7 @@ public class ExamService {
 
     /**
      * Bắt đầu lượt mới hoặc tiếp tục lượt đang làm. Lượt làm dở đã hết giờ thì tự nộp và báo TIME_UP, {@code detail} là
-     * khóa của lượt đó (AC-036.3, AC-036.4).
+     * khóa của lượt đó.
      */
     public Result<ExamSession> startOrResume(String testCode) {
         return guarded(() -> {
@@ -80,7 +80,7 @@ public class ExamService {
     }
 
     /**
-     * Lưu ngay từng câu (DEC-010); hết giờ thì tự nộp và báo TIME_UP.
+     * Lưu ngay từng câu; hết giờ thì tự nộp và báo TIME_UP.
      */
     public Result<Void> answer(long attemptId, int number, Integer selectedIndex, boolean isFlagged) {
         return guarded(() -> {

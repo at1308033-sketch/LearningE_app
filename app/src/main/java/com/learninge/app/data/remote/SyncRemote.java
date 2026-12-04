@@ -46,7 +46,7 @@ public class SyncRemote {
     }
 
     /**
-     * EP-11.
+     * RPC Push.
      */
     public Result<PushReply> push(String deviceId, List<SyncRecord> records) {
         PushRequest request = PushRequest.newBuilder()
@@ -69,7 +69,7 @@ public class SyncRemote {
     }
 
     /**
-     * EP-12: một trang tối đa 500 bản ghi sau {@code since}.
+     * Pull: một trang tối đa 500 bản ghi sau {@code since}.
      */
     public Result<PullPage> pull(long since) {
         PullRequest request = PullRequest.newBuilder().setSince(since).build();

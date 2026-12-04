@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.protobuf)
 }
 
-// Địa chỉ máy chủ: local.properties hoặc ~/.gradle/gradle.properties, không commit (DEC-023).
+// Địa chỉ máy chủ: local.properties hoặc ~/.gradle/gradle.properties, không commit.
 val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
@@ -63,7 +63,7 @@ android {
             isShrinkResources = true
             buildConfigField("String", "GRPC_HOST", "\"${setting("learninge.releaseGrpcHost", "")}\"")
             buildConfigField("int", "GRPC_PORT", setting("learninge.releaseGrpcPort", "443"))
-            // NFR-S12: bản release luôn dùng TLS, không có cách tắt.
+            // Bản release luôn dùng TLS, không có cách tắt.
             buildConfigField("boolean", "GRPC_TLS", "true")
             buildConfigField("String", "GRPC_LAN_HOSTS", "\"\"")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -138,7 +138,7 @@ protobuf {
     }
 }
 
-// proto là bản chép từ LearningE_Server: sửa tay thì build dừng (GRPC-API, DEC-022).
+// proto là bản chép từ LearningE_Server: sửa tay thì build dừng.
 val verifyProtoLock by tasks.registering {
     val protoDir = layout.projectDirectory.dir("src/main/proto").asFile
     inputs.dir(protoDir)

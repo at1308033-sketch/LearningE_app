@@ -6,7 +6,7 @@ import com.learninge.app.R;
 import com.learninge.app.core.ErrorCode;
 
 /**
- * {@link ErrorCode} → câu hiện cho người dùng (API-SPECIFICATION §2). Không dựa vào thông điệp của máy chủ.
+ * {@link ErrorCode} → câu hiện cho người dùng. Không dựa vào thông điệp của máy chủ.
  */
 public final class ErrorMessages {
 

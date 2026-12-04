@@ -5,7 +5,7 @@ import com.learninge.app.data.model.SyncRecord;
 import java.util.List;
 
 /**
- * Một trang thay đổi kéo về (EP-12).
+ * Một trang thay đổi kéo về (Pull).
  *
  * @param dataEpoch kỷ nguyên dữ liệu của máy chủ, 0 nếu máy chủ bản cũ không gửi
  */

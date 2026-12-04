@@ -14,7 +14,7 @@ import com.learninge.app.R;
 import com.learninge.app.databinding.ViewFeedbackBannerBinding;
 
 /**
- * Thẻ thông báo trong trang: đúng, sai/lỗi, thông tin, cảnh báo (UI-UX-SPECIFICATION §Feedback banner).
+ * Thẻ thông báo trong trang: đúng, sai/lỗi, thông tin, cảnh báo.
  */
 public final class FeedbackBannerView extends MaterialCardView {
 

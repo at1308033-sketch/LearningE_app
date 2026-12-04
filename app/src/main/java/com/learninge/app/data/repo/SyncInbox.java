@@ -16,7 +16,7 @@ import java.time.ZoneId;
  * Ghi bản ghi của server vào máy. Nơi gọi mở giao dịch.
  */
 public final class SyncInbox {
-    // BR-068: ngày tính XP theo giờ Việt Nam.
+    // Ngày tính XP theo giờ Việt Nam.
     private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final DatabaseHelper database;
@@ -62,7 +62,7 @@ public final class SyncInbox {
         }
         ContentValues values = common(record);
         String name = record.isDeleted() ? record.text("name") : freeDeckName(userId, record);
-        // BR-044: hai máy tạo hai bộ trùng tên thì giữ cả hai, bộ kéo về sau được đổi tên và đẩy lại.
+        // Hai máy tạo hai bộ trùng tên thì giữ cả hai, bộ kéo về sau được đổi tên và đẩy lại.
         boolean isRenamed = !name.equals(record.text("name"));
         values.put("dirty", isRenamed ? 1 : 0);
         values.put("owner_user_id", userId);
@@ -124,7 +124,7 @@ public final class SyncInbox {
     }
 
     /**
-     * BR-047: hai máy thêm cùng một từ vào cùng bộ thì giữ bản sửa sau, bản kia thành tombstone và được đẩy lại.
+     * Hai máy thêm cùng một từ vào cùng bộ thì giữ bản sửa sau, bản kia thành tombstone và được đẩy lại.
      */
     private boolean winsDuplicate(long deckId, String searchTerm, SyncRecord record) {
         try (Cursor cursor = db().rawQuery("SELECT id, updated_at FROM words WHERE deck_id = ? AND search_term = ? "
@@ -244,7 +244,7 @@ public final class SyncInbox {
                 .toString());
         insertIfAbsent("xp_events", values);
         if (record.has("xp_awarded")) {
-            // BR-066: số XP server tính thay cho ước tính trên máy.
+            // Số XP server tính thay cho ước tính trên máy.
             ContentValues awarded = new ContentValues();
             awarded.put("xp_awarded", record.number("xp_awarded"));
             db().update("xp_events", awarded, "uuid = ?", new String[]{record.key()});

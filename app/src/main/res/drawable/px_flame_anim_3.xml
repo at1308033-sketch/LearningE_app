@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ngọn lửa giai đoạn 3: 2 khung, đổi mỗi 400 ms (UI-UX-SPECIFICATION §Pixel layer). -->
+<!-- Ngọn lửa giai đoạn 3: 2 khung, đổi mỗi 400 ms. -->
 <animation-list xmlns:android="http://schemas.android.com/apk/res/android" android:oneshot="false">
     <item
         android:drawable="@drawable/px_flame_stage_3"

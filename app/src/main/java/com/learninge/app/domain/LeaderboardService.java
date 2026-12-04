@@ -12,7 +12,7 @@ import java.time.Clock;
 import java.util.function.Supplier;
 
 /**
- * Bảng xếp hạng tuần: tải mới, không được thì dùng bản đã lưu gần nhất (US-042, NFR-N1).
+ * Bảng xếp hạng tuần: tải mới, không được thì dùng bản đã lưu gần nhất.
  */
 public class LeaderboardService {
     private final Supplier<LeaderboardRemote> remote;

@@ -1,0 +1,73 @@
+@startuml
+!include ../_style.puml
+title Máy chủ: ghi sự kiện vào outbox cùng giao dịch, relay chuyển cho dịch vụ nhận
+
+participant "sync\nPushService\n+ SyncEvents" as P
+participant "OutboxWriter\n+ OutboxStore" as W
+database "sync.db\n(bảng outbox)" as DB
+participant "OutboxRelay\n(mỗi đích một luồng)" as RL
+participant "OutboxDrainer" as D
+participant "GrpcEventPublisher" as G
+participant "gamification\nEventSinkBase\n+ GamificationEventSink" as K
+participant "GameUpdates" as U
+database "gamification DB" as GDB
+
+== Ghi sự kiện cùng giao dịch nghiệp vụ ==
+P -> DB : database.inWriteTx(pushInTx): ghi bản ghi, thống kê
+P -> W : events.xpRecorded(userId, xp)\n→ outbox.append(XP_RECORDED, aggregateId, payload)
+activate W
+W -> W : Tạo eventId (UuidV7)\nChỉ chạy khi đang trong giao dịch
+loop Mỗi đích của loại sự kiện (GAMIFICATION, INSIGHT)
+  W -> W : Dựng Event; payload cắt theo đích\n(insight chỉ nhận user_hmac, không có user_id)
+  W -> DB : store.insert(eventId, destination, type, ...)\nINSERT INTO outbox
+end
+W -> W : registerSynchronization:\nafterCommit() → wakeRelay
+deactivate W
+DB --> P : commit (sự kiện và dữ liệu cùng có hoặc cùng mất)
+W -> RL : afterCommit: relay.wakeUp()\n(release Semaphore của mọi đích)
+
+== Relay chuyển sự kiện (mỗi đích một luồng) ==
+loop Khi được đánh thức hoặc tối đa 1 giây một lần
+  RL -> D : drainer.drain(destination)
+  activate D
+  D -> DB : store.pending(destination, batchSize)\n(chưa publish, chưa dead, theo id)
+  DB --> D : List<OutboxRow>
+  alt Không có dòng nào
+    D --> RL : Outcome.EMPTY → chờ tín hiệu
+  else Dòng đầu chưa tới next_attempt_at
+    D -> G : publisher.isServing(destination)\n(Health/Check, deadline 1 s)
+    alt Đích chưa phục vụ
+      D --> RL : Outcome.WAITING
+    else Đích đã phục vụ
+      D -> DB : store.resetBackoff(destination, now)\nvà đọc lại pending
+    end
+  end
+  D -> G : sendBatch → publisher.publish(destination, events)
+  activate G
+  G -> K : EventSink/Publish (PublishRequest, deadline 3 s)
+  activate K
+  K -> K : EventPolicy.violation(event, self)\n(đúng nguồn, đúng đích, payload hợp lệ)
+  note right of K : Sự kiện sai luật bị bỏ nhưng vẫn ack\nđể relay không kẹt.
+  K -> U : handleAll: xp.recorded gom lại\n→ updates.xpRecorded(events)
+  U -> GDB : xpEvents.insertIfAbsent rồi tính lại XP tuần\nvà tổng XP (idempotent)
+  K --> G : PublishResponse {acked_event_ids}
+  deactivate K
+  G --> D : Set<String> acked
+  deactivate G
+  alt Ack đủ
+    D -> DB : store.markPublished(rows, now)
+    D --> RL : Outcome.PROGRESS → drain tiếp ngay
+  else Lỗi tạm thời (UNAVAILABLE, DEADLINE_EXCEEDED, ...)
+    D -> DB : store.markFailed(rows, now + Backoff.delayMillis(attempts + 1), mã lỗi)
+    D --> RL : Outcome.WAITING → chờ tín hiệu
+  else Từ chối vĩnh viễn (INVALID_ARGUMENT, FAILED_PRECONDITION)
+    D -> D : Lô nhiều dòng thì gửi riêng từng dòng (sendOneByOne)
+    D -> DB : permanentFailure: sau 5 lần → store.markDead(row, now, mã)
+  end
+  deactivate D
+end
+note over P, GDB
+  Cùng cơ chế dùng cho auth.db: AuthEvents ghi user.registered, user.profile_changed,
+  user.deleted, auth.login_failed, auth.locked; relay gửi tới sync, gamification, insight.
+end note
+@enduml

@@ -15,7 +15,7 @@ import com.learninge.app.ui.common.BaseFragment;
 import com.learninge.app.ui.main.MainActivity;
 
 /**
- * SCR-01: nạp seed lần đầu, kiểm tra phiên rồi vào app chính hoặc màn đăng nhập (FLOW-001, FLOW-010).
+ * Màn hình chờ: nạp seed lần đầu, kiểm tra phiên rồi vào app chính hoặc màn đăng nhập.
  */
 public class SplashFragment extends BaseFragment {
 

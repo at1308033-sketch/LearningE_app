@@ -7,7 +7,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Kết quả kiểm tra tệp CSV trước khi nhập (BR-050). Java thuần.
+ * Kết quả kiểm tra tệp CSV trước khi nhập. Java thuần.
  *
  * @param words      các dòng hợp lệ, không trùng nhau trong tệp
  * @param duplicates số dòng trùng từ với dòng trước trong tệp

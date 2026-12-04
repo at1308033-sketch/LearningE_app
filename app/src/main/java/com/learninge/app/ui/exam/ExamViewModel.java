@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lượt thi đang làm; mỗi câu được lưu ngay khi chọn (US-036).
+ * Lượt thi đang làm; mỗi câu được lưu ngay khi chọn.
  */
 public class ExamViewModel extends BaseViewModel {
 

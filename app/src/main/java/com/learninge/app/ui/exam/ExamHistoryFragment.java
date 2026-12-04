@@ -21,7 +21,7 @@ import com.learninge.app.ui.common.ErrorMessages;
 import com.learninge.app.ui.common.TimeText;
 
 /**
- * Lịch sử thi thử, mở từ SCR-30 (US-036).
+ * Lịch sử thi thử, mở từ màn Luyện thi.
  */
 public class ExamHistoryFragment extends BaseFragment {
 

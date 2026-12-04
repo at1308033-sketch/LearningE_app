@@ -1,0 +1,204 @@
+@startuml
+!include ../_style.puml
+set separator none
+title Module Gradle và lớp chính của máy chủ LearningE
+hide empty methods
+hide empty fields
+left to right direction
+skinparam classAttributeIconSize 0
+
+package "edge (cổng gRPC duy nhất)" {
+  class TokenAuthenticator {
+    +invalidateToken(Identity)
+    +invalidateUser(String)
+  }
+  class AuthForwarder <<AuthService>>
+  class SyncForwarder <<SyncService>>
+  class ContentForwarder <<ContentService>>
+  class LeaderboardForwarder <<LeaderboardService>>
+  class RequestLogShipper
+}
+
+package "auth (SQLite auth.db)" {
+  class AuthBackendService <<AuthBackend>>
+  class TokenValidatorService <<TokenValidator>>
+  class AccountService {
+    +register(Registration) : Session
+    +updateProfile(...) : UserRow
+    +changePassword(...) : Session
+    +deleteAccount(String, String)
+  }
+  class LoginService {
+    +login(String, String, String) : Session
+  }
+  class ResetService {
+    +questionFor(String) : int
+    +reset(String, String, String, String) : Session
+  }
+  class SessionService {
+    +validate(byte[]) : Optional<ActiveToken>
+    +list(String) : List<DeviceSession>
+    +revokeOne(String, long)
+    +revokeOthers(String, byte[]) : int
+  }
+  class AuthEvents
+}
+
+package "sync (SQLite sync.db)" {
+  class SyncBackendService <<SyncBackend>>
+  class PushService {
+    +push(String, PushRequest) : PushResponse
+  }
+  class PullService {
+    +pull(String, PullRequest, long) : PullResponse
+  }
+  class SyncTables
+  abstract class SyncTable
+  class SyncEvents
+  class SyncEventSink
+  class UserLifecycle {
+    +onRegistered(String)
+    +onDeleted(String)
+  }
+}
+
+package "content (MongoDB)" {
+  class ContentBackendService <<ContentBackend>>
+  class ContentStore {
+    +manifest() : Optional<Document>
+    +deck(String) : Optional<Document>
+    +exam(String) : Optional<Document>
+  }
+  class ContentImporter {
+    +importFrom(Path) : Result
+  }
+  class ContentEditor
+}
+
+package "gamification (MongoDB)" {
+  class GamificationBackendService <<GamificationBackend>>
+  class LeaderboardService {
+    +weekly(String, WeekSelector) : GetWeeklyResponse
+    +stats(String) : GetStatsResponse
+  }
+  class GamificationEventSink
+  class GameUpdates
+  class PlayerStore
+  class WeeklyXpStore
+}
+
+package "insight (MongoDB)" {
+  class InsightBackendService <<InsightBackend>>
+  class InsightEventSink
+  class EventRecorder
+  class AuditStore
+  class AnalyticsStore
+}
+
+package "common" {
+  class OutboxWriter
+  class OutboxRelay
+  class OutboxDrainer <<package-private>>
+  interface EventPublisher {
+    publish(Destination, List<Event>) : Set<String>
+    isServing(Destination) : boolean
+  }
+  class GrpcEventPublisher
+  abstract class EventSinkBase {
+    #{abstract} handle(Event)
+  }
+  class InternalChannels {
+    +to(String) : Channel
+  }
+  class SqliteDatabase {
+    +writer() : JdbcClient
+    +reader() : JdbcClient
+    +inWriteTx(Runnable)
+  }
+}
+
+package "admin (trang sửa nội dung)" {
+  class AdminController
+  class ContentWorkspace
+  class GitHubClient
+  class AdminGuard
+}
+
+' edge -> backend (gRPC nội bộ)
+TokenAuthenticator --> InternalChannels
+AuthForwarder --> TokenAuthenticator
+AuthForwarder ..> AuthBackendService : AuthBackend
+TokenAuthenticator ..> TokenValidatorService : ValidateToken
+SyncForwarder ..> SyncBackendService : SyncBackend
+ContentForwarder ..> ContentBackendService : ContentBackend
+LeaderboardForwarder ..> GamificationBackendService : GamificationBackend
+RequestLogShipper ..> InsightBackendService : LogRequests
+
+' auth
+AuthBackendService --> AccountService
+AuthBackendService --> LoginService
+AuthBackendService --> ResetService
+AuthBackendService --> SessionService
+TokenValidatorService --> SessionService
+AccountService --> SessionService
+AccountService --> AuthEvents
+LoginService --> SessionService
+ResetService --> SessionService
+AuthEvents --> OutboxWriter
+
+' sync
+SyncBackendService --> PushService
+SyncBackendService --> PullService
+PushService --> SyncTables
+PushService --> SyncEvents
+PullService --> SyncTables
+SyncTables o-- "9" SyncTable : bảng đồng bộ
+SyncEvents --> OutboxWriter
+SyncEventSink --|> EventSinkBase
+SyncEventSink --> UserLifecycle
+UserLifecycle --> SyncTables
+
+' content
+ContentBackendService --> ContentStore
+ContentImporter --> ContentStore
+
+' gamification
+GamificationBackendService --> LeaderboardService
+LeaderboardService --> WeeklyXpStore
+LeaderboardService --> PlayerStore
+GamificationEventSink --|> EventSinkBase
+GamificationEventSink --> GameUpdates
+GameUpdates --> WeeklyXpStore
+GameUpdates --> PlayerStore
+
+' insight
+InsightBackendService --> AuditStore
+InsightBackendService --> AnalyticsStore
+InsightEventSink --|> EventSinkBase
+InsightEventSink --> EventRecorder
+EventRecorder --> AuditStore
+EventRecorder --> AnalyticsStore
+
+' common
+OutboxRelay --> OutboxDrainer
+OutboxDrainer --> EventPublisher
+GrpcEventPublisher ..|> EventPublisher
+GrpcEventPublisher --> InternalChannels
+
+' admin
+AdminController --> ContentWorkspace
+AdminController --> GitHubClient
+ContentWorkspace --> GitHubClient
+ContentWorkspace ..> ContentEditor
+
+
+
+note as N1
+  Phụ thuộc Gradle: edge, auth, sync, content, gamification, insight
+  dùng common; common dùng proto (hợp đồng gRPC app.v1, internal.v1);
+  admin dùng common và content; all-in-one dùng common và các dịch vụ.
+  Sự kiện: auth và sync ghi outbox (OutboxWriter); OutboxRelay chuyển
+  đến EventSink của sync, gamification, insight (giao ít nhất một lần).
+end note
+@enduml
+

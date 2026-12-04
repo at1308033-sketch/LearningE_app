@@ -78,7 +78,7 @@ public class ProgressServiceTest {
         assertEquals("T01", today.lastDeck().deck().code());
         assertEquals(1, today.learnedToday());
         assertEquals(1, today.due());
-        // Mục tiêu còn 9 từ nhưng bộ chỉ còn 7 từ mới (BR-010).
+        // Mục tiêu còn 9 từ nhưng bộ chỉ còn 7 từ mới.
         assertEquals(7, today.newWords());
         assertTrue(today.estimatedMinutes() > 0);
     }

@@ -1,7 +1,7 @@
 package com.learninge.app.data.model;
 
 /**
- * Trạng thái đồng bộ của người dùng trên máy này (SCR-35). Các mốc thời gian null = chưa có.
+ * Trạng thái đồng bộ của người dùng trên máy này (màn Trạng thái đồng bộ). Các mốc thời gian null = chưa có.
  *
  * @param dataEpoch kỷ nguyên dữ liệu của máy chủ ở lần trao đổi gần nhất
  */

@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * Người dùng cục bộ đang đăng nhập (BR-004). Token nằm ở {@code data.remote.TokenStore}.
+ * Người dùng cục bộ đang đăng nhập. Token nằm ở {@code data.remote.TokenStore}.
  */
 public final class SessionStore {
     public static final long NO_USER = -1;

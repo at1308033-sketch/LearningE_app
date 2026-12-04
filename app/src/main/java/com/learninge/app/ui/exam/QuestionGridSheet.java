@@ -20,7 +20,7 @@ import com.learninge.app.ui.common.Motion;
 import java.util.function.IntConsumer;
 
 /**
- * Bảng câu hỏi của SCR-31: 4 trạng thái ô, có chú thích chữ.
+ * Bảng câu hỏi của màn Làm bài thi: 4 trạng thái ô, có chú thích chữ.
  */
 final class QuestionGridSheet {
 

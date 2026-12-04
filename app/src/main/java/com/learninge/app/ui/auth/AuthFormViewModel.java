@@ -47,7 +47,7 @@ public class AuthFormViewModel extends BaseViewModel {
     }
 
     /**
-     * Đăng nhập, hỏi trước nếu máy còn thay đổi chưa đồng bộ của tài khoản khác (BR-059).
+     * Đăng nhập, hỏi trước nếu máy còn thay đổi chưa đồng bộ của tài khoản khác.
      */
     void login(String email, String password) {
         services.executors().dbRead().execute(() -> {
@@ -93,7 +93,7 @@ public class AuthFormViewModel extends BaseViewModel {
         services.executors().io().execute(() -> {
             Result<User> result = request.get();
             if (result.isOk()) {
-                // Máy thứ hai kéo dữ liệu về ngay (AC-002.5).
+                // Máy thứ hai kéo dữ liệu về ngay.
                 services.syncScheduler().onSignedIn();
             }
             state.postValue(result.isOk() ? AuthFormState.DONE

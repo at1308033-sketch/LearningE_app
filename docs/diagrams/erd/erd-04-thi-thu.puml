@@ -1,0 +1,69 @@
+@startuml
+!include ../_style.puml
+title ERD thi thử: đề, câu hỏi, lượt làm và đáp án (app)
+hide circle
+
+entity "users" as users {
+  * id : INTEGER <<PK>>
+}
+entity "words" as words {
+  * id : INTEGER <<PK>>
+}
+entity "exam_tests" as exam_tests {
+  * id : INTEGER <<PK>> AUTOINCREMENT
+  --
+  * code : TEXT <<UK>>
+  * exam_tag : TEXT
+  * title : TEXT
+  part_label : TEXT
+  * question_count : INTEGER (> 0)
+  * duration_sec : INTEGER (> 0)
+  description : TEXT
+  * sort_order : INTEGER DEFAULT 0
+  * retired : INTEGER DEFAULT 0
+}
+entity "exam_questions" as exam_questions {
+  * id : INTEGER <<PK>> AUTOINCREMENT
+  --
+  * test_id : INTEGER <<FK>>
+  * number : INTEGER
+  passage : TEXT
+  * question : TEXT
+  * options_json : TEXT
+  * correct_index : INTEGER (0..3)
+  explanation : TEXT
+  word_id : INTEGER <<FK>>
+  UNIQUE (test_id, number)
+}
+entity "exam_attempts" as exam_attempts {
+  * id : INTEGER <<PK>> AUTOINCREMENT
+  --
+  * uuid : TEXT <<UK>>
+  * user_id : INTEGER <<FK>>
+  * test_id : INTEGER <<FK>>
+  * status : TEXT (IN_PROGRESS, SUBMITTED)
+  * started_at : INTEGER
+  submitted_at : INTEGER
+  score : INTEGER (0..100)
+  correct_count : INTEGER
+  * total_count : INTEGER
+  duration_sec : INTEGER
+  * updated_at : INTEGER
+  * dirty : INTEGER DEFAULT 0
+  server_seq : INTEGER
+}
+entity "exam_answers" as exam_answers {
+  * attempt_id : INTEGER <<PK>> <<FK>>
+  * question_id : INTEGER <<PK>> <<FK>>
+  --
+  selected_index : INTEGER (0..3)
+  * flagged : INTEGER DEFAULT 0
+}
+
+exam_tests ||--o{ exam_questions : "CASCADE"
+words |o--o{ exam_questions : "SET NULL"
+users ||--o{ exam_attempts : "CASCADE"
+exam_tests ||--o{ exam_attempts : "CASCADE"
+exam_attempts ||--o{ exam_answers : "CASCADE"
+exam_questions ||--o{ exam_answers : "CASCADE"
+@enduml

@@ -1,0 +1,160 @@
+@startuml
+!include ../_style.puml
+set separator none
+title Lớp nền tảng (core) và cơ sở dữ liệu SQLite (data.db)
+hide empty methods
+skinparam classAttributeIconSize 0
+
+package "com.learninge.app.core" {
+  class ServiceLocator <<final>> {
+    -AppExecutors executors
+    -SessionStore sessionStore
+    -DatabaseHelper database
+    -SessionEvents sessionEvents
+    +ServiceLocator(Context)
+    +{static} inMemory(Context, Clock) : ServiceLocator
+    ..
+    +grpcClient() : GrpcClient
+    +authService() : AuthService
+    +deckService() : DeckService
+    +studyService() : StudyService
+    +examService() : ExamService
+    +xpService() : XpService
+    +... (các dịch vụ còn lại)
+  }
+  class AppExecutors <<final>> {
+    -Executor main
+    -ExecutorService dbRead
+    -ExecutorService dbWrite
+    -ExecutorService io
+    +main() : Executor
+    +dbRead() : ExecutorService
+    +dbWrite() : ExecutorService
+    +io() : ExecutorService
+    +write(Supplier<T>) : T
+  }
+  class "Result<T>" as Result <<final>> {
+    +T value
+    +ErrorCode error
+    +String detail
+    +{static} ok(T) : Result<T>
+    +{static} error(ErrorCode) : Result<T>
+    +{static} error(ErrorCode, String) : Result<T>
+    +{static} errorOf(Result<?>) : Result<T>
+    +isOk() : boolean
+    +detailAsInt(int) : int
+  }
+  enum ErrorCode {
+    VALIDATION
+    WRONG_PASSWORD
+    SAME_PASSWORD
+    NOT_FOUND
+    DUPLICATE
+    READ_ONLY
+    NOTHING_TO_STUDY
+    FILE_TOO_LARGE
+    FILE_FORMAT
+    NO_VALID_ROWS
+    IO
+    DB
+    TTS_UNAVAILABLE
+    PERMISSION_DENIED
+    TIME_UP
+    NETWORK_OFFLINE
+    NETWORK_TIMEOUT
+    SERVER_UNAVAILABLE
+    UNAUTHENTICATED
+    INVALID_CREDENTIALS
+    INVALID_SECURITY_ANSWER
+    ACCOUNT_DELETED
+    ACCOUNT_LOCKED
+    RESET_LOCKED
+    RATE_LIMITED
+    EMAIL_TAKEN
+    NICKNAME_TAKEN
+    UPGRADE_REQUIRED
+    PAYLOAD_TOO_LARGE
+    BAD_RESPONSE
+  }
+  class SessionStore <<final>> {
+    +{static} long NO_USER = -1
+    +userId() : long
+    +isSignedIn() : boolean
+    +isGuest() : boolean
+    +hasSession() : boolean
+    +signIn(long)
+    +enterGuest(long)
+    +signOut()
+    +isLearnMapMode() : boolean
+    +setLearnMapMode(boolean)
+  }
+  class SessionEvents <<final>> {
+    -MutableLiveData<ErrorCode> ended
+    +ended() : LiveData<ErrorCode>
+    +publish(ErrorCode)
+    +consume()
+  }
+}
+
+package "com.learninge.app.data.db" {
+  class DatabaseHelper {
+    +{static} String DATABASE_NAME = "learninge.db"
+    -{static} int DATABASE_VERSION = 3
+    +DatabaseHelper(Context)
+    +DatabaseHelper(Context, String)
+    +onConfigure(SQLiteDatabase)
+    +onCreate(SQLiteDatabase)
+    +onUpgrade(SQLiteDatabase, int, int)
+  }
+  class SQLiteOpenHelper <<Android>>
+  class DbSchema <<final>> {
+    ~{static} String[] V1
+    ~{static} String[] V2
+    ~{static} String[] V3
+  }
+  class DbContract <<final>>
+  class SeedLoader <<final>> {
+    -AssetManager assets
+    -SQLiteDatabase db
+    -ContentWriter writer
+    +SeedLoader(Context, SQLiteDatabase, Clock)
+    +loadIfNeeded(String) : Result<Void>
+  }
+  class ContentWriter <<final>> {
+    -SQLiteDatabase db
+    -Clock clock
+    +putLanguage(SeedLanguage)
+    +putDeck(SeedDeck)
+    +putExam(SeedExam)
+    +isNewer(String, long) : boolean
+    +installed(String, long)
+  }
+  class Tx <<final>> {
+    +{static} run(DatabaseHelper, Supplier<T>) : T
+  }
+}
+
+Result --> ErrorCode : error
+SessionEvents ..> ErrorCode
+DatabaseHelper --|> SQLiteOpenHelper
+DatabaseHelper ..> DbSchema : tạo / nâng cấp bảng
+SeedLoader --> "1" ContentWriter
+Tx ..> DatabaseHelper
+
+ServiceLocator --> "1" AppExecutors
+ServiceLocator --> "1" SessionStore
+ServiceLocator --> "1" SessionEvents
+ServiceLocator --> "1" DatabaseHelper
+ServiceLocator ..> SeedLoader : nạp dữ liệu mẫu
+SessionEvents -[hidden]down-> ErrorCode
+SessionStore -[hidden]down-> SeedLoader
+Tx -[hidden]down-> DbContract
+
+note bottom of DbContract
+  Lớp lồng theo bảng, mỗi lớp giữ hằng TABLE và tên cột:
+  Sync, Users, Settings, SyncState, Languages, Decks, Words,
+  CardProgress, Favorites, QuizAttempts, QuizAnswers, ExamTests,
+  ExamQuestions, ExamAttempts, ExamAnswers, StudyLog, XpEvents,
+  LeaderboardCache, ContentVersion, SeedMeta
+end note
+@enduml

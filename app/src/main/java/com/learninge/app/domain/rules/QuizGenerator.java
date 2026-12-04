@@ -11,7 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Sinh câu hỏi quiz chủ đề (BR-020, BR-024). Java thuần, không Android, không DB.
+ * Sinh câu hỏi quiz chủ đề. Java thuần, không Android, không DB.
  *
  * <p>5 dạng câu hỏi xoay vòng đều nhau. Số câu: 10 (UI truyền), nhưng nếu chủ đề có ít hơn 5 từ
  * đã học thì chỉ hỏi 2 × số từ đã học; chủ đề chưa có tiến độ thì hỏi tối đa bằng số từ.
@@ -20,9 +20,9 @@ public final class QuizGenerator {
 
     /** Số lựa chọn tối đa của câu trắc nghiệm (đáp án + 3 nhiễu). */
     public static final int MAX_OPTIONS = 4;
-    /** Số nhiễu tối đa (BR-024). */
+    /** Số nhiễu tối đa. */
     public static final int MAX_DISTRACTORS = 3;
-    /** Ngưỡng BR-020: dưới 5 từ đã học thì bài quiz ngắn lại. */
+    /** Ngưỡng: dưới 5 từ đã học thì bài quiz ngắn lại. */
     public static final int FULL_QUIZ_LEARNED_THRESHOLD = 5;
     /** Chỗ trống của câu điền từ. */
     public static final String BLANK = "____";
@@ -112,7 +112,7 @@ public final class QuizGenerator {
     }
 
     /**
-     * BR-020: 10 câu, nhưng chủ đề có dưới 5 từ đã học thì chỉ 2 × số từ đã học (1..size).
+     * 10 câu, nhưng chủ đề có dưới 5 từ đã học thì chỉ 2 × số từ đã học (1..size).
      * Chưa có từ nào đã học thì hỏi tối đa bằng số từ của chủ đề.
      */
     static int questionCount(int learned, int poolSize, int size) {
@@ -284,7 +284,7 @@ public final class QuizGenerator {
     }
 
     /**
-     * Đáp án đúng + tối đa 3 nhiễu khác term/meaning của đáp án, không trùng nhau (BR-024).
+     * Đáp án đúng + tối đa 3 nhiễu khác term/meaning của đáp án, không trùng nhau.
      * Ưu tiên cùng deckKey, thiếu thì cùng level, thiếu nữa lấy bất kỳ. Không đủ nhiễu thì giảm
      * số lựa chọn chứ không bịa chuỗi rỗng.
      */

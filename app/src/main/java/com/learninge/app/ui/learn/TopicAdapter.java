@@ -20,7 +20,7 @@ import com.learninge.app.ui.common.TopicArt;
 import java.util.function.Consumer;
 
 /**
- * Lưới chủ đề của SCR-06.
+ * Lưới chủ đề của màn Chủ đề.
  */
 final class TopicAdapter extends ListAdapter<DeckSummary, BindingHolder<ItemTopicBinding>> {
     private final Consumer<DeckSummary> onClick;

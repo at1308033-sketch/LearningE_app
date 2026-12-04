@@ -30,8 +30,7 @@ import java.util.Random;
 import java.util.UUID;
 
 /**
- * SCR-13 Quiz chủ đề: 10 câu, 5 dạng xoay vòng (BR-020), chấm theo dạng (BR-024/BR-025), sai thì đưa thẻ về hộp 1
- * (BR-021).
+ * Quiz chủ đề: 10 câu, 5 dạng xoay vòng, chấm theo dạng, sai thì đưa thẻ về hộp 1.
  */
 public class QuizViewModel extends BaseViewModel {
 
@@ -153,7 +152,7 @@ public class QuizViewModel extends BaseViewModel {
     }
 
     /**
-     * Câu điền từ: chấm theo BR-025 (bỏ khoảng trắng hai đầu, không phân biệt hoa/thường).
+     * Câu điền từ: chấm (bỏ khoảng trắng hai đầu, không phân biệt hoa/thường).
      */
     void submitText(@Nullable String text) {
         if (answered || finishing || questions == null) {

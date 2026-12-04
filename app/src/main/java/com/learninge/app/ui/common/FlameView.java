@@ -13,7 +13,7 @@ import com.learninge.app.R;
 import com.learninge.app.domain.rules.FlameStage;
 
 /**
- * Ngọn lửa pixel theo chuỗi ngày (BR-070): 2 khung, chỉ chạy khi đang hiển thị và hệ thống không tắt hiệu ứng.
+ * Ngọn lửa pixel theo chuỗi ngày: 2 khung, chỉ chạy khi đang hiển thị và hệ thống không tắt hiệu ứng.
  */
 public final class FlameView extends AppCompatImageView {
     private static final int[] ANIMATIONS = {R.drawable.px_flame_anim_0, R.drawable.px_flame_anim_1,

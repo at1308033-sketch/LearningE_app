@@ -32,7 +32,7 @@ import com.learninge.app.ui.main.MainActivity;
 import java.util.Locale;
 
 /**
- * SCR-04 Thiết lập lần đầu (3 bước): cấp độ → mục tiêu → nhắc học.
+ * Thiết lập lần đầu (3 bước): cấp độ → mục tiêu → nhắc học.
  */
 public class SetupFragment extends BaseFragment {
 
@@ -41,7 +41,7 @@ public class SetupFragment extends BaseFragment {
     private static final int STEP_GOAL = 1;
     private static final int STEP_REMINDER = 2;
 
-    /** FLOW-002/BR-006: "Bỏ qua" dùng mặc định A1, 10 từ, nhắc học 20:00. */
+    /** "Bỏ qua" dùng mặc định A1, 10 từ, nhắc học 20:00. */
     private static final String DEFAULT_LEVEL = "A1";
     private static final int DEFAULT_GOAL = 10;
     private static final int DEFAULT_REMINDER_HOUR = 20;
@@ -64,7 +64,7 @@ public class SetupFragment extends BaseFragment {
                 }
                 awaitingReminderPermission = false;
                 FragmentSetupBinding binding = FragmentSetupBinding.bind(getView());
-                // Từ chối quyền ⇒ tắt nhắc học (FN-003 ngoại lệ), chấp nhận ⇒ giữ bật.
+                // Từ chối quyền ⇒ tắt nhắc học (ngoại lệ của bước nhắc học), chấp nhận ⇒ giữ bật.
                 renderingReminderSwitch = true;
                 binding.switchReminder.setChecked(granted);
                 renderingReminderSwitch = false;
@@ -243,14 +243,14 @@ public class SetupFragment extends BaseFragment {
     }
 
     private void finishSetup(FragmentSetupBinding binding) {
-        // B1(b): thiếu quyền thông báo thì không lưu nhắc học = bật (FN-003 ngoại lệ).
+        // Thiếu quyền thông báo thì không lưu nhắc học = bật (ngoại lệ của bước nhắc học).
         boolean reminderEnabled = binding.switchReminder.isChecked()
                 && hasNotificationPermission(requireContext());
         saveSetup(binding, selectedLevel, selectedGoal, reminderEnabled, reminderHour, reminderMinute);
     }
 
     /**
-     * B2/FLOW-002: "Bỏ qua" lưu mặc định A1 / 10 từ / 20:00, không lấy state UI đang chọn.
+     * "Bỏ qua" lưu mặc định A1 / 10 từ / 20:00, không lấy state UI đang chọn.
      */
     private void skipSetup(FragmentSetupBinding binding) {
         boolean reminderEnabled = DEFAULT_REMINDER_ENABLED && hasNotificationPermission(requireContext());

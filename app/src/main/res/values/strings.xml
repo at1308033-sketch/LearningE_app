@@ -12,7 +12,7 @@
     <string name="search_no_results">Không tìm thấy từ nào</string>
     <string name="tab_me">Tôi</string>
 
-    <!-- SCR-01 Màn hình chờ -->
+    <!-- Màn hình chờ -->
     <string name="splash_slogan">Học tiếng Anh mỗi ngày —\nhọc được cả khi mất mạng</string>
     <string name="splash_loading">Đang chuẩn bị dữ liệu học…</string>
     <string name="splash_retry">Thử lại</string>
@@ -47,7 +47,7 @@
     <string name="error_export">Không thể xuất file</string>
     <string name="error_not_found">Không tìm thấy dữ liệu</string>
 
-    <!-- SCR-02 Đăng nhập -->
+    <!-- Đăng nhập -->
     <string name="login_title">Chào mừng trở lại!</string>
     <string name="login_subtitle">Đăng nhập để học tiếp chuỗi ngày của bạn.</string>
     <string name="login_email">Email</string>
@@ -72,7 +72,7 @@
     <string name="login_switch_stay">Ở lại</string>
     <string name="login_switch_continue">Vẫn đăng nhập</string>
 
-    <!-- SCR-03 Đăng ký -->
+    <!-- Đăng ký -->
     <string name="register_title">Tạo tài khoản</string>
     <string name="register_subtitle">Bước nhỏ, bắt đầu lớn</string>
     <string name="register_display_name">Tên hiển thị</string>
@@ -106,7 +106,7 @@
     <string name="level_a2">A2</string>
     <string name="level_b1">B1</string>
 
-    <!-- SCR-06 Học -->
+    <!-- Học -->
     <string name="learn_topics">Chủ đề có sẵn</string>
     <string name="learn_my_decks">Bộ của tôi</string>
     <string name="learn_level_all">Tất cả</string>
@@ -115,7 +115,7 @@
     <string name="topic_progress">Đã học %1$d/%2$d</string>
     <string name="topic_description">%1$s, %2$s, đã học %3$d trên %4$d từ</string>
 
-    <!-- SCR-07 Danh sách từ -->
+    <!-- Danh sách từ -->
     <string name="word_list_counts">%1$d từ · %2$d đang học</string>
     <string name="word_list_mastered">Đã học %1$d/%2$d từ</string>
     <string name="word_list_learn">Học từ mới</string>
@@ -124,7 +124,7 @@
     <string name="word_status_learning">Đang học</string>
     <string name="word_status_mastered">Đã thuộc</string>
 
-    <!-- SCR-05 Trang chủ -->
+    <!-- Trang chủ -->
     <string name="home_morning">Chào buổi sáng,</string>
     <string name="home_afternoon">Chào buổi chiều,</string>
     <string name="home_evening">Chào buổi tối,</string>
@@ -152,10 +152,10 @@
         <item quantity="other">%d ngày</item>
     </plurals>
 
-    <!-- SCR-22 Tôi -->
+    <!-- Tôi -->
     <string name="me_progress">Tiến độ học tập</string>
 
-    <!-- SCR-21 Tiến độ -->
+    <!-- Tiến độ -->
     <string name="progress_title">Tiến độ</string>
     <string name="progress_current_streak">Chuỗi hiện tại</string>
     <string name="progress_days_in_row">ngày liên tiếp</string>
@@ -176,7 +176,7 @@
         <item>CN</item>
     </string-array>
 
-    <!-- SCR-08 Chi tiết từ -->
+    <!-- Chi tiết từ -->
     <string name="word_title">Chi tiết từ</string>
     <string name="word_meaning">Nghĩa</string>
     <string name="word_example">Ví dụ</string>
@@ -196,7 +196,7 @@
     <string name="tts_settings">Cài đặt</string>
     <string name="tts_no_settings">Không mở được cài đặt giọng đọc</string>
 
-    <!-- SCR-09 Flashcard -->
+    <!-- Flashcard -->
     <string name="study_new">Học mới</string>
     <string name="study_review">Ôn tập</string>
     <string name="study_position">%1$d/%2$d</string>
@@ -209,7 +209,7 @@
     <string name="study_no_new">Bạn đã học hết từ mới của chủ đề này</string>
     <string name="study_no_due">Hôm nay không có thẻ cần ôn</string>
 
-    <!-- SCR-10 Kết quả phiên -->
+    <!-- Kết quả phiên -->
     <string name="result_title">Tuyệt vời, %1$s!</string>
     <string name="result_new">Bạn đã học xong %1$d từ mới.</string>
     <string name="result_review">Bạn đã ôn xong %1$d thẻ đến hạn.</string>
@@ -227,7 +227,7 @@
     <string name="result_continue">Học tiếp chủ đề</string>
     <string name="result_description">Tuyệt vời, %1$s. Đã ôn %2$d thẻ, đúng %3$d phần trăm, chuỗi %4$d ngày</string>
 
-    <!-- SCR-26, SCR-27, SCR-19 Bộ từ -->
+    <!-- Bộ từ (màn Bộ của tôi, Tạo/sửa bộ, Chi tiết bộ) -->
     <plurals name="words">
         <item quantity="other">%d từ</item>
     </plurals>
@@ -252,7 +252,7 @@
     <string name="deck_error_description">Mô tả tối đa 200 ký tự</string>
     <string name="favorites_empty">Chưa có từ yêu thích — bấm trái tim khi xem từ</string>
 
-    <!-- SCR-20 Thêm/sửa từ -->
+    <!-- Thêm/sửa từ -->
     <string name="word_add_title">Thêm từ</string>
     <string name="word_edit_title">Sửa từ</string>
     <string name="word_edit_subtitle">vào bộ %1$s · %2$s</string>
@@ -267,7 +267,7 @@
     <string name="word_error_example">Tối đa 300 ký tự</string>
     <string name="word_error_duplicate">Từ này đã có trong bộ</string>
 
-    <!-- SCR-34 Bảng xếp hạng -->
+    <!-- Bảng xếp hạng -->
     <string name="xp">%1$d XP</string>
     <string name="today">hôm nay</string>
     <string name="time_today">%1$s hôm nay</string>
@@ -285,7 +285,7 @@
     <string name="leaderboard_need_network">Cần kết nối mạng để xem bảng xếp hạng</string>
     <string name="leaderboard_new_week">Tuần mới vừa bắt đầu — học một phiên để lên bảng</string>
 
-    <!-- Thanh ngoại tuyến, SCR-35 Đồng bộ -->
+    <!-- Thanh ngoại tuyến, Trạng thái đồng bộ -->
     <string name="offline_banner">Đang ngoại tuyến · sẽ đồng bộ khi có mạng</string>
     <string name="sync_title">Đồng bộ</string>
     <string name="sync_now">Đồng bộ ngay</string>
@@ -310,7 +310,7 @@
     <string name="sync_server">Máy chủ (bản debug)</string>
     <string name="sync_safe_note">Dữ liệu chưa đồng bộ luôn được giữ trên máy; đăng xuất không làm mất chúng cho tới khi đẩy xong.</string>
 
-    <!-- SCR-36 Thiết bị đăng nhập -->
+    <!-- Thiết bị đăng nhập -->
     <string name="sessions_title">Thiết bị đăng nhập</string>
     <string name="sessions_unnamed">Thiết bị không rõ tên</string>
     <string name="sessions_current">Máy này</string>
@@ -341,7 +341,7 @@
     <string name="chest_description">Hộp %1$d, %2$d thẻ, ôn lại sau %3$d ngày</string>
     <string name="chest_change">Hộp %1$d, %2$d thẻ, thay đổi %3$s</string>
 
-    <!-- SCR-30 Luyện thi -->
+    <!-- Luyện thi -->
     <string name="exam_hub_title">Luyện thi</string>
     <string name="exam_hub_note">Bộ từ TOEIC, IELTS, Aptis và đề thi thử</string>
     <string name="exam_hub_headline">Ôn từ vựng &amp; làm đề thử</string>
@@ -359,7 +359,7 @@
     <string name="exam_history_empty">Bạn chưa làm đề nào</string>
     <string name="exam_history_row">%1$d điểm · %2$d/%3$d câu đúng · %4$s</string>
 
-    <!-- SCR-31 Làm bài -->
+    <!-- Làm bài -->
     <string name="exam_position">Câu %1$d/%2$d</string>
     <string name="exam_done">Đã làm %1$d · Đánh dấu %2$d</string>
     <string name="exam_question">Câu %1$d</string>
@@ -382,7 +382,7 @@
     <string name="exam_cell_empty">chưa làm</string>
     <string name="exam_cell_flagged">, đã đánh dấu</string>
 
-    <!-- SCR-32 Kết quả thi thử -->
+    <!-- Kết quả thi thử -->
     <string name="exam_result_title">Hoàn thành bài thi!</string>
     <string name="exam_points">điểm</string>
     <string name="exam_summary">%1$d/%2$d câu đúng · %3$d phút %4$d giây</string>
@@ -397,7 +397,7 @@
     <string name="exam_retry">Làm lại</string>
     <string name="exam_back_to_hub">Về Luyện thi</string>
 
-    <!-- SCR-33 Tài nguyên chính thức -->
+    <!-- Tài nguyên chính thức -->
     <string name="resources_title">Tài nguyên chính thức</string>
     <string name="resources_note">Liên kết mở bằng trình duyệt của máy; phần học của ứng dụng không cần Internet.</string>
     <string name="resource_toeic">TOEIC — ETS</string>
@@ -410,7 +410,7 @@
     <string name="url_ielts" translatable="false">https://ielts.org/</string>
     <string name="url_aptis" translatable="false">https://www.britishcouncil.org/exam/aptis</string>
 
-    <!-- SCR-28, SCR-29 Nhập/xuất -->
+    <!-- Nhập/xuất (màn Xem trước import và Export) -->
     <string name="deck_import">Nhập CSV</string>
     <string name="deck_export">Xuất CSV</string>
     <plurals name="deck_exported">
@@ -459,7 +459,7 @@
     <string name="me_change_password">Đổi mật khẩu</string>
     <string name="me_about">Giới thiệu</string>
 
-    <!-- SCR-04 Thiết lập lần đầu -->
+    <!-- Thiết lập lần đầu -->
     <string name="setup_title">Thiết lập</string>
     <string name="setup_subtitle">Chỉ mất 1 phút</string>
     <string name="setup_step_1">Bước 1/3</string>
@@ -484,7 +484,7 @@
     <string name="setup_reminder_time">Giờ nhắc</string>
     <string name="setup_reminder_default_time">08:00</string>
 
-    <!-- SCR-25 Quên mật khẩu -->
+    <!-- Quên mật khẩu -->
     <string name="login_forgot_password">Quên mật khẩu?</string>
     <string name="forgot_title">Quên mật khẩu</string>
     <string name="forgot_step1_title">Nhập email tài khoản</string>
@@ -499,7 +499,7 @@
     <string name="forgot_email_not_found">Email không tìm thấy trong hệ thống.</string>
     <string name="forgot_error_answer">Câu trả lời không đúng hoặc để trống.</string>
 
-    <!-- SCR-12/13/14 Quiz chủ đề -->
+    <!-- Quiz chủ đề -->
     <string name="practice_quiz_title">Quiz chủ đề</string>
     <string name="practice_quiz_note">Chọn bộ từ để kiểm tra</string>
     <string name="quiz_exit_title">Thoát quiz?</string>
@@ -511,7 +511,7 @@
     <string name="quiz_feedback_correct">Chính xác!</string>
     <string name="quiz_feedback_wrong_prefix">Đáp án đúng là:</string>
     <string name="quiz_speak_hint">Nghe phát âm</string>
-    <!-- SCR-13: 5 dạng câu hỏi -->
+    <!-- Làm quiz: 5 dạng câu hỏi -->
     <string name="quiz_type_listen">Nghe và chọn từ đúng</string>
     <string name="quiz_type_fill">Điền từ còn thiếu vào chỗ trống</string>
     <string name="quiz_type_reorder">Sắp xếp các từ thành câu đúng</string>
@@ -523,10 +523,10 @@
     <string name="quiz_answer_your">Bạn trả lời</string>
     <string name="quiz_fill_empty">Hãy nhập câu trả lời trước khi kiểm tra</string>
 
-    <!-- T-052 Nhắc học -->
+    <!-- Nhắc học -->
     <string name="reminder_notif_title">Đến giờ học rồi! 📚</string>
     <string name="reminder_notif_body">Dành vài phút ôn từ vựng nhé — chuỗi ngày học đang chờ bạn.</string>
-    <!-- SCR-22 Tôi: hồ sơ và cài đặt -->
+    <!-- Tôi: hồ sơ và cài đặt -->
     <string name="me_profile_edit">Sửa hồ sơ</string>
     <string name="me_profile_nickname">Biệt danh</string>
     <string name="me_profile_display_name">Tên hiển thị</string>

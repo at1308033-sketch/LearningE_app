@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Chuẩn hóa chữ để so sánh và tìm kiếm (BR-007, BR-040, BR-047, BR-053). Java thuần.
+ * Chuẩn hóa chữ để so sánh và tìm kiếm. Java thuần.
  */
 public final class TextNormalizer {
     private static final Pattern MARKS = Pattern.compile("\\p{M}+");
@@ -31,7 +31,7 @@ public final class TextNormalizer {
     }
 
     /**
-     * Cột tìm kiếm của từ theo ngôn ngữ: tiếng Nhật/Trung/Hàn giữ nguyên dấu vì dấu là một phần của chữ (BR-053).
+     * Cột tìm kiếm của từ theo ngôn ngữ: tiếng Nhật/Trung/Hàn giữ nguyên dấu vì dấu là một phần của chữ.
      */
     public static String searchKey(String text, String languageCode) {
         switch (languageCode) {

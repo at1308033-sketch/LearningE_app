@@ -22,7 +22,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 
 /**
- * Tiến độ học và chuỗi ngày (API-SPECIFICATION §3.7). Mọi số tính trực tiếp từ dữ liệu trên máy (BR-033).
+ * Tiến độ học và chuỗi ngày. Mọi số tính trực tiếp từ dữ liệu trên máy.
  */
 public class ProgressService {
     private final ProgressRepository progress;
@@ -45,7 +45,7 @@ public class ProgressService {
     }
 
     /**
-     * Ghi một hoạt động học hoàn thành (BR-032); trả chuỗi ngày mới. Gọi trên {@code dbWrite}.
+     * Ghi một hoạt động học hoàn thành; trả chuỗi ngày mới. Gọi trên {@code dbWrite}.
      */
     public Result<Streak> record(ActivityType type, String refUuid) {
         try {
@@ -67,7 +67,7 @@ public class ProgressService {
     }
 
     /**
-     * Số liệu Trang chủ (US-016). Gọi trên {@code dbRead}.
+     * Số liệu Trang chủ. Gọi trên {@code dbRead}.
      */
     public Result<TodaySummary> today() {
         long userId = session.userId();

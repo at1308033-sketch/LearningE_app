@@ -12,7 +12,7 @@ import com.learninge.app.domain.rules.StreakCalculator.Streak;
 import java.time.LocalDate;
 
 /**
- * Ghi hoạt động học và chuỗi ngày trong một giao dịch (NFR-A3).
+ * Ghi hoạt động học và chuỗi ngày trong một giao dịch.
  */
 public final class ProgressRepository {
     private final DatabaseHelper database;
@@ -39,7 +39,7 @@ public final class ProgressRepository {
     }
 
     /**
-     * Tính lại chuỗi từ toàn bộ nhật ký (cũng gọi sau mỗi lần kéo dữ liệu — BR-031).
+     * Tính lại chuỗi từ toàn bộ nhật ký (cũng gọi sau mỗi lần kéo dữ liệu).
      */
     public Streak refreshStreak(long userId) {
         Streak streak = streakOf(userId);

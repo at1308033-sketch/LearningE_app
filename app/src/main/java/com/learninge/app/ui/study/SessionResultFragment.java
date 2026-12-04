@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * SCR-10 Kết quả phiên học.
+ * Kết quả phiên học.
  */
 public class SessionResultFragment extends BaseFragment {
     private static final int CONFETTI_MILLIS = 1_200;

@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Nhập/xuất CSV (API-SPECIFICATION §3.6). Gọi trên {@code io}; phần ghi CSDL tự chuyển sang {@code dbWrite}.
+ * Nhập/xuất CSV. Gọi trên {@code io}; phần ghi CSDL tự chuyển sang {@code dbWrite}.
  */
 public class ImportExportService {
     /**
@@ -80,7 +80,7 @@ public class ImportExportService {
     }
 
     /**
-     * Thêm mọi dòng hợp lệ trong một giao dịch; từ đã có trong bộ đích thì bỏ qua (BR-050).
+     * Thêm mọi dòng hợp lệ trong một giao dịch; từ đã có trong bộ đích thì bỏ qua.
      */
     public Result<ImportResult> importInto(ImportPreview preview, long targetDeckId) {
         if (preview.words().isEmpty()) {
@@ -94,7 +94,7 @@ public class ImportExportService {
     }
 
     /**
-     * Trả số từ đã xuất; bộ có sẵn cũng xuất được (BR-051).
+     * Trả số từ đã xuất; bộ có sẵn cũng xuất được.
      */
     public Result<Integer> export(long deckId, Uri target) {
         Result<List<WordItem>> items = service.listWords(deckId);

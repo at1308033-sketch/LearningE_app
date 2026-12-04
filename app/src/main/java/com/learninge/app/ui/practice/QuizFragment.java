@@ -31,7 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * SCR-13 Làm quiz chủ đề: trắc nghiệm Anh→Việt, Việt→Anh, nghe chọn từ, điền từ, sắp xếp câu (BR-020).
+ * Làm quiz chủ đề: trắc nghiệm Anh→Việt, Việt→Anh, nghe chọn từ, điền từ, sắp xếp câu.
  */
 public class QuizFragment extends BaseFragment {
     private static final String[] LETTERS = {"A", "B", "C", "D"};

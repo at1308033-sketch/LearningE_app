@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.TreeSet;
 
 /**
- * Chuỗi ngày học (BR-031). Tính lại từ toàn bộ ngày học nên không phụ thuộc máy nào đồng bộ trước.
+ * Chuỗi ngày học. Tính lại từ toàn bộ ngày học nên không phụ thuộc máy nào đồng bộ trước.
  */
 public final class StreakCalculator {
 

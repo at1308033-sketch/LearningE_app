@@ -31,7 +31,7 @@ import com.learninge.app.ui.study.StudySource;
 import java.util.Locale;
 
 /**
- * SCR-19 Chi tiết bộ (US-029..US-031). Bộ có sẵn và bộ ảo "Yêu thích" chỉ đọc.
+ * Chi tiết bộ. Bộ có sẵn và bộ ảo "Yêu thích" chỉ đọc.
  */
 public class DeckDetailFragment extends BaseFragment {
     private long deckId;
@@ -102,7 +102,7 @@ public class DeckDetailFragment extends BaseFragment {
                         DeckDetailViewModel viewModel, Result<DeckDetailViewModel.State> result) {
         binding.piDeck.setVisibility(View.GONE);
         if (!result.isOk()) {
-            // SCR-19: lỗi tải phải có message và lối thoát, không để người dùng kẹt màn hình.
+            // Màn Chi tiết bộ: lỗi tải phải có message và lối thoát, không để người dùng kẹt màn hình.
             binding.rvDeckWords.setVisibility(View.GONE);
             binding.esDeck.setVisibility(View.VISIBLE);
             binding.esDeck.setTitle(ErrorMessages.of(requireContext(), result.error));

@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Phiên học thẻ (API-SPECIFICATION §3.3): học từ mới và ôn tập.
+ * Phiên học thẻ: học từ mới và ôn tập.
  */
 public class StudyService {
     public static final int MAX_REVIEW_CARDS = 50;
@@ -79,7 +79,7 @@ public class StudyService {
     }
 
     /**
-     * Các từ Mới của bộ, số lượng theo BR-010. Gọi trên {@code dbRead}.
+     * Các từ Mới của bộ, số lượng theo mục tiêu mỗi ngày. Gọi trên {@code dbRead}.
      */
     public Result<List<WordDetail>> newSession(long deckId) {
         try {
@@ -98,7 +98,7 @@ public class StudyService {
     }
 
     /**
-     * Thẻ đến hạn, sớm nhất trước, tối đa 50 (BR-013). Gọi trên {@code dbRead}.
+     * Thẻ đến hạn, sớm nhất trước, tối đa 50. Gọi trên {@code dbRead}.
      */
     public Result<List<WordDetail>> reviewSession() {
         try {
@@ -110,7 +110,7 @@ public class StudyService {
     }
 
     /**
-     * Số thẻ ở hộp 1..5, để so trước và sau phiên (BR-071).
+     * Số thẻ ở hộp 1..5, để so trước và sau phiên.
      */
     public List<Integer> boxCounts() {
         return statistics.countByBox(currentUserId());
@@ -122,7 +122,7 @@ public class StudyService {
     }
 
     /**
-     * Đánh giá một thẻ; lưu ngay nên thoát giữa phiên không mất (AC-009.5). Gọi trên {@code dbWrite}.
+     * Đánh giá một thẻ; lưu ngay nên thoát giữa phiên không mất. Gọi trên {@code dbWrite}.
      */
     public Result<Integer> rate(long wordId, boolean remembered) {
         try {
@@ -137,7 +137,7 @@ public class StudyService {
     }
 
     /**
-     * Kết thúc phiên: ghi hoạt động học và chuỗi ngày (BR-031, BR-032). Gọi trên {@code dbWrite}.
+     * Kết thúc phiên: ghi hoạt động học và chuỗi ngày. Gọi trên {@code dbWrite}.
      */
     public Result<SessionSummary> finishSession(ActivityType kind, long deckId, int remembered, int forgotten,
                                                 int streakBefore, List<Integer> boxesBefore) {
@@ -155,14 +155,14 @@ public class StudyService {
     }
 
     /**
-     * Thoát giữa phiên: không tính là hoạt động học nhưng vẫn được XP của các thẻ đã đánh giá (BR-065).
+     * Thoát giữa phiên: không tính là hoạt động học nhưng vẫn được XP của các thẻ đã đánh giá.
      */
     public void leaveSession(int remembered, int forgotten) {
         xp.recordCards(UUID.randomUUID().toString(), remembered, forgotten);
     }
 
     /**
-     * Kết thúc bài quiz chủ đề (SCR-13): ghi nhận kết quả, câu trả lời, chuỗi ngày và XP. Gọi trên dbWrite.
+     * Kết thúc bài quiz chủ đề (màn Làm quiz): ghi nhận kết quả, câu trả lời, chuỗi ngày và XP. Gọi trên dbWrite.
      */
     public Result<Long> finishQuiz(long deckId, String attemptUuid, int correctCount, int totalCount,
                                    int durationSec, List<QuizAnswerInput> answers) {

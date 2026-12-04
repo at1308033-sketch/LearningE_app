@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Theme Material 3, chỉ chế độ sáng (REQ-013 Won't). Màu theo khu vực: đặt android:theme="@style/ThemeOverlay.LearningE.<Nhóm>" ở layout gốc. -->
+<!-- Theme Material 3, chỉ chế độ sáng. Màu theo khu vực: đặt android:theme="@style/ThemeOverlay.LearningE.<Nhóm>" ở layout gốc. -->
 <resources>
 
     <style name="Theme.LearningE" parent="Theme.Material3.Light.NoActionBar">

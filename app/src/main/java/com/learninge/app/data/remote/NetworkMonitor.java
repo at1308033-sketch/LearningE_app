@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Theo dõi có mạng hay không cho thanh "Đang ngoại tuyến" và đồng bộ khi mạng có lại (NFR-N1, BR-077).
+ * Theo dõi có mạng hay không cho thanh "Đang ngoại tuyến" và đồng bộ khi mạng có lại.
  */
 public final class NetworkMonitor {
     private final MutableLiveData<Boolean> online = new MutableLiveData<>();

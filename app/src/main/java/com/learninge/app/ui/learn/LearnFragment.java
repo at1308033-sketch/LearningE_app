@@ -24,7 +24,7 @@ import com.learninge.app.ui.common.TopicArt;
 import java.util.Map;
 
 /**
- * SCR-06 Học: lưới chủ đề, chế độ bản đồ pixel-art và lọc cấp độ (US-007).
+ * Học: lưới chủ đề, chế độ bản đồ pixel-art và lọc cấp độ.
  */
 public class LearnFragment extends BaseFragment {
     private static final Map<Integer, String> LEVEL_OF_CHIP = Map.of(R.id.chip_a1, "A1", R.id.chip_a2, "A2",

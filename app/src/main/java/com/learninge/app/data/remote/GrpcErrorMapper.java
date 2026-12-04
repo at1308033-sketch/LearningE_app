@@ -7,7 +7,7 @@ import io.grpc.Metadata;
 import io.grpc.StatusRuntimeException;
 
 /**
- * (mã gRPC, trailer {@code error-code}) → {@link ErrorCode} (SYSTEM-BLUEPRINT §Mô hình lỗi).
+ * (mã gRPC, trailer {@code error-code}) → {@link ErrorCode}.
  */
 final class GrpcErrorMapper {
     private static final Metadata.Key<String> ERROR_CODE = ascii("error-code");

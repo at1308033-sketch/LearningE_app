@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Bộ từ và từ (API-SPECIFICATION §3.2). Phương thức đọc gọi trên {@code dbRead}, phương thức ghi trên {@code dbWrite}.
+ * Bộ từ và từ. Phương thức đọc gọi trên {@code dbRead}, phương thức ghi trên {@code dbWrite}.
  */
 public class DeckService {
     /**
@@ -66,7 +66,7 @@ public class DeckService {
     }
 
     /**
-     * Chủ đề của SCR-06 (US-007).
+     * Chủ đề của màn Chủ đề.
      */
     public Result<List<DeckSummary>> listTopics(String level) {
         Result<List<DeckSummary>> all = listBuiltinDecks(level, null);
@@ -76,7 +76,7 @@ public class DeckService {
     }
 
     /**
-     * SCR-26: "Yêu thích", bộ của người dùng, rồi bộ có sẵn không phải chủ đề (luyện thi, tiếng Nhật).
+     * Màn Bộ của tôi: "Yêu thích", bộ của người dùng, rồi bộ có sẵn không phải chủ đề (luyện thi, tiếng Nhật).
      */
     public Result<List<DeckSummary>> listMyDecks() {
         try {
@@ -110,7 +110,7 @@ public class DeckService {
     }
 
     /**
-     * Cấp độ trong cài đặt, là bộ lọc mặc định của SCR-06 (AC-007.2).
+     * Cấp độ trong cài đặt, là bộ lọc mặc định của màn Chủ đề.
      */
     public String userLevel() {
         Settings found = settings.find(session.userId());
@@ -148,15 +148,15 @@ public class DeckService {
     }
 
     /**
-     * SCR-18 chip "Yêu thích": chỉ tìm trong các từ đã đánh dấu tim (US-011).
+     * Màn Tra từ, chip "Yêu thích": chỉ tìm trong các từ đã đánh dấu tim.
      */
     public List<WordItem> searchFavorites(String query) {
         return words.searchFavorites(session.userId(), query);
     }
 
     /**
-     * SCR-18 chip "Sổ tay": bộ mặc định của người dùng ({@code is_default=1}, chưa xoá).
-     * Chưa có bộ mặc định thì trả danh sách rỗng (BR-046).
+     * Màn Tra từ, chip "Sổ tay": bộ mặc định của người dùng ({@code is_default=1}, chưa xoá).
+     * Chưa có bộ mặc định thì trả danh sách rỗng.
      */
     public List<WordItem> listNotebookWords(String query) {
         long deckId = decks.findDefaultDeckId(session.userId());
@@ -178,7 +178,7 @@ public class DeckService {
     }
 
     /**
-     * Đổi trạng thái yêu thích, trả trạng thái mới (US-011). Một câu lệnh nên không cần giao dịch riêng.
+     * Đổi trạng thái yêu thích, trả trạng thái mới. Một câu lệnh nên không cần giao dịch riêng.
      */
     public Result<Boolean> toggleFavorite(long wordId) {
         try {

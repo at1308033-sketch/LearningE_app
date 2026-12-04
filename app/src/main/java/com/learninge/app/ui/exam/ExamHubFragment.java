@@ -30,7 +30,7 @@ import com.learninge.app.ui.common.ErrorMessages;
 import java.util.List;
 
 /**
- * SCR-30 Luyện thi (US-035).
+ * Luyện thi.
  */
 public class ExamHubFragment extends BaseFragment {
     private static final int SECONDS_PER_MINUTE = 60;

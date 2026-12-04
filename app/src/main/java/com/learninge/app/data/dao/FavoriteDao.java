@@ -9,7 +9,7 @@ import com.learninge.app.data.db.DbContract.Favorites;
 import com.learninge.app.data.db.DbContract.Sync;
 
 /**
- * Bảng {@code favorites}: bỏ thích là đánh dấu xóa để máy khác cũng biết (BR-063).
+ * Bảng {@code favorites}: bỏ thích là đánh dấu xóa để máy khác cũng biết.
  */
 public final class FavoriteDao {
     private static final String KEY = Favorites.USER_ID + " = ? AND " + Favorites.WORD_ID + " = ?";

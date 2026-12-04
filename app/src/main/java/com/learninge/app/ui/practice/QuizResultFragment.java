@@ -27,7 +27,7 @@ import com.learninge.app.ui.common.Motion;
 import java.util.List;
 
 /**
- * SCR-14 Kết quả quiz (mở sau khi làm quiz hoặc từ lịch sử quiz).
+ * Kết quả quiz (mở sau khi làm quiz hoặc từ lịch sử quiz).
  */
 public class QuizResultFragment extends BaseFragment {
     private static final long SCORE_ANIM_MILLIS = 600;

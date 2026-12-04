@@ -1,0 +1,65 @@
+@startuml
+!include ../_style.puml
+title Nhắc học hằng ngày: đặt báo thức, báo thức reo, khởi động lại máy
+
+actor "Người học" as U
+participant "MeFragment" as F
+participant "MeViewModel" as VM
+participant "AccountRepository" as AR
+participant "ReminderScheduler" as RS
+participant "AlarmManager\n(hệ thống)" as AM
+participant "ReminderReceiver" as RR
+participant "BootReceiver" as BR
+participant "ProgressService" as PS
+database "SQLite + SharedPreferences\n(prefs setup)" as DB
+participant "NotificationManager\n(hệ thống)" as NM
+
+== Đặt hoặc tắt nhắc học ==
+U -> F : Bật nhắc học, chọn giờ (hoặc đổi mục tiêu ngày)
+F -> VM : updatePreferences(level, dailyGoal,\nreminderEnabled, hour, minute)
+VM -> AR : accountRepository().updatePreferences(...)\n(luồng dbWrite)
+AR -> DB : settings.updatePreferences → user_settings
+VM -> DB : SharedPreferences "setup": level, daily_goal,\nreminder, reminder_time
+alt reminderEnabled
+  VM -> RS : ReminderScheduler.schedule(app, hour, minute)
+  RS -> RS : ReminderRules.nextTrigger(now, giờ đã chọn)
+  alt Được phép báo thức chính xác
+    RS -> AM : setExactAndAllowWhileIdle(RTC_WAKEUP, triggerAt, pendingIntent)
+  else Hệ thống không cho (Android 12+)
+    RS -> AM : setWindow(RTC_WAKEUP, triggerAt, 10 phút, pendingIntent)
+  end
+else Tắt nhắc học
+  VM -> RS : ReminderScheduler.cancel(app)
+  RS -> AM : cancel(pendingIntent)
+end
+VM -> F : settings.postValue(findSettings(userId))
+
+== Báo thức reo ==
+AM -> RR : Broadcast tới ReminderReceiver.onReceive()
+RR -> RS : ReminderScheduler.reschedule(context)\n(đặt ngay lần kế tiếp: ngày mai)
+RR -> DB : Đọc prefs "setup": reminder đang bật?\nVà quyền POST_NOTIFICATIONS?
+alt Tắt hoặc thiếu quyền
+  RR -> RR : return, không báo
+else Được báo
+  RR -> RR : goAsync()
+  RR -> PS : executors.dbRead(): sessionStore().hasSession()\nrồi progressService().today()
+  PS -> DB : users/settings/study_log/card_progress:\ncountLearnedOn + countDue + dailyGoal
+  DB --> PS : TodaySummary
+  PS --> RR : learnedToday, dailyGoal, due
+  RR -> RR : ReminderRules.shouldNotify(learnedToday, dailyGoal, due)\n(learnedToday < dailyGoal hoặc due > 0)
+  alt Cần nhắc
+    RR -> NM : notifyNow(): NotificationManagerCompat.notify(7052)\ncontentIntent = MainActivity (có phiên) hoặc AuthActivity
+    NM -> U : Thông báo nhắc học
+  else Đã đạt mục tiêu và hết thẻ đến hạn
+    RR -> RR : bỏ qua lần nhắc này
+  end
+  RR -> RR : pending.finish()
+end
+
+== Khởi động lại máy ==
+AM -> AM : Báo thức bị xóa khi tắt máy
+AM -> BR : Broadcast BOOT_COMPLETED → onReceive()
+BR -> RS : ReminderScheduler.reschedule(context)
+RS -> DB : Đọc prefs "reminder", "reminder_time"
+RS -> AM : schedule(...) nếu đang bật, ngược lại cancel(...)
+@enduml

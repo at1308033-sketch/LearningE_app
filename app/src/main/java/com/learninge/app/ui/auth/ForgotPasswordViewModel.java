@@ -11,7 +11,7 @@ import com.learninge.app.data.model.User;
 import com.learninge.app.ui.common.BaseViewModel;
 
 /**
- * SCR-25 Quên mật khẩu — EP-08 lấy câu hỏi, EP-09 đặt lại + đăng nhập.
+ * Quên mật khẩu — GetResetQuestion lấy câu hỏi, ResetPassword đặt lại + đăng nhập.
  */
 public class ForgotPasswordViewModel extends BaseViewModel {
 

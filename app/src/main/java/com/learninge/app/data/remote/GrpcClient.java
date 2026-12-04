@@ -26,7 +26,7 @@ public class GrpcClient {
     private static final int IDLE_MINUTES = 5;
 
     /**
-     * Được báo khi server từ chối token (BR-059) hoặc tài khoản đã bị xóa.
+     * Được báo khi server từ chối token hoặc tài khoản đã bị xóa.
      */
     public interface SessionListener {
         void onSessionEnded(ErrorCode reason);

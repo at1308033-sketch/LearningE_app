@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget dùng chung (UI-UX-SPECIFICATION §Component list). Màu lấy từ ?attr nên tự đổi theo khu vực. -->
+<!-- Widget dùng chung. Màu lấy từ ?attr nên tự đổi theo khu vực. -->
 <resources>
 
     <style name="Widget.LearningE.Button" parent="Widget.Material3.Button">

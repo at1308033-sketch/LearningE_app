@@ -1,0 +1,78 @@
+@startuml
+!include ../_style.puml
+title Thi thử: bắt đầu hoặc tiếp tục lượt thi, lưu từng câu trả lời
+
+actor "Người học" as U
+participant "ExamHubFragment" as H
+participant "ExamFragment" as F
+participant "ExamViewModel" as VM
+participant "ExamService" as S
+participant "ExamDao" as D
+database "SQLite\n(trên máy)" as DB
+
+U -> H : Bấm một đề thi
+H -> F : navigate(actionGlobalExam(test.code()))
+F -> VM : start(testCode)
+VM -> S : examService().startOrResume(testCode)\n(luồng dbWrite)
+activate S
+S -> D : exams.findTest(userId, testCode)
+D --> S : ExamTest hoặc null
+alt Không có đề
+  S --> VM : Result.error(NOT_FOUND)
+else Có đề
+  S -> D : exams.findInProgress(userId, test.id())
+  D --> S : lượt đang làm hoặc null
+  alt Lượt dở đã hết giờ
+    S -> S : timeUp(attempt): grade(attempt)\n(xem seq-08-thi-thu-nop-bai)
+    S --> VM : Result.error(TIME_UP, detail = attemptId)
+  else Còn giờ hoặc chưa có lượt
+    opt Chưa có lượt đang làm
+      S -> D : exams.insertAttempt(userId, test, now)
+      D -> DB : INSERT exam_attempts\n(status IN_PROGRESS, started_at = now)
+    end
+    S -> S : load(attemptId)
+    S -> D : exams.findAttempt(userId, attemptId)\n+ exams.listQuestions(attempt)
+    D --> S : ExamAttempt, List<ExamQuestion>
+    S --> VM : Result.ok(ExamSession)
+  end
+end
+deactivate S
+alt TIME_UP
+  VM -> VM : onTimeUp(): syncScheduler().onActivityFinished()
+  VM --> F : finished.postValue(Finished(attemptId, true))
+  F -> U : Mở màn kết quả (seq-08)
+else Bình thường
+  VM --> F : state.postValue(State(session, 0, error))\n(LiveData về luồng main)
+  F -> F : startTimer(): CountDownTimer\ndùng viewModel.remainingMillis()
+  F -> U : Hiện câu 1 và đồng hồ đếm ngược
+end
+
+== Chọn đáp án hoặc gắn cờ ==
+U -> F : Chọn đáp án (hoặc bấm cờ)
+F -> VM : select(option) / toggleFlag()
+VM -> VM : save(): cập nhật State ngay trên luồng main
+VM --> F : state.setValue(State mới)
+F -> U : Hiện lựa chọn ngay
+VM -> S : examService().answer(attemptId, number, option, isFlagged)\n(luồng dbWrite)
+activate S
+S -> D : exams.findAttempt(userId, attemptId)
+D --> S : ExamAttempt
+alt Lượt đã nộp hoặc không có
+  S --> VM : Result.error(NOT_FOUND)
+else Hết giờ (ExamRules.remainingMillis = 0)
+  S -> S : timeUp(attempt): tự nộp bài (seq-08)
+  S --> VM : Result.error(TIME_UP, detail = attemptId)
+  VM -> VM : onTimeUp(): onActivityFinished()
+  VM --> F : finished.postValue(Finished(attemptId, true))
+else Còn giờ
+  S -> D : exams.listQuestions(attempt)
+  D --> S : câu hỏi
+  S -> D : exams.saveAnswer(attemptId, question.id(), selectedIndex, isFlagged)
+  D -> DB : INSERT OR REPLACE exam_answers\n(selected_index, flagged)
+  S --> VM : Result.ok
+end
+deactivate S
+U -> F : Bấm Trước/Sau hoặc chọn từ lưới câu
+F -> VM : goTo(index)
+VM --> F : state.setValue(State(session, index))
+@enduml

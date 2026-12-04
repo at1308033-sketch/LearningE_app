@@ -13,7 +13,7 @@ import com.learninge.app.ui.common.BaseViewModel;
 import java.util.List;
 
 /**
- * Danh sách bộ ở SCR-26.
+ * Danh sách bộ ở màn Bộ của tôi.
  */
 public class MyDecksViewModel extends BaseViewModel {
     private final MutableLiveData<Result<List<DeckSummary>>> decks = new MutableLiveData<>();

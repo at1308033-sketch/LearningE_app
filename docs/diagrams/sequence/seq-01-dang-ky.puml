@@ -1,0 +1,72 @@
+@startuml
+!include ../_style.puml
+title Đăng ký tài khoản: RegisterFragment → AuthService → RPC Register → lưu phiên trên máy
+
+actor "Người học" as U
+participant "RegisterFragment" as F
+participant "AuthFormViewModel" as VM
+participant "AuthService\n+ AccountRules" as S
+participant "AuthRemote\n+ GrpcClient" as R
+participant "edge\nAuthForwarder" as E
+participant "auth\nAuthBackendService\n+ AccountService" as A
+database "auth.db\n(SQLite, máy chủ)" as ADB
+participant "AccountRepository" as AR
+database "SQLite\n(trên máy)" as LDB
+
+U -> F : Nhập form, bấm Đăng ký
+F -> VM : register(form)
+activate VM
+VM -> VM : submit(): state = LOADING
+note right of VM : Chạy trên AppExecutors.io()
+VM -> S : authService().register(form)
+activate S
+S -> S : AccountRules.checkRegister(form)
+alt Có trường sai
+  S --> VM : Result.error(VALIDATION, "EMAIL,PASSWORD,...")
+else Hợp lệ
+  S -> R : remote.get().register(form)
+  activate R
+  R -> R : Tạo RegisterRequest\n(email chuẩn hóa, device_name)
+  R -> E : GrpcClient.call(Rpc.REGISTER)\nAuthService/Register\n(RPC công khai: không token, deadline 10 s, không thử lại)
+  activate E
+  E -> E : IpRateLimitInterceptor\n(10 lần/giờ/IP)
+  E -> A : AuthBackend/Register\n(AuthForwarder.register)
+  activate A
+  A -> A : AccountService.register():\nkiểm trường, PasswordHasher.hash\ncho mật khẩu và câu trả lời
+  A -> ADB : inWriteTx: users.insert\n+ attempts.delete\n+ events.registered (outbox)\n+ sessions.issue (tokens.insert)
+  ADB --> A : commit
+  alt Email hoặc biệt danh đã có
+    A --> E : ALREADY_EXISTS\n(EMAIL_TAKEN / NICKNAME_TAKEN)
+    E --> R : trả nguyên lỗi
+    R --> S : GrpcErrorMapper → Result.error
+    S --> VM : Result.error(EMAIL_TAKEN | NICKNAME_TAKEN)
+  else Thành công
+    A --> E : AuthSession {token, expires_at_ms, user}
+    deactivate A
+    E --> R : AuthSession
+    deactivate E
+    R --> S : Result<RemoteSession>
+    deactivate R
+    S -> AR : complete(): executors.write(...)\nchạy trên dbWrite → accounts.signIn(session, now)
+    AR -> LDB : Giao dịch: users.save + settings.insertDefaults\n+ syncState.insertIfAbsent\n+ insertNotebook ("Sổ tay của tôi")
+    LDB --> AR : User
+    AR --> S : User
+    S -> S : tokens.save(token, expiresAt)\nsession.signIn(userId)
+    S --> VM : Result.ok(User)
+    VM -> VM : syncScheduler().onSignedIn()\n(xem seq-09-dong-bo)
+  end
+end
+deactivate S
+VM --> F : state.postValue(DONE hoặc failed(...))\n(LiveData về luồng main)
+deactivate VM
+alt DONE
+  F -> F : navigate(actionRegisterToSetup)
+  F -> U : Màn Thiết lập lần đầu
+else Lỗi
+  F -> U : Hiện lỗi ở từng trường hoặc banner
+end
+note over E, ADB
+  Sự kiện user.registered nằm trong bảng outbox, được
+  relay chuyển cho sync, gamification, insight (xem seq-13-server-outbox).
+end note
+@enduml

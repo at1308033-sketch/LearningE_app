@@ -6,7 +6,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Kiểm tra định dạng tài khoản trước khi gửi (SRS §Validation, BR-001, BR-009, BR-060, BR-061). Server kiểm lại.
+ * Kiểm tra định dạng tài khoản trước khi gửi. Server kiểm lại.
  */
 public final class AccountRules {
     private static final int MAX_EMAIL = 254;
@@ -72,7 +72,7 @@ public final class AccountRules {
     }
 
     /**
-     * Sửa hồ sơ (EP-06): chỉ nickname và tên hiển thị, email không đổi.
+     * Sửa hồ sơ (UpdateMe): chỉ nickname và tên hiển thị, email không đổi.
      */
     public static Set<Field> checkProfile(String nickname, String displayName) {
         Set<Field> errors = EnumSet.noneOf(Field.class);

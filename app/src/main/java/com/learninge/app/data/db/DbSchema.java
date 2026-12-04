@@ -48,7 +48,7 @@ final class DbSchema {
                     + "level TEXT CHECK (level IN ('A1','A2','B1')), icon TEXT, exam_tag TEXT, "
                     + "is_default" + String.format(BOOL, "is_default") + ", "
                     + "sort_order INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, " + DELETED + ", " + SYNC
-                    // Bộ có sẵn chỉ đọc nên không bao giờ chờ đẩy (BR-043).
+                    // Bộ có sẵn chỉ đọc nên không bao giờ chờ đẩy.
                     + ", CHECK (owner_user_id IS NOT NULL OR dirty = 0))",
             "CREATE INDEX idx_decks_owner ON decks(owner_user_id, sort_order)",
             "CREATE UNIQUE INDEX ux_decks_owner_name ON decks(owner_user_id, name_norm) "

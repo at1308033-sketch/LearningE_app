@@ -1,0 +1,24 @@
+@startuml
+!include ../_style.puml
+title Trạng thái phiên đăng nhập trên máy (SessionStore, TokenStore)
+
+state "Chưa có phiên\n(màn đăng nhập)" as ChuaCo
+state "Đã đăng nhập\n(có token, isSignedIn)" as DaDangNhap
+state "Khách\n(isGuest, không token)" as Khach
+
+[*] --> ChuaCo : Mở app, hasSession = false
+ChuaCo --> DaDangNhap : login / register thành công\n(TokenStore.save, SessionStore.signIn)
+ChuaCo --> Khach : enterGuestMode
+DaDangNhap --> ChuaCo : logout, hoặc deleteAccount\nthành công
+DaDangNhap --> ChuaCo : Máy chủ từ chối phiên\n(UNAUTHENTICATED): endSession,\ngiữ dữ liệu trên máy
+DaDangNhap --> ChuaCo : ACCOUNT_DELETED: endSession,\nxóa cả dữ liệu trên máy
+Khach --> DaDangNhap : login / register thành công\n(nút đăng nhập ở tab Tôi)
+
+note right of Khach
+  Mở app khi hasSession = true thì vào thẳng
+  trạng thái đã đăng nhập hoặc khách.
+  Khách không đồng bộ và không nhắc học.
+  Token hết hạn trên máy chủ: 30 ngày không dùng,
+  hoặc tối đa 180 ngày.
+end note
+@enduml

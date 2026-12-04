@@ -21,7 +21,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * SCR-18 Tra từ: tìm kiếm và lọc theo Kết quả / Yêu thích / Sổ tay (US-018).
+ * Tra từ: tìm kiếm và lọc theo Kết quả / Yêu thích / Sổ tay.
  */
 public class SearchFragment extends BaseFragment {
 

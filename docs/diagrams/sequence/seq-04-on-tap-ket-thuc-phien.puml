@@ -1,0 +1,61 @@
+@startuml
+!include ../_style.puml
+title Ôn tập: kết thúc phiên, ghi chuỗi ngày và XP, kích hoạt đồng bộ
+
+actor "Người học" as U
+participant "FlashcardFragment" as F
+participant "FlashcardViewModel" as VM
+participant "StudyService" as S
+participant "ProgressService" as PS
+participant "ProgressRepository" as PR
+participant "XpService" as XS
+participant "XpDao\nUserDao\nStatisticsDao" as D
+database "SQLite\n(trên máy)" as DB
+participant "SyncScheduler" as SC
+
+note over VM : Thẻ cuối đã chấm xong (seq-03): onRated() gọi finish()
+VM -> VM : isSaving = true, isFinished = true\nkind = REVIEW (hoặc LEARN khi học từ mới)
+VM -> S : studyService().finishSession(kind, deckId,\nremembered, forgotten, streakBefore, boxesBefore)\n(luồng dbWrite)
+activate S
+S -> PS : progress.record(kind, deckUuid)
+activate PS
+PS -> PR : progress.record(userId, kind, refUuid, hôm nay, now)
+activate PR
+PR -> DB : beginTransaction
+PR -> DB : studyLog.insert(...) vào study_log (dirty = 1)
+PR -> PR : refreshStreak(userId):\nStreakCalculator.of(studyLog.listDays)
+PR -> DB : settings.saveStreak(userId, streak)
+PR -> DB : setTransactionSuccessful + endTransaction
+PR --> PS : Streak
+deactivate PR
+PS --> S : Result.ok(Streak)
+deactivate PS
+S -> XS : xp.recordCards(uuid mới, remembered, forgotten)
+activate XS
+XS -> D : events.sumFrom(userId, hôm nay)
+D --> XS : XP đã nhận trong ngày
+XS -> XS : XpRules.cards(...) rồi XpRules.capped(xp, earnedToday)
+XS -> D : events.insert(userId, CARD_SESSION, uuid, ..., gained, day, now)
+D -> DB : INSERT xp_events (dirty = 1)
+XS --> S : Result.ok(XpGain)
+deactivate XS
+S -> D : users.findById + boxCounts()\n(statistics.countByBox)
+D --> S : tên hiển thị, số thẻ mỗi hộp sau phiên
+S --> VM : Result.ok(SessionSummary)
+deactivate S
+alt Ghi thành công
+  VM -> SC : syncScheduler().onActivityFinished()
+  SC -> SC : requestIfOnline() → SyncManager.requestSync()\n(xem seq-09-dong-bo)
+  VM --> F : finished.postValue(summary)\n(LiveData về luồng main)
+  F -> F : openResult() → navigate(actionFlashcardToResult)
+  F -> U : Màn kết quả phiên: nhớ/quên, chuỗi ngày, XP, hộp trước và sau
+else Lỗi ghi
+  VM --> F : state.postValue(State(error))
+  F -> U : Thông báo lỗi
+end
+opt Người dùng thoát giữa phiên
+  F -> VM : ViewModel.onCleared()
+  VM -> S : leaveSession(remembered, forgotten)\n(dbWrite): chỉ ghi XP, không tính hoạt động học
+  VM -> SC : onActivityFinished()
+end
+@enduml

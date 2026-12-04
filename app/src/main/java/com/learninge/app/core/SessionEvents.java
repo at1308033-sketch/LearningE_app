@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 /**
- * Báo cho giao diện biết máy chủ đã kết thúc phiên (BR-059). Giá trị null = không có gì chờ xử lý.
+ * Báo cho giao diện biết máy chủ đã kết thúc phiên. Giá trị null = không có gì chờ xử lý.
  */
 public final class SessionEvents {
     private final MutableLiveData<ErrorCode> ended = new MutableLiveData<>();

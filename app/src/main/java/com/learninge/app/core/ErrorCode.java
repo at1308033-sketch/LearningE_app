@@ -1,7 +1,7 @@
 package com.learninge.app.core;
 
 /**
- * Mã lỗi Service trả cho giao diện (API-SPECIFICATION §2, SYSTEM-BLUEPRINT §Mô hình lỗi).
+ * Mã lỗi Service trả cho giao diện.
  */
 public enum ErrorCode {
     // Nghiệp vụ trên máy

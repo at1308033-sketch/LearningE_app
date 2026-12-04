@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- NFR-S4: không sao lưu đám mây và không chuyển dữ liệu sang máy mới (CSDL chứa hash mật khẩu). -->
+<!-- Không sao lưu đám mây và không chuyển dữ liệu sang máy mới (CSDL chứa hash mật khẩu). -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" />

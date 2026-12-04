@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
- * Tải bộ từ, đề thi mới từ server (US-044). Lỗi thì giữ seed hoặc bản đã tải, lần mở app sau thử lại.
+ * Tải bộ từ, đề thi mới từ server. Lỗi thì giữ seed hoặc bản đã tải, lần mở app sau thử lại.
  */
 public class ContentService {
     private final Supplier<ContentRemote> remote;

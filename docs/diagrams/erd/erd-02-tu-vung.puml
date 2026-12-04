@@ -1,0 +1,92 @@
+@startuml
+!include ../_style.puml
+title ERD từ vựng: ngôn ngữ, bộ từ, từ, tiến độ thẻ và yêu thích (app)
+hide circle
+
+entity "users" as users {
+  * id : INTEGER <<PK>>
+}
+entity "languages" as languages {
+  * code : TEXT <<PK>>
+  --
+  * name_vi : TEXT
+  * tts_locale : TEXT
+  * reading_label : TEXT
+  * sort_order : INTEGER
+}
+entity "decks" as decks {
+  * id : INTEGER <<PK>> AUTOINCREMENT
+  --
+  * uuid : TEXT <<UK>>
+  code : TEXT <<UK>>
+  owner_user_id : INTEGER <<FK>>
+  * name : TEXT
+  * name_norm : TEXT
+  description : TEXT
+  * language_code : TEXT <<FK>>
+  level : TEXT (A1, A2, B1)
+  icon : TEXT
+  exam_tag : TEXT
+  * is_default : INTEGER DEFAULT 0
+  * sort_order : INTEGER DEFAULT 0
+  * created_at : INTEGER
+  * deleted : INTEGER DEFAULT 0
+  * updated_at : INTEGER
+  * dirty : INTEGER DEFAULT 1
+  server_seq : INTEGER
+}
+entity "words" as words {
+  * id : INTEGER <<PK>> AUTOINCREMENT
+  --
+  * uuid : TEXT <<UK>>
+  * deck_id : INTEGER <<FK>>
+  * term : TEXT
+  reading : TEXT
+  part_of_speech : TEXT
+  * meaning_vi : TEXT
+  example : TEXT
+  example_translation : TEXT
+  * search_term : TEXT
+  search_reading : TEXT
+  search_meaning : TEXT
+  * sort_order : INTEGER DEFAULT 0
+  * created_at : INTEGER
+  * deleted : INTEGER DEFAULT 0
+  * updated_at : INTEGER
+  * dirty : INTEGER DEFAULT 1
+  server_seq : INTEGER
+}
+entity "card_progress" as card_progress {
+  * id : INTEGER <<PK>> AUTOINCREMENT
+  --
+  * user_id : INTEGER <<FK>>
+  * word_id : INTEGER <<FK>>
+  * box : INTEGER (1..5)
+  * next_review_date : TEXT
+  * first_learned_date : TEXT
+  * last_reviewed_at : INTEGER
+  * review_count : INTEGER DEFAULT 0
+  * updated_at : INTEGER
+  * dirty : INTEGER DEFAULT 1
+  server_seq : INTEGER
+  UNIQUE (user_id, word_id)
+}
+entity "favorites" as favorites {
+  * user_id : INTEGER <<PK>> <<FK>>
+  * word_id : INTEGER <<PK>> <<FK>>
+  --
+  * created_at : INTEGER
+  * deleted : INTEGER DEFAULT 0
+  * updated_at : INTEGER
+  * dirty : INTEGER DEFAULT 1
+  server_seq : INTEGER
+}
+
+users |o--o{ decks : "owner_user_id\nCASCADE"
+languages ||--o{ decks : "language_code"
+decks ||--o{ words : "CASCADE"
+users ||--o{ card_progress : "CASCADE"
+words ||--o{ card_progress : "CASCADE"
+users ||--o{ favorites : "CASCADE"
+words ||--o{ favorites : "CASCADE"
+@enduml

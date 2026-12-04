@@ -30,7 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * SCR-28 Xem trước import (US-032).
+ * Xem trước import.
  */
 public class ImportFragment extends BaseFragment {
     private static final int MAX_ERRORS_SHOWN = 20;

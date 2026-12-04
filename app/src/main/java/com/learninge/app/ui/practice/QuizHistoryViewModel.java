@@ -13,7 +13,7 @@ import com.learninge.app.ui.common.BaseViewModel;
 import java.util.List;
 
 /**
- * SCR-15 — Tải lịch sử các lượt làm quiz của người dùng.
+ * Tải lịch sử các lượt làm quiz của người dùng.
  */
 public class QuizHistoryViewModel extends BaseViewModel {
     private final MutableLiveData<Result<List<QuizAttemptSummary>>> attempts = new MutableLiveData<>();

@@ -26,7 +26,7 @@ import com.learninge.app.ui.common.ErrorMessages;
 import java.util.Locale;
 
 /**
- * SCR-31 Làm bài thi thử (US-036). Đồng hồ tính từ lúc bắt đầu nên thoát app không dừng giờ.
+ * Làm bài thi thử. Đồng hồ tính từ lúc bắt đầu nên thoát app không dừng giờ.
  */
 public class ExamFragment extends BaseFragment {
     private static final String[] LETTERS = {"A", "B", "C", "D"};

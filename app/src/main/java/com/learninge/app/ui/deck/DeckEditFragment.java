@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * SCR-27 Tạo/sửa bộ (US-028, US-029).
+ * Tạo/sửa bộ.
  */
 public class DeckEditFragment extends BaseFragment {
     private List<Language> languages = List.of();

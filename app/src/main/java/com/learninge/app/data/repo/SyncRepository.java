@@ -56,7 +56,7 @@ public final class SyncRepository {
                 if (result.status() == PushResult.Status.REJECTED && rejected == null) {
                     rejected = result.errorCode() == null ? "REJECTED" : result.errorCode();
                 }
-                // Bản bị từ chối cũng xóa cờ, để không thử lại vô hạn (BR-064).
+                // Bản bị từ chối cũng xóa cờ, để không thử lại vô hạn.
                 outbox.confirm(userId, sent.get(i), result.serverSeq());
                 if (result.current() != null) {
                     inbox.apply(userId, result.current(), result.status() == PushResult.Status.STALE);
@@ -70,7 +70,7 @@ public final class SyncRepository {
     }
 
     /**
-     * Ghi một trang kéo về cùng mốc mới trong một giao dịch (BR-063).
+     * Ghi một trang kéo về cùng mốc mới trong một giao dịch.
      *
      * @param waiting bản ghi của các trang trước còn thiếu cha; bản nào vẫn thiếu thì ở lại danh sách
      */
@@ -122,7 +122,7 @@ public final class SyncRepository {
     }
 
     /**
-     * Kết thúc lượt: tính lại chuỗi ngày từ nhật ký đã hợp nhất (BR-031) và ghi kết quả cho SCR-35.
+     * Kết thúc lượt: tính lại chuỗi ngày từ nhật ký đã hợp nhất và ghi kết quả cho màn Trạng thái đồng bộ.
      *
      * @param errorCode null = thành công
      */

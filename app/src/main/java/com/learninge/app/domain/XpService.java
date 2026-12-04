@@ -14,7 +14,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 
 /**
- * Ghi sự kiện XP sau phiên học, quiz, thi thử (US-043). Phương thức ghi gọi trên {@code dbWrite}.
+ * Ghi sự kiện XP sau phiên học, quiz, thi thử. Phương thức ghi gọi trên {@code dbWrite}.
  */
 public class XpService {
     private final XpDao events;

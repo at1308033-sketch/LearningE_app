@@ -7,7 +7,7 @@ import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
 
 /**
- * Điểm kinh nghiệm (BR-065..BR-069). Java thuần. Số trên máy chỉ là ước tính, server tính lại.
+ * Điểm kinh nghiệm. Java thuần. Số trên máy chỉ là ước tính, server tính lại.
  */
 public final class XpRules {
     public static final int DAILY_CAP = 500;

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- SCR-18 Tra từ: chip lọc, trạng thái rỗng và thông báo kết quả cho TalkBack -->
+    <!-- Tra từ: chip lọc, trạng thái rỗng và thông báo kết quả cho TalkBack -->
     <string name="search_filter_results">Kết quả</string>
     <string name="search_filter_favorites">Yêu thích</string>
     <string name="search_filter_notebook">Sổ tay</string>

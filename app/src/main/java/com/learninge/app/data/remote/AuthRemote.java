@@ -40,7 +40,7 @@ public class AuthRemote {
     }
 
     /**
-     * EP-02.
+     * RPC Register.
      */
     public Result<RemoteSession> register(RegisterForm form) {
         RegisterRequest request = RegisterRequest.newBuilder()
@@ -56,7 +56,7 @@ public class AuthRemote {
     }
 
     /**
-     * EP-03.
+     * RPC Login.
      */
     public Result<RemoteSession> login(String email, String password) {
         LoginRequest request = LoginRequest.newBuilder()
@@ -68,7 +68,7 @@ public class AuthRemote {
     }
 
     /**
-     * EP-04: thu hồi token của máy này.
+     * Logout: thu hồi token của máy này.
      */
     public Result<Void> logout() {
         Result<?> result = client.call(Rpc.LOGOUT, AuthServiceGrpc::newBlockingStub,
@@ -77,7 +77,7 @@ public class AuthRemote {
     }
 
     /**
-     * EP-06: sửa hồ sơ. Trường null giữ nguyên.
+     * UpdateMe: sửa hồ sơ. Trường null giữ nguyên.
      */
     public Result<RemoteProfile> updateMe(String nickname, String displayName) {
         UpdateMeRequest.Builder request = UpdateMeRequest.newBuilder();
@@ -100,7 +100,7 @@ public class AuthRemote {
     }
 
     /**
-     * EP-10: xóa tài khoản vĩnh viễn.
+     * DeleteAccount: xóa tài khoản vĩnh viễn.
      */
     public Result<Void> deleteAccount(String password) {
         DeleteAccountRequest request = DeleteAccountRequest.newBuilder().setPassword(password).build();
@@ -110,7 +110,7 @@ public class AuthRemote {
     }
 
     /**
-     * EP-17: các máy đang đăng nhập, dùng gần nhất trước.
+     * ListSessions: các máy đang đăng nhập, dùng gần nhất trước.
      */
     public Result<List<DeviceSession>> sessions() {
         Result<ListSessionsResponse> response = client.call(Rpc.LIST_SESSIONS, AuthServiceGrpc::newBlockingStub,
@@ -125,7 +125,7 @@ public class AuthRemote {
     }
 
     /**
-     * EP-18.
+     * RPC RevokeSession.
      */
     public Result<Void> revokeSession(long id) {
         RevokeSessionRequest request = RevokeSessionRequest.newBuilder().setId(id).build();
@@ -135,7 +135,7 @@ public class AuthRemote {
     }
 
     /**
-     * EP-19.
+     * RPC RevokeOtherSessions.
      */
     public Result<Void> revokeOtherSessions() {
         Result<?> result = client.call(Rpc.REVOKE_OTHER_SESSIONS, AuthServiceGrpc::newBlockingStub,
@@ -143,7 +143,7 @@ public class AuthRemote {
         return result.isOk() ? Result.ok(null) : Result.errorOf(result);
     }
 
-    /** EP-07: đổi mật khẩu, trả token mới. */
+    /** ChangePassword: đổi mật khẩu, trả token mới. */
     public Result<Void> changePassword(String current, String newPassword) {
         ChangePasswordRequest request = ChangePasswordRequest.newBuilder()
                 .setCurrentPassword(current)
@@ -156,7 +156,7 @@ public class AuthRemote {
         return Result.ok(null);
     }
 
-    /** EP-08: lấy câu hỏi bảo mật theo email. */
+    /** GetResetQuestion: lấy câu hỏi bảo mật theo email. */
     public Result<Integer> getResetQuestion(String email) {
         GetResetQuestionRequest request = GetResetQuestionRequest.newBuilder()
                 .setEmail(AccountRules.normalizeEmail(email))
@@ -167,7 +167,7 @@ public class AuthRemote {
         return Result.ok(result.value.getSecurityQuestionId());
     }
 
-    /** EP-09: đặt lại mật khẩu, trả session mới. */
+    /** ResetPassword: đặt lại mật khẩu, trả session mới. */
     public Result<RemoteSession> resetPassword(String email, String answer, String newPassword) {
         ResetPasswordRequest request = ResetPasswordRequest.newBuilder()
                 .setEmail(AccountRules.normalizeEmail(email))

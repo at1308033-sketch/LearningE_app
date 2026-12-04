@@ -22,7 +22,7 @@ public class GrpcErrorMapperTest {
     @Test
     public void wrongPassword_dependsOnStatus() {
         assertEquals(ErrorCode.INVALID_CREDENTIALS, map(Status.UNAUTHENTICATED, "error-code", "INVALID_CREDENTIALS"));
-        // Đổi mật khẩu sai không được làm mất phiên (EP-07).
+        // Đổi mật khẩu sai không được làm mất phiên (ChangePassword).
         assertEquals(ErrorCode.INVALID_CREDENTIALS, map(Status.PERMISSION_DENIED, "error-code", "INVALID_CREDENTIALS"));
         assertEquals(ErrorCode.UNAUTHENTICATED, map(Status.UNAUTHENTICATED, "error-code", "UNAUTHENTICATED"));
         assertEquals(ErrorCode.ACCOUNT_DELETED, map(Status.PERMISSION_DENIED, "error-code", "ACCOUNT_DELETED"));

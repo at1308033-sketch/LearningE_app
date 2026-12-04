@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Hợp đồng chung của các DAO trên SQLite thật (T-080): cờ đồng bộ, không trùng dòng, xóa liên đới, dùng index.
+ * Hợp đồng chung của các DAO trên SQLite thật: cờ đồng bộ, không trùng dòng, xóa liên đới, dùng index.
  */
 @RunWith(AndroidJUnit4.class)
 public class DaoContractTest {

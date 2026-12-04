@@ -21,7 +21,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
- * Phần ghi của {@code DeckService} (API-SPECIFICATION §3.2): tạo/sửa/xóa bộ và từ của người dùng. Gọi trên
+ * Phần ghi của {@code DeckService}: tạo/sửa/xóa bộ và từ của người dùng. Gọi trên
  * {@code dbWrite}. Lỗi VALIDATION có {@code detail} là các trường sai, vd "NAME".
  */
 public class DeckEditor {
@@ -43,7 +43,7 @@ public class DeckEditor {
     }
 
     /**
-     * Trả khóa bộ mới (BR-044).
+     * Trả khóa bộ mới.
      */
     public Result<Long> createDeck(String name, String description, String languageCode) {
         return checked(DeckRules.checkDeck(name, description), () -> {
@@ -57,7 +57,7 @@ public class DeckEditor {
     }
 
     /**
-     * Ngôn ngữ chỉ đổi được khi bộ chưa có từ (BR-052).
+     * Ngôn ngữ chỉ đổi được khi bộ chưa có từ.
      */
     public Result<Void> updateDeck(long deckId, String name, String description, String languageCode) {
         return checked(DeckRules.checkDeck(name, description), () -> {
@@ -79,7 +79,7 @@ public class DeckEditor {
     }
 
     /**
-     * Bộ mặc định "Sổ tay của tôi" không xóa được (BR-045).
+     * Bộ mặc định "Sổ tay của tôi" không xóa được.
      */
     public Result<Void> deleteDeck(long deckId) {
         return guarded(() -> {
@@ -96,7 +96,7 @@ public class DeckEditor {
     }
 
     /**
-     * Trả khóa từ mới (BR-047).
+     * Trả khóa từ mới.
      */
     public Result<Long> addWord(long deckId, WordInput input) {
         return checked(DeckRules.checkWord(input), () -> {
@@ -132,7 +132,7 @@ public class DeckEditor {
     }
 
     /**
-     * Chép một từ bất kỳ sang bộ của mình (AC-030.4).
+     * Chép một từ bất kỳ sang bộ của mình.
      */
     public Result<Long> copyToDeck(long wordId, long targetDeckId) {
         return guarded(() -> {

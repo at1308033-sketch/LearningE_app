@@ -1,0 +1,74 @@
+@startuml
+!include ../_style.puml
+title Cập nhật nội dung: tải bộ từ và đề thi mới từ máy chủ (GetManifest, GetDecks, GetExams)
+
+participant "MainActivity" as MA
+participant "SyncScheduler" as SC
+participant "ContentService" as S
+participant "ContentRemote\n+ GrpcClient" as RM
+participant "ContentRepository" as R
+database "SQLite\n(trên máy)" as DB
+participant "edge\nContentForwarder" as E
+participant "content\nContentBackendService" as C
+database "content DB\n(ContentStore)" as CDB
+
+MA -> SC : onForeground()
+SC -> SC : Cách lần trước >= 5 phút?\nCó phiên đăng nhập và có mạng?
+SC -> S : executors.io().execute(contentUpdate)\n→ contentService().update()
+activate S
+S -> R : content.installedVersion()
+R -> DB : SELECT version FROM content_version\nWHERE item_key = 'global'
+DB --> R : phiên bản đã cài
+R --> S : installedVersion
+S -> RM : remote.get().manifest(installedVersion)
+RM -> E : GrpcClient.call(Rpc.GET_MANIFEST)\nContentService/GetManifest\n(if_version, token, deadline 15 s, được thử lại)
+E -> C : ContentBackend/GetManifest\n(ContentForwarder.getManifest)
+C -> CDB : store.manifest()
+alt if_version bằng phiên bản máy chủ
+  C --> E : GetManifestResponse(not_modified = true)
+  E --> RM : not_modified
+  RM --> S : Manifest(isNotModified)
+  S --> SC : Result.ok(0), không tải gì
+else Có bản mới
+  C -> CDB : store.decks() + store.examHeaders()
+  CDB --> C : danh sách mục (code, version)
+  C --> E : GetManifestResponse {content_version, languages,\ndecks[], exams[]}
+  E --> RM : GetManifestResponse
+  RM --> S : Manifest(version, languages, decks, exams)
+  loop download("deck:", ...): mỗi 10 mã (MAX_CODES)
+    S -> R : content.isNewer("deck:" + code, version)\nchỉ giữ mục mới hơn bản trên máy
+    S -> RM : remote.get().decks(codes)
+    RM -> E : GrpcClient.call(Rpc.GET_DECKS)\nContentService/GetDecks
+    E -> C : ContentBackend/GetDecks
+    C -> CDB : store.deck(code) + store.words(code)
+    CDB --> C : bộ và từ
+    C --> E : GetDecksResponse
+    E --> RM : GetDecksResponse
+    RM --> S : List<SeedDeck> (thiếu bộ nào thì NOT_FOUND)
+  end
+  loop download("exam:", ...): mỗi 10 mã
+    S -> RM : remote.get().exams(codes)
+    RM -> E : GrpcClient.call(Rpc.GET_EXAMS)\nContentService/GetExams
+    E -> C : ContentBackend/GetExams
+    C -> CDB : store.exam(code)
+    C --> E : GetExamsResponse
+    E --> RM : GetExamsResponse
+    RM --> S : List<SeedExam>
+  end
+  alt Có lỗi khi tải
+    S --> SC : Result.error(...)\nGiữ nội dung đã có, lần mở app sau thử lại
+  else Tải đủ mọi mục
+    S -> R : executors.write → content.install(version,\nlanguages, decks, exams)
+    R -> DB : Tx.run: ContentWriter.putLanguage / putDeck / putExam\n+ installed("global", version)
+    DB --> R : commit (hoặc rollback giữ nội dung cũ)
+    R --> S : xong
+    S --> SC : Result.ok(số bộ + số đề đã cập nhật)
+  end
+end
+deactivate S
+note over S, DB
+  Chỉ ghi sau khi đã tải đủ để không bao giờ có nội dung dở dang.
+  Mọi RPC nội dung đều đi qua edge và cần token (chỉ Register, Login,
+  GetResetQuestion, ResetPassword là công khai).
+end note
+@enduml

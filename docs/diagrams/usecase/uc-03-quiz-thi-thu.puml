@@ -1,0 +1,32 @@
+@startuml
+!include ../_style.puml
+title Use case: Quiz và luyện thi
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Người học" as N
+actor "Hệ điều hành Android\n(TTS)" as OS
+
+rectangle "Quiz" {
+  usecase "Làm quiz 5 dạng câu\n(Anh→Việt, Việt→Anh, nghe chọn,\nđiền từ, sắp xếp câu)" as Q1
+  usecase "Xem kết quả quiz" as Q2
+  usecase "Xem lịch sử quiz" as Q3
+}
+rectangle "Luyện thi TOEIC/IELTS/Aptis" {
+  usecase "Chọn đề thi" as T1
+  usecase "Làm bài có giờ" as T2
+  usecase "Xem kết quả bài thi" as T3
+  usecase "Xem lịch sử thi" as T4
+  usecase "Xem tài nguyên luyện thi" as T5
+}
+
+N --> Q1
+N --> Q3
+N --> T1
+N --> T4
+N --> T5
+Q1 ..> Q2 : <<include>>
+T1 ..> T2 : <<include>>
+T2 ..> T3 : <<include>>
+Q1 --> OS
+@enduml

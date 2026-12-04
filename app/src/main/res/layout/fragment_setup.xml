@@ -110,7 +110,7 @@
             android:paddingTop="@dimen/space_4"
             android:paddingBottom="@dimen/space_4">
 
-            <!-- Step 1: Chọn cấp độ (SCR-04 Step 1) -->
+            <!-- Step 1: Chọn cấp độ -->
             <LinearLayout
                 android:id="@+id/step_level"
                 android:layout_width="match_parent"
@@ -325,7 +325,7 @@
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
-            <!-- Step 2: Mục tiêu hàng ngày (SCR-04 Step 2) -->
+            <!-- Step 2: Mục tiêu hàng ngày -->
             <LinearLayout
                 android:id="@+id/step_goal"
                 android:layout_width="match_parent"
@@ -515,7 +515,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Step 3: Nhắc học (SCR-04 Step 3) -->
+            <!-- Step 3: Nhắc học -->
             <LinearLayout
                 android:id="@+id/step_reminder"
                 android:layout_width="match_parent"

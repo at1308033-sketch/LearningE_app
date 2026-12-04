@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Kiểu chữ (UI-UX-SPECIFICATION §Typography): Baloo 2 cho tiêu đề và số, Lexend cho nội dung, Noto Sans cho phiên âm. -->
+<!-- Kiểu chữ: Baloo 2 cho tiêu đề và số, Lexend cho nội dung, Noto Sans cho phiên âm. -->
 <resources>
     <style name="TextAppearance.LearningE.DisplayNum" parent="TextAppearance.Material3.DisplayMedium">
         <item name="fontFamily">@font/baloo2</item>
