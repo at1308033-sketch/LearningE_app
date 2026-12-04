@@ -483,8 +483,11 @@ public class MeFragment extends BaseFragment {
                 .setNegativeButton(R.string.common_cancel, null)
                 .setPositiveButton(R.string.me_logout_confirm, null)
                 .create();
-        logoutDialog.setOnShowListener(ignored -> logoutDialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener(v -> submitLogout()));
+        logoutDialog.setOnShowListener(ignored -> {
+            logoutDialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setOnClickListener(v -> submitLogout());
+            focusSafeButton(logoutDialog.getButton(AlertDialog.BUTTON_NEGATIVE));
+        });
         logoutDialog.setOnDismissListener(ignored -> logoutDialog = null);
         logoutDialog.show();
     }
@@ -502,7 +505,7 @@ public class MeFragment extends BaseFragment {
         logoutDialog.setOnShowListener(ignored -> {
             logoutDialog.getButton(AlertDialog.BUTTON_POSITIVE)
                     .setOnClickListener(v -> submitLogout());
-            logoutDialog.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();
+            focusSafeButton(logoutDialog.getButton(AlertDialog.BUTTON_NEGATIVE));
         });
         logoutDialog.setOnDismissListener(ignored -> logoutDialog = null);
         logoutDialog.show();
@@ -522,10 +525,22 @@ public class MeFragment extends BaseFragment {
         logoutDialog.setOnShowListener(ignored -> {
             logoutDialog.getButton(AlertDialog.BUTTON_POSITIVE)
                     .setOnClickListener(v -> submitLogout());
-            logoutDialog.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();
+            focusSafeButton(logoutDialog.getButton(AlertDialog.BUTTON_NEGATIVE));
         });
         logoutDialog.setOnDismissListener(ignored -> logoutDialog = null);
         logoutDialog.show();
+    }
+
+    /**
+     * Nút an toàn ("Ở lại"/"Huỷ") là nút được focus mặc định: phím Enter hay điều khiển bằng bàn phím
+     * không vô tình kích hoạt hành động huỷ dữ liệu. Phải cho focus được cả ở chế độ cảm ứng.
+     */
+    private static void focusSafeButton(android.widget.Button button) {
+        if (button == null) {
+            return;
+        }
+        button.setFocusableInTouchMode(true);
+        button.requestFocus();
     }
 
     /**
