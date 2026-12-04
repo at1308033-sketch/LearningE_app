@@ -1,0 +1,91 @@
+@startuml
+!include ../_style.puml
+title Đăng nhập: LoginFragment → AuthService → RPC Login → khóa tăng dần → lưu phiên trên máy
+
+actor "Người học" as U
+participant "LoginFragment" as F
+participant "AuthFormViewModel" as VM
+participant "AuthService" as S
+participant "AuthRemote\n+ GrpcClient" as R
+participant "edge\nAuthForwarder" as E
+participant "auth\nLoginService" as A
+participant "CredentialGuard\n+ PasswordHasher" as CG
+database "auth.db\n(SQLite, máy chủ)" as ADB
+participant "AccountRepository" as AR
+
+U -> F : Nhập email, mật khẩu; bấm Đăng nhập
+F -> VM : login(email, password)
+VM -> S : authService().pendingLostBySwitchingTo(email)\n(luồng dbRead)
+S --> VM : số thay đổi chưa đồng bộ sẽ mất
+alt lost > 0
+  VM --> F : switchWarning (luồng main)
+  F -> U : Hộp thoại xác nhận đổi tài khoản
+  U -> F : Tiếp tục
+  F -> VM : loginAnyway(email, password)
+else lost = 0
+  VM -> VM : loginAnyway(email, password)
+end
+VM -> VM : submit(): state = LOADING
+VM -> S : authService().login(email, password)\n(luồng io)
+activate S
+S -> S : AccountRules.checkLogin(email, password)
+alt Email sai định dạng hoặc mật khẩu trống
+  S --> VM : Result.error(VALIDATION, "EMAIL,PASSWORD")
+else Hợp lệ
+  S -> R : remote.get().login(email, password)
+  activate R
+  alt Không có mạng (NetworkMonitor)
+    R --> S : Result.error(NETWORK_OFFLINE)
+  else Có mạng
+    R -> E : GrpcClient.call(Rpc.LOGIN)\nAuthService/Login (không token, deadline 10 s, không thử lại)
+    activate E
+    E -> E : ClientVersionInterceptor\nIpRateLimitInterceptor (5 lần/phút/IP)
+    alt Vượt giới hạn IP
+      E --> R : RESOURCE_EXHAUSTED (RATE_LIMITED)\n+ retry-after-seconds
+    else Trong giới hạn
+      E -> A : AuthBackend/Login\n(AuthForwarder.login)
+      activate A
+      A -> CG : LoginService.login → guard.check(LOGIN, email, password)
+      activate CG
+      CG -> ADB : users.findByEmail(email)
+      ADB --> CG : UserRow hoặc rỗng
+      CG -> CG : rejectIfLocked(): đang khóa thì\ntừ chối ngay, không băm
+      CG -> CG : hasher.verify(password, hash)\n(ngoài giao dịch; email lạ vẫn băm mẫu giả)
+      CG -> ADB : inWriteTx → finish(): lockByEmail
+      alt Đúng mật khẩu
+        CG -> ADB : users.saveLock(CLEAR)\n+ sessions.issue → tokens.insert
+        CG --> A : Session
+        A --> E : AuthSession {token, expires_at_ms, user}
+      else Sai mật khẩu
+        CG -> ADB : saveLock / attempts.save (đếm sai)\n+ events.failed (+ events.locked) vào outbox
+        CG --> A : AppException
+        A --> E : UNAUTHENTICATED (INVALID_CREDENTIALS)\nhoặc RESOURCE_EXHAUSTED (ACCOUNT_LOCKED) + retry-after
+      end
+      deactivate CG
+      deactivate A
+      E --> R : AuthSession hoặc Status + error-code
+    end
+    deactivate E
+    R -> R : toSession() / GrpcErrorMapper.toResult()
+  end
+  R --> S : Result<RemoteSession>
+  deactivate R
+  alt Thành công
+    S -> AR : complete(): executors.write(...)\ndbWrite → accounts.signIn(session, now)
+    AR --> S : User (giao dịch: users.save, settings, sync_state, sổ tay)
+    S -> S : tokens.save(token, expiresAt)\nsession.signIn(userId)
+    S --> VM : Result.ok(User)
+    VM -> VM : syncScheduler().onSignedIn()\n(kéo dữ liệu máy khác, xem seq-09-dong-bo)
+  else Thất bại
+    S --> VM : Result.error(INVALID_CREDENTIALS | ACCOUNT_LOCKED\n| RATE_LIMITED | NETWORK_*)
+  end
+end
+deactivate S
+VM --> F : state.postValue(DONE hoặc failed(result, now))
+alt DONE
+  F -> F : renderForm(): startActivity(MainActivity), finish()
+  F -> U : Trang chủ
+else Lỗi
+  F -> U : Banner lỗi; nếu bị khóa thì đếm ngược\nkhóa nút bằng lockedUntil
+end
+@enduml

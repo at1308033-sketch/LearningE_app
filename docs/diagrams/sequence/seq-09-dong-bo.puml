@@ -1,0 +1,84 @@
+@startuml
+!include ../_style.puml
+title Đồng bộ: đẩy thay đổi (Push) rồi kéo thay đổi (Pull) giữa app và máy chủ
+
+participant "SyncScheduler\n(SyncViewModel, ...)" as SC
+participant "SyncManager" as M
+participant "SyncRepository\n(SyncOutbox, SyncInbox)" as R
+database "SQLite\n(trên máy)" as DB
+participant "SyncRemote\n+ GrpcClient" as RM
+participant "edge\nSyncForwarder" as E
+participant "sync\nPushService / PullService" as S
+database "sync.db\n(máy chủ)" as SDB
+
+SC -> SC : onSignedIn / onForeground / onActivityFinished\n/ onManualRequest / onNetworkAvailable
+SC -> M : requestIfOnline(): đã đăng nhập và có mạng\nthì requestSync()
+M -> M : Đang chạy thì isRequestedAgain = true\nvà thoát; không thì isRunning = true
+M -> M : executors.io().execute(runUntilQuiet)
+note right of M : Từ đây chạy trên luồng io. Ghi CSDL đi qua\nexecutors.write(...) lên luồng dbWrite.
+loop runUntilQuiet: lặp khi có yêu cầu mới và lượt trước thành công
+  M -> M : syncOnce() → run(userId) → exchange(userId)
+  M -> R : state(userId): cursor, deviceId, dataEpoch\ncountPending(userId)
+  R --> M : SyncState, số bản ghi dirty
+  opt cursor = 0 (lần đầu trên máy này)
+    M -> M : pullAll(userId) trước (như bước Kéo bên dưới)
+    M -> R : executors.write → queueMissingNotebook(userId)
+  end
+
+  == Đẩy (pushAll) ==
+  loop Còn bản ghi dirty (lô tối đa 500)
+    M -> R : nextBatch(userId, limit) → SyncOutbox.next
+    R -> DB : SELECT ... WHERE dirty = 1 (cha trước con)
+    DB --> R : List<SyncRecord>
+    M -> RM : SyncRemote.firstFitting(...)\nremote.get().push(deviceId, batch)
+    RM -> E : GrpcClient.call(Rpc.PUSH)\nSyncService/Push (token, deadline 20 s, được thử lại)
+    activate E
+    E -> E : AuthenticationInterceptor: TokenAuthenticator\n(cache 60 s, không có thì auth TokenValidator/ValidateToken)
+    E -> S : SyncBackend/Push (SyncForwarder.push)
+    activate S
+    S -> SDB : PushService.push → inWriteTx(pushInTx):\nrecords.write từng Change (APPLIED/STALE/DUPLICATE/REJECTED)
+    S -> SDB : Cùng giao dịch: statsStore.save (tổng XP, chuỗi)\n+ events.xpRecorded / progressChanged (outbox)
+    SDB --> S : commit
+    S --> E : PushResponse {results[], data_epoch}
+    deactivate S
+    E --> RM : PushResponse
+    deactivate E
+    alt PAYLOAD_TOO_LARGE và lô > 1 bản ghi
+      RM --> M : lỗi → limit = batch.size() / 2, gửi lại lô nhỏ hơn
+    else Lỗi khác (mạng, UNAUTHENTICATED, ...)
+      RM --> M : Result.error → dừng lượt, ghi lỗi ở bước finish
+    else Thành công
+      RM --> M : PushReply(results, dataEpoch)
+      M -> R : executors.write → applyPush(userId, batch, results)
+      R -> DB : Giao dịch: outbox.confirm (xóa dirty, lưu server_seq)\n+ inbox.apply(current, isForced) cho bản STALE
+      R --> M : mã lỗi của bản bị từ chối (hoặc null)
+      opt Có bản ghi bị từ chối
+        M -> R : executors.write → saveRejected(userId, mã, now)
+      end
+    end
+  end
+
+  == Kéo (pullAll) ==
+  loop hasMore
+    M -> RM : remote.get().pull(cursor)
+    RM -> E : GrpcClient.call(Rpc.PULL)\nSyncService/Pull (deadline 15 s)
+    E -> S : SyncBackend/Pull (SyncForwarder.pull)
+    S -> SDB : PullService.pull → inReadTx:\nchangesAfter(since, limit + 1) + epoch
+    SDB --> S : danh sách Change
+    S --> E : PullResponse {changes, next_cursor, has_more, data_epoch}
+    E --> RM : PullResponse
+    RM --> M : PullPage(records, nextCursor, hasMore, dataEpoch)
+    M -> R : executors.write → enterEpoch(userId, dataEpoch)
+    note right of R : Kỷ nguyên đổi (server vừa khôi phục sao lưu):\nđặt cursor = 0, queueAll(userId) trong Tx.run,\nbỏ trang này, kéo và đẩy lại từ đầu.
+    M -> R : executors.write → applyPull(userId, page, waiting)
+    R -> DB : Giao dịch: inbox.apply từng bản ghi\n(bản ghi thiếu cha chờ trang sau)\n+ state.saveCursor(nextCursor)
+  end
+  M -> R : executors.write → finish(userId, errorCode, now)
+  R -> DB : progress.refreshStreak(userId)\n+ state.saveSuccess / saveError
+end
+M -> M : status.postValue(SyncStatus.IDLE)
+note over M, SDB
+  Màn Đồng bộ quan sát SyncManager.status() (LiveData).
+  Nút "Đồng bộ ngay" gọi SyncViewModel → syncScheduler().onManualRequest().
+end note
+@enduml

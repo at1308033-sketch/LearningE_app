@@ -1,0 +1,54 @@
+@startuml
+!include ../_style.puml
+title Xuất CSV: chọn nơi lưu, đọc từ trong bộ, ghi tệp
+
+actor "Người học" as U
+participant "DeckDetailFragment" as F
+participant "DeckDetailViewModel" as VM
+participant "ImportExportService" as S
+participant "DeckService\n+ WordDao" as DS
+participant "CsvCodec" as C
+participant "SafFiles" as SF
+database "SQLite\n(trên máy)" as DB
+
+U -> F : Bấm Xuất CSV
+F -> S : importExportService().exportName(deck.name())
+S --> F : "tên bộ_yyyyMMdd.csv"
+F -> U : saver.launch(tên gợi ý)\n(CreateDocument "text/csv" của hệ thống)
+U -> F : Chọn nơi lưu
+alt Người dùng hủy chọn
+  F -> F : target = null, không làm gì
+else Có đích
+  F -> VM : export(deckId, target)
+  VM -> S : importExportService().export(deckId, target)\n(luồng io)
+  activate S
+  S -> DS : service.listWords(deckId)
+  activate DS
+  alt Bộ ảo Yêu thích
+    DS -> DB : words.listFavorites(userId)
+  else Bộ thường
+    DS -> DS : getDeck(deckId)
+    DS -> DB : words.listByDeck(userId, deckId)
+  end
+  DB --> DS : List<WordItem>
+  DS --> S : Result.ok(List<WordItem>)
+  deactivate DS
+  S -> C : CsvCodec.format(List<WordInput>)
+  C --> S : chuỗi CSV (tiêu đề term, reading, meaning, ...)
+  S -> SF : files.writeText(target, csv)
+  alt Ghi được
+    SF --> S : Result.ok
+    S --> VM : Result.ok(số từ đã xuất)
+  else Lỗi ghi hoặc mất quyền
+    SF -> SF : deleteQuietly(uri)
+    SF --> S : Result.error(IO)
+    S --> VM : Result.error(IO)
+  end
+  deactivate S
+  VM --> F : exported.postValue(result)\n(LiveData về luồng main)
+  F -> U : Snackbar "đã xuất n từ" hoặc lỗi xuất tệp
+end
+note over S, DB
+  Xuất chỉ đọc CSDL, không có giao dịch ghi và không gọi mạng.
+end note
+@enduml
