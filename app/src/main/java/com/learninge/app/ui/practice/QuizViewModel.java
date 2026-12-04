@@ -165,7 +165,7 @@ public class QuizViewModel extends BaseViewModel {
      * Câu sắp xếp: ghép các token theo đúng thứ tự người dùng đã chọn.
      */
     void submitOrder(@NonNull List<String> tokens) {
-        if (answered || finishing || questions == null) {
+        if (answered || finishing || questions == null || tokens.isEmpty()) {
             return;
         }
         submit(String.join(" ", tokens), null);

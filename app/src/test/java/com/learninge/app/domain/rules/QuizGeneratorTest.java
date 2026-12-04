@@ -370,6 +370,28 @@ public class QuizGeneratorTest {
     }
 
     @Test
+    public void canSubmitOrder_requiresAllTokensPlaced() {
+        assertTrue(QuizGenerator.canSubmitOrder(false, 1, 0));
+        assertTrue(QuizGenerator.canSubmitOrder(false, 3, 0));
+        assertFalse("chưa xếp token thì không nộp", QuizGenerator.canSubmitOrder(false, 0, 0));
+        assertFalse("còn token trong kho thì không nộp sớm", QuizGenerator.canSubmitOrder(false, 2, 1));
+        assertFalse("đã trả lời thì không nộp lại", QuizGenerator.canSubmitOrder(true, 3, 0));
+    }
+
+    @Test
+    public void generate_oneTokenExample_neverCreatesUnanswerableReorder() {
+        List<QuizGenerator.Candidate> pool =
+                List.of(word(1, "Hello", "xin chào", "Hello", "Xin chào", 2, "deck-a", "A1"));
+        List<QuizGenerator.Question> questions = QuizGenerator.generate(pool, pool, 10, new Random(42));
+        assertFalse(questions.isEmpty());
+        for (QuizGenerator.Question question : questions) {
+            if (question.type() == QuizQuestionType.REORDER) {
+                assertTrue("REORDER phải có ít nhất 2 token", question.tokens().size() >= 2);
+            }
+        }
+    }
+
+    @Test
     public void firstMcq_isWellFormed() {
         List<QuizGenerator.Candidate> pool = learnedPool(6, 2);
         List<QuizGenerator.Question> questions =
