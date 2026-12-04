@@ -242,25 +242,20 @@ public class QuizGeneratorTest {
     }
 
     @Test
-    public void generate_fillWithoutExampleFallsBackToMeaning() {
+    public void generate_fillWithoutExampleIsReplacedByAnotherType() {
         List<QuizGenerator.Candidate> pool = new ArrayList<>();
         for (int i = 0; i < 6; i++) {
             pool.add(word(i + 1, "term" + i, "nghia so " + i, null, null, 2, "deck-a", "A1"));
         }
-        Map<Long, QuizGenerator.Candidate> byId = byId(pool);
 
         List<QuizGenerator.Question> questions =
                 QuizGenerator.generate(pool, pool, 10, new Random(42));
 
-        int fills = 0;
+        assertEquals(10, questions.size());
         for (QuizGenerator.Question question : questions) {
-            if (question.type() != QuizQuestionType.FILL) {
-                continue;
-            }
-            fills++;
-            assertEquals(byId.get(question.wordId()).meaning(), question.prompt());
+            assertNotEquals("không có ví dụ thì không sinh câu điền từ", QuizQuestionType.FILL,
+                    question.type());
         }
-        assertTrue(fills > 0);
     }
 
     @Test
@@ -317,7 +312,7 @@ public class QuizGeneratorTest {
             assertTrue(question.prompt().startsWith("con meo ngoi"));
             assertEquals(QuizGenerator.collapse(question.prompt()), question.answer());
         }
-        assertEquals(2, reorders);
+        assertTrue(reorders >= 2);
     }
 
     @Test
@@ -401,5 +396,45 @@ public class QuizGeneratorTest {
         assertEquals(4, mcq.options().size());
         assertTrue(mcq.options().contains(mcq.answer()));
         assertTrue(mcq.tokens().isEmpty());
+    }
+
+    @Test
+    public void generate_fillAlwaysHasBlank_whenExampleMissingOrLacksTerm() {
+        List<QuizGenerator.Candidate> pool = new ArrayList<>();
+        pool.add(word(1, "cat", "con mèo", null, "con meo", 2, "deck-a", "A1"));
+        pool.add(word(2, "dog", "con chó", "Animals bark loudly.", "con cho", 2, "deck-a", "A1"));
+        pool.add(word(3, "bird", "con chim", "The bird sings.", "con chim", 2, "deck-a", "A1"));
+        pool.add(word(4, "fish", "con cá", "", "con ca", 2, "deck-a", "A1"));
+        pool.add(word(5, "frog", "con ếch", "A frog jumps.", "con ech", 2, "deck-a", "A1"));
+
+        for (int seed = 0; seed < 20; seed++) {
+            for (QuizGenerator.Question question :
+                    QuizGenerator.generate(pool, pool, 10, new Random(seed))) {
+                if (question.type() == QuizQuestionType.FILL) {
+                    assertTrue("câu điền từ phải có chỗ trống: " + question.prompt(),
+                            question.prompt().contains(QuizGenerator.BLANK));
+                }
+            }
+        }
+    }
+
+    @Test
+    public void generate_smallPoolWithExtraDistractors_hasFourOptions() {
+        List<QuizGenerator.Candidate> pool = new ArrayList<>();
+        pool.add(word(1, "cat", "con mèo", "The cat sleeps.", "con meo ngu", 2, "deck-a", "A1"));
+        pool.add(word(2, "dog", "con chó", "The dog runs.", "con cho chay", 2, "deck-a", "A1"));
+        List<QuizGenerator.Candidate> noise = new ArrayList<>(pool);
+        for (int i = 10; i < 16; i++) {
+            noise.add(word(i, "extra" + i, "nghia extra " + i, null, null, 0, "deck-b", "A1"));
+        }
+
+        int mcq = 0;
+        for (QuizGenerator.Question question : QuizGenerator.generate(pool, noise, 10, new Random(7))) {
+            if (!question.options().isEmpty()) {
+                mcq++;
+                assertEquals(QuizGenerator.MAX_OPTIONS, question.options().size());
+            }
+        }
+        assertTrue(mcq > 0);
     }
 }

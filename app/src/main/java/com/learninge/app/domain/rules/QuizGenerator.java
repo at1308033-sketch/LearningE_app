@@ -28,7 +28,7 @@ public final class QuizGenerator {
     public static final String BLANK = "____";
 
     /**
-     * B-1/B-1b: nút "Kiểm tra" của câu sắp xếp chỉ bật khi đã đưa hết token vào câu trả lời.
+     * Nút "Kiểm tra" của câu sắp xếp chỉ bật khi đã đưa hết token vào câu trả lời.
      * Câu chỉ có một token vẫn nộp được sau khi đặt token đó; chưa đặt gì hoặc còn token trong kho
      * thì không cho nộp (tránh chấm sai vì nộp sớm).
      */
@@ -263,7 +263,7 @@ public final class QuizGenerator {
         }
     }
 
-    /** Câu điền từ: thay term (không phân biệt hoa thường, khớp nguyên từ) bằng {@link #BLANK}. */
+    /** Câu điền từ: thay term (không phân biệt hoa thường, khớp nguyên từ) bằng {@link #BLANK}; null nếu không có chỗ trống. */
     private static String fillPrompt(Candidate word) {
         String example = clean(word.example());
         String term = clean(word.term());
@@ -276,7 +276,8 @@ public final class QuizGenerator {
                 return matcher.replaceAll(Matcher.quoteReplacement(BLANK));
             }
         }
-        return clean(word.meaning());
+        // Không tạo được chỗ trống: trả null để chuyển sang dạng câu khác.
+        return null;
     }
 
     private enum QuestionValues {
