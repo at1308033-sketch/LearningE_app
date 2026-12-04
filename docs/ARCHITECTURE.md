@@ -39,8 +39,7 @@ flowchart LR
 | `sync` | `SyncManager` (một lượt đẩy + kéo), `SyncScheduler` (khi nào chạy) |
 | `reminder` | `ReminderScheduler` (AlarmManager), `ReminderReceiver`, `BootReceiver` (đặt lại báo thức sau khi khởi động máy) |
 
-Một thao tác điển hình, ví dụ trả lời một thẻ flashcard:
-`FlashcardFragment` → `FlashcardViewModel` → `StudyService` (chạy trên `dbWrite`) → `LeitnerScheduler` tính hộp mới → `CardProgressDao` ghi + `StudyLogDao` ghi ngày học + `XpService` ghi XP, đánh dấu `dirty = 1` để lần đồng bộ sau đẩy lên server → ViewModel cập nhật `LiveData` → Fragment vẽ lại.
+Một thao tác điển hình, ví dụ chấm một thẻ flashcard: `FlashcardViewModel.rate` → `StudyService.rate` (chạy trên `dbWrite`) → `StudyRepository.rate` → `LeitnerScheduler.nextBox` tính hộp mới, `CardProgressDao` ghi hộp mới và đánh dấu `dirty = 1` để lần đồng bộ sau đẩy lên server → ViewModel cập nhật `LiveData` → Fragment vẽ lại. Chỉ khi kết thúc phiên, `StudyService.finishSession` mới ghi `study_log`, chuỗi ngày và XP.
 
 ## 3. Tính năng nằm ở đâu
 
@@ -76,7 +75,7 @@ CSDL `learninge.db` (phiên bản hiện tại trong `DatabaseHelper.DATABASE_VE
 ## 5. Đồng bộ với server
 
 - Hợp đồng gRPC nằm ở `app/src/main/proto/learninge/app/v1/` (`auth`, `sync`, `content`, `leaderboard`, `common`). Đây cũng là **bản chép** từ server (`tools/sync-proto.ps1`); build sẽ dừng nếu file `.proto` khác `proto.lock`.
-- Bản ghi người dùng sửa trên máy được đánh dấu `dirty = 1`. `SyncManager` **đẩy** các bản ghi bẩn theo lô ≤ 500, rồi **kéo** thay đổi từ server theo trang. Loại bản ghi đồng bộ: cài đặt, bộ từ, từ, tiến độ thẻ, yêu thích, ngày học, lượt quiz, lượt thi, XP (`SyncType`).
+- Bản ghi người dùng sửa trên máy được đánh dấu `dirty = 1`. `SyncManager` **đẩy** các bản ghi bẩn theo lô ≤ 500, rồi **kéo** thay đổi từ server theo trang. Riêng lần đồng bộ đầu tiên trên một máy (con trỏ kéo `cursor = 0`) thì **kéo trước** để biết server đã có gì, sau đó mới đẩy. Loại bản ghi đồng bộ: cài đặt, bộ từ, từ, tiến độ thẻ, yêu thích, ngày học, lượt quiz, lượt thi, XP (`SyncType`).
 - `SyncScheduler` chạy đồng bộ ngay sau khi đăng nhập, khi mở app (tối đa 5 phút một lần), khi có mạng trở lại, sau mỗi phiên học/quiz/thi, và khi bấm "Đồng bộ ngay" ở tab Tôi. Không chạy nền khi app đã tắt.
 - Lỗi mạng được thử lại theo `RetryPolicy`; lỗi server được đổi thành `ErrorCode` để hiện thông báo dễ hiểu (`GrpcErrorMapper`).
 

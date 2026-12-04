@@ -42,6 +42,7 @@ docs/                                  ARCHITECTURE, DEPLOYMENT, design/ (SVG g�
 ## Tài liệu
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — app được tổ chức thế nào, tính năng nằm ở lớp nào, dữ liệu và đồng bộ chạy ra sao.
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — cài môi trường, cấu hình server, build và ký APK release, sự cố thường gặp.
+- [docs/diagrams/README.md](docs/diagrams/README.md) — sơ đồ UML (draw.io + PNG) dùng cho báo cáo.
 - Thiết kế giao diện: [Figma v2](https://www.figma.com/design/exLWP8ZETekA11XOaD3K25/V2_App_English_Learning).
 
 ## Quy ước làm việc
