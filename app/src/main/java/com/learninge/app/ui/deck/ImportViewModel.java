@@ -29,6 +29,7 @@ public class ImportViewModel extends BaseViewModel {
 
     private final MutableLiveData<State> state = new MutableLiveData<>();
     private final MutableLiveData<Result<ImportResult>> imported = new MutableLiveData<>();
+    private final MutableLiveData<Integer> progress = new MutableLiveData<>();
 
     public ImportViewModel(@NonNull Application application) {
         super(application);
@@ -40,6 +41,10 @@ public class ImportViewModel extends BaseViewModel {
 
     LiveData<Result<ImportResult>> imported() {
         return imported;
+    }
+
+    LiveData<Integer> progress() {
+        return progress;
     }
 
     void load(Uri file) {
@@ -55,7 +60,8 @@ public class ImportViewModel extends BaseViewModel {
     }
 
     void importInto(ImportPreview preview, long deckId) {
-        services.executors().io().execute(() ->
-                imported.postValue(services.importExportService().importInto(preview, deckId)));
+        progress.postValue(0);
+        services.executors().io().execute(() -> imported.postValue(
+                services.importExportService().importInto(preview, deckId, p -> progress.postValue(p))));
     }
 }

@@ -50,6 +50,11 @@ public class ImportFragment extends BaseFragment {
         ImportViewModel viewModel = new ViewModelProvider(this).get(ImportViewModel.class);
         viewModel.state().observe(getViewLifecycleOwner(), state -> render(binding, viewModel, state));
         viewModel.imported().observe(getViewLifecycleOwner(), result -> onImported(binding, result));
+        viewModel.progress().observe(getViewLifecycleOwner(), percent -> {
+            if (percent != null) {
+                binding.tvImportProgress.setText(getString(R.string.polish_import_progress, percent));
+            }
+        });
         viewModel.load(Uri.parse(ImportFragmentArgs.fromBundle(requireArguments()).getUri()));
     }
 
