@@ -1,0 +1,33 @@
+@startuml
+!include ../_style.puml
+title Use case: Tiến độ, nhắc học và đồng bộ
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Người học" as N
+actor "Máy chủ LearningE" as SV
+actor "Hệ điều hành Android\n(thông báo)" as OS
+
+rectangle "Tiến độ và nhắc học" {
+  usecase "Xem trang chủ hôm nay" as P1
+  usecase "Xem tiến độ và chuỗi ngày" as P2
+  usecase "Nhắc học hằng ngày" as P3
+}
+rectangle "Đồng bộ và nội dung" {
+  usecase "Đồng bộ tự động" as S1
+  usecase "Đồng bộ ngay" as S2
+  usecase "Xem bảng xếp hạng tuần" as S3
+  usecase "Tải nội dung mới" as S4
+}
+
+N --> P1
+N --> P2
+N --> P3
+N --> S2
+N --> S3
+P3 --> OS
+S1 --> SV
+S2 --> SV
+S3 --> SV
+S4 --> SV
+@enduml
