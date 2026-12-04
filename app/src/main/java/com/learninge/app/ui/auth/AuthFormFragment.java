@@ -18,7 +18,7 @@ import com.learninge.app.ui.common.FeedbackBannerView;
 import com.learninge.app.ui.main.MainActivity;
 
 /**
- * Phần chung của SCR-02 và SCR-03: nút gửi, thẻ lỗi, đếm ngược khóa tạm, vào app chính.
+ * Phần chung của màn Đăng nhập và màn Đăng ký: nút gửi, thẻ lỗi, đếm ngược khóa tạm, vào app chính.
  */
 abstract class AuthFormFragment extends BaseFragment {
     private CountDownTimer lockTimer;

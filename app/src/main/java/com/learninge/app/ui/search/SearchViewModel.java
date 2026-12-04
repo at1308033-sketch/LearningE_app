@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * SCR-18 Tra từ: tìm theo term/phiên âm/nghĩa, lọc theo chip Kết quả / Yêu thích / Sổ tay.
+ * Tra từ: tìm theo term/phiên âm/nghĩa, lọc theo chip Kết quả / Yêu thích / Sổ tay.
  */
 class SearchViewModel extends BaseViewModel {
 

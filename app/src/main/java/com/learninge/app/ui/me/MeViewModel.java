@@ -23,7 +23,7 @@ import com.learninge.app.ui.common.BaseViewModel;
 import java.util.Locale;
 
 /**
- * SCR-22 Tôi: hồ sơ, cài đặt học và thao tác tài khoản.
+ * Tôi: hồ sơ, cài đặt học và thao tác tài khoản.
  */
 public class MeViewModel extends BaseViewModel {
     /** Giá trị của {@link #logoutPrompt()} khi chưa có thay đổi nào chờ đồng bộ. */
@@ -168,7 +168,7 @@ public class MeViewModel extends BaseViewModel {
     }
 
     /**
-     * BR-030: bảo đảm prefs "setup" và alarm khớp với cài đặt trong CSDL, kể cả khi người dùng
+     * Bảo đảm prefs "setup" và alarm khớp với cài đặt trong CSDL, kể cả khi người dùng
      * chưa từng đi qua màn thiết lập. Không ghi CSDL nên không tạo vòng lặp observer.
      */
     void ensureReminder(Settings settings) {
@@ -203,7 +203,7 @@ public class MeViewModel extends BaseViewModel {
     }
 
     /**
-     * BR-073: chỉ đăng xuất khi không còn thay đổi chờ đồng bộ, hoặc người dùng xác nhận mất chúng.
+     * Chỉ đăng xuất khi không còn thay đổi chờ đồng bộ, hoặc người dùng xác nhận mất chúng.
      */
     void requestLogout() {
         services.executors().io().execute(() -> {

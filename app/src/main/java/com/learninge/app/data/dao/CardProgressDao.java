@@ -26,7 +26,7 @@ public final class CardProgressDao {
     }
 
     /**
-     * Số thẻ đến hạn (BR-013).
+     * Số thẻ đến hạn.
      */
     public int countDue(long userId, String today) {
         return count("SELECT COUNT(*) " + LIVE + "p.next_review_date <= ?", String.valueOf(userId), today);
@@ -50,7 +50,7 @@ public final class CardProgressDao {
     }
 
     /**
-     * Không UPSERT (DEC-011): UPDATE, 0 dòng thì INSERT; nơi gọi mở giao dịch.
+     * Không UPSERT: UPDATE, 0 dòng thì INSERT; nơi gọi mở giao dịch.
      */
     public void save(long userId, long wordId, int box, LocalDate nextReview, LocalDate today, long now) {
         SQLiteDatabase db = database.getWritableDatabase();

@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Số liệu màn Tiến độ ({@code ProgressService.statistics()} trong API-SPECIFICATION). Gọi trên {@code dbRead}.
+ * Số liệu màn Tiến độ ({@code ProgressService.statistics()}). Gọi trên {@code dbRead}.
  */
 public class StatisticsService {
     private static final int WEEK_DAYS = 7;

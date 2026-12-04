@@ -11,7 +11,7 @@ import com.learninge.app.core.Result;
 import com.learninge.app.ui.common.BaseViewModel;
 
 /**
- * SCR-23 Đổi mật khẩu.
+ * Đổi mật khẩu.
  */
 public class ChangePasswordViewModel extends BaseViewModel {
 

@@ -15,7 +15,7 @@ import com.learninge.app.ui.common.BaseFragment;
 import com.learninge.app.ui.common.FeedbackBannerView;
 
 /**
- * SCR-25 Quên mật khẩu — 2 bước: (1) nhập email → lấy câu hỏi bảo mật, (2) trả lời + mật khẩu mới.
+ * Quên mật khẩu — 2 bước: (1) nhập email → lấy câu hỏi bảo mật, (2) trả lời + mật khẩu mới.
  */
 public class ForgotPasswordFragment extends BaseFragment {
 

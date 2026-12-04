@@ -1,7 +1,7 @@
 package com.learninge.app.domain.rules;
 
 /**
- * Giai đoạn ngọn lửa theo chuỗi ngày (BR-070). Java thuần.
+ * Giai đoạn ngọn lửa theo chuỗi ngày. Java thuần.
  */
 public final class FlameStage {
     public static final int MAX_STAGE = 4;

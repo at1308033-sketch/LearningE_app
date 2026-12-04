@@ -15,7 +15,7 @@ import com.learninge.app.domain.rules.WordInput;
 import com.learninge.app.ui.common.BaseViewModel;
 
 /**
- * Thêm/sửa từ (SCR-20).
+ * Thêm/sửa từ.
  */
 public class WordEditViewModel extends BaseViewModel {
     static final long NEW_WORD = -1;

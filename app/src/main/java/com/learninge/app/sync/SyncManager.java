@@ -22,8 +22,8 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Một lượt đồng bộ: đẩy hết lô rồi kéo hết trang (BR-062..BR-064). Chỉ một lượt chạy cùng lúc; yêu cầu mới trong lúc
- * chạy được gộp thành đúng một lượt tiếp theo (BR-077).
+ * Một lượt đồng bộ: đẩy hết lô rồi kéo hết trang. Chỉ một lượt chạy cùng lúc; yêu cầu mới trong lúc
+ * chạy được gộp thành đúng một lượt tiếp theo.
  */
 public class SyncManager {
     private static final String TAG = "SyncManager";

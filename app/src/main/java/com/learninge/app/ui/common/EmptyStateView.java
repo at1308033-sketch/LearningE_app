@@ -13,7 +13,7 @@ import com.learninge.app.R;
 import com.learninge.app.databinding.ViewEmptyStateBinding;
 
 /**
- * Trạng thái rỗng/lỗi dùng chung: minh họa, tiêu đề, mô tả và một nút (UI-UX-SPECIFICATION §Component list).
+ * Trạng thái rỗng/lỗi dùng chung: minh họa, tiêu đề, mô tả và một nút.
  */
 public final class EmptyStateView extends LinearLayout {
     private final ViewEmptyStateBinding binding;

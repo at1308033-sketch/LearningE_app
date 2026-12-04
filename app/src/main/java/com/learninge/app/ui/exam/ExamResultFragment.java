@@ -26,7 +26,7 @@ import com.learninge.app.ui.common.FeedbackBannerView;
 import com.learninge.app.ui.common.Motion;
 
 /**
- * SCR-32 Kết quả thi thử (US-036).
+ * Kết quả thi thử.
  */
 public class ExamResultFragment extends BaseFragment {
     private static final long SCORE_ANIM_MILLIS = 600;

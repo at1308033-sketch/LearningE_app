@@ -61,7 +61,7 @@ public final class WordDao {
     }
 
     /**
-     * Thẻ đến hạn: ngày ôn sớm nhất trước, rồi hộp thấp trước (BR-013).
+     * Thẻ đến hạn: ngày ôn sớm nhất trước, rồi hộp thấp trước.
      */
     public List<WordItem> listDue(long userId, String today, int limit) {
         return list("p.next_review_date <= ?2 ORDER BY p.next_review_date, p.box, w.id LIMIT CAST(?3 AS INTEGER)",
@@ -91,7 +91,7 @@ public final class WordDao {
     }
 
     /**
-     * SCR-18 chip "Yêu thích": tìm trong các từ người dùng đã đánh dấu tim.
+     * Màn Tra từ, chip "Yêu thích": tìm trong các từ người dùng đã đánh dấu tim.
      */
     public List<WordItem> searchFavorites(long userId, String query) {
         String like = likePattern(query);
@@ -102,7 +102,7 @@ public final class WordDao {
     }
 
     /**
-     * SCR-18 chip "Sổ tay": tìm trong một bộ cụ thể (bộ mặc định của người dùng).
+     * Màn Tra từ, chip "Sổ tay": tìm trong một bộ cụ thể (bộ mặc định của người dùng).
      */
     public List<WordItem> searchInDeck(long userId, long deckId, String query) {
         String like = likePattern(query);

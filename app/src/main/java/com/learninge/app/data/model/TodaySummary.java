@@ -1,7 +1,7 @@
 package com.learninge.app.data.model;
 
 /**
- * Số liệu của Trang chủ (US-016).
+ * Số liệu của Trang chủ.
  *
  * @param lastDeck bộ học gần nhất, null nếu chưa học bộ nào
  */

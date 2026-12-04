@@ -18,7 +18,7 @@ import com.learninge.app.ui.common.TopicArt;
 import java.util.function.Consumer;
 
 /**
- * SCR-12: lưới chủ đề trong màn hình Luyện tập để chọn quiz.
+ * Lưới chủ đề trong màn Luyện tập để chọn quiz.
  */
 final class QuizDeckAdapter extends ListAdapter<DeckSummary, BindingHolder<ItemTopicBinding>> {
     private final Consumer<DeckSummary> onClick;

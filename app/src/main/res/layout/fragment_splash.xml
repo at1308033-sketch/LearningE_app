@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_splash">
 
-    <!-- Decorative Circles Background Layer (Figma SCR-01) -->
+    <!-- Decorative Circles Background Layer (Figma: màn hình chờ) -->
     <View
         android:layout_width="220dp"
         android:layout_height="220dp"

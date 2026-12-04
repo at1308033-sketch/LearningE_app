@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Nộp bài: chấm điểm và đưa từ của câu sai về hộp 1 trong một giao dịch (BR-054, BR-055).
+ * Nộp bài: chấm điểm và đưa từ của câu sai về hộp 1 trong một giao dịch.
  */
 public final class ExamRepository {
     private final DatabaseHelper database;

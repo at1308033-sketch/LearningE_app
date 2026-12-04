@@ -60,7 +60,7 @@ public final class DeckDao {
     }
 
     /**
-     * Id bộ mặc định "Sổ tay của tôi" của người dùng (BR-046); {@link #NONE} nếu chưa có.
+     * Id bộ mặc định "Sổ tay của tôi" của người dùng; {@link #NONE} nếu chưa có.
      */
     public long findDefaultDeckId(long userId) {
         try (Cursor cursor = database.getReadableDatabase().rawQuery("SELECT id FROM decks "

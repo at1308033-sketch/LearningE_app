@@ -8,7 +8,7 @@ import com.learninge.app.data.remote.NetworkMonitor;
 import com.learninge.app.data.repo.SyncRepository;
 
 /**
- * Thời điểm đồng bộ tự động (BR-077). Không chạy nền khi app tắt (DEC-014).
+ * Thời điểm đồng bộ tự động. Không chạy nền khi app tắt.
  */
 public class SyncScheduler {
     private static final long FOREGROUND_INTERVAL_MILLIS = 5 * 60 * 1_000;

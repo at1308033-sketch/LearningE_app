@@ -13,7 +13,7 @@ import com.learninge.app.ui.common.BaseViewModel;
 import java.util.List;
 
 /**
- * SCR-12: danh sách chủ đề để chọn quiz.
+ * Màn Luyện tập: danh sách chủ đề để chọn quiz.
  */
 public class PracticeViewModel extends BaseViewModel {
 

@@ -3,7 +3,7 @@ package com.learninge.app.domain.rules;
 import java.util.Locale;
 
 /**
- * Quy tắc sao và mở khóa chủ đề (BR-072, BR-074). Java thuần.
+ * Quy tắc sao và mở khóa chủ đề. Java thuần.
  */
 public final class TopicStars {
 

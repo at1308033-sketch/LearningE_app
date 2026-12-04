@@ -8,7 +8,7 @@ import com.learninge.app.core.Result;
 import com.learninge.app.core.ServiceLocator;
 
 /**
- * Việc cần làm khi mở app, chạy nền để không chặn giao diện (NFR-P2).
+ * Việc cần làm khi mở app, chạy nền để không chặn giao diện.
  */
 public class SplashViewModel extends ViewModel {
 
@@ -23,7 +23,7 @@ public class SplashViewModel extends ViewModel {
     }
 
     /**
-     * Nạp seed (FLOW-010) rồi kiểm tra phiên; gọi lại được khi nạp lỗi.
+     * Nạp seed rồi kiểm tra phiên; gọi lại được khi nạp lỗi.
      */
     void start(ServiceLocator services) {
         start(services, false);

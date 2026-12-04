@@ -15,7 +15,7 @@ import com.learninge.app.ui.common.BaseViewModel;
 import java.util.List;
 
 /**
- * Một bộ và các từ của nó (SCR-19).
+ * Một bộ và các từ của nó (màn Chi tiết bộ).
  */
 public class DeckDetailViewModel extends BaseViewModel {
 

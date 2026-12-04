@@ -23,7 +23,7 @@ public final class DeckRepository {
     }
 
     /**
-     * Xóa bộ là đánh dấu xóa bộ và mọi từ (BR-045, BR-063); tiến độ của các từ đó tự hết hiệu lực.
+     * Xóa bộ là đánh dấu xóa bộ và mọi từ; tiến độ của các từ đó tự hết hiệu lực.
      */
     public void delete(long deckId, long now) {
         inTransaction(() -> {

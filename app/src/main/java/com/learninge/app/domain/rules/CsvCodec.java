@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Đọc/ghi CSV từ vựng theo RFC 4180 (BR-048, DEC-008). Java thuần.
+ * Đọc/ghi CSV từ vựng theo RFC 4180. Java thuần.
  */
 public final class CsvCodec {
     public static final List<String> HEADER = List.of("term", "reading", "meaning", "example", "example_translation");

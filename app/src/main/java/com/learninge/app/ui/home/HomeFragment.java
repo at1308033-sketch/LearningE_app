@@ -27,7 +27,7 @@ import com.learninge.app.ui.common.TopicArt;
 import com.learninge.app.ui.study.StudySource;
 
 /**
- * SCR-05 Trang chủ (US-016): một hành động chính là "Bắt đầu học".
+ * Trang chủ: một hành động chính là "Bắt đầu học".
  */
 public class HomeFragment extends BaseFragment {
     private static final int NOON = 12;

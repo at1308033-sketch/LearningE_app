@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Chi tiết một từ (US-008, US-011).
+ * Chi tiết một từ.
  */
 public class WordDetailViewModel extends BaseViewModel {
     private final MutableLiveData<Result<WordDetail>> word = new MutableLiveData<>();

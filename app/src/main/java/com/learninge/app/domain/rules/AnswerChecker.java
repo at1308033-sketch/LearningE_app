@@ -1,7 +1,7 @@
 package com.learninge.app.domain.rules;
 
 /**
- * Chấm câu trả lời quiz (BR-022, BR-025). Java thuần, không Android, không DB.
+ * Chấm câu trả lời quiz. Java thuần, không Android, không DB.
  */
 public final class AnswerChecker {
 

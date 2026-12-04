@@ -26,7 +26,7 @@ import com.learninge.app.ui.common.SimpleDiff;
 import com.learninge.app.ui.common.TimeText;
 
 /**
- * SCR-15 Lịch sử quiz (mở từ SCR-12).
+ * Lịch sử quiz (mở từ màn Luyện tập).
  */
 public class QuizHistoryFragment extends BaseFragment {
 

@@ -7,7 +7,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.UUID;
 
 /**
- * Mã tất định của bộ "Sổ tay của tôi" (BR-046): server và mọi máy tự tính ra cùng một giá trị (UUIDv5).
+ * Mã tất định của bộ "Sổ tay của tôi": server và mọi máy tự tính ra cùng một giá trị (UUIDv5).
  */
 public final class NotebookId {
     private static final UUID NS_LEARNINGE = UUID.fromString("a7039332-6c5e-4d97-8f86-2dc4e4e084cd");

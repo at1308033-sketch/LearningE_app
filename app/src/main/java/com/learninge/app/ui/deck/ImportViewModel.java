@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Xem trước và nhập tệp CSV (SCR-28).
+ * Xem trước và nhập tệp CSV (màn Xem trước import).
  */
 public class ImportViewModel extends BaseViewModel {
 

@@ -22,7 +22,7 @@ import com.learninge.app.ui.common.TopicArt;
 import com.learninge.app.ui.study.StudySource;
 
 /**
- * SCR-07 Danh sách từ của chủ đề (US-008).
+ * Danh sách từ của chủ đề.
  */
 public class WordListFragment extends BaseFragment {
 

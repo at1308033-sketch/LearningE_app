@@ -5,7 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 
 /**
- * Đặt lại alarm nhắc học sau khi máy khởi động lại (T-052).
+ * Đặt lại alarm nhắc học sau khi máy khởi động lại.
  * Vì AlarmManager bị xóa khi tắt máy, receiver này khôi phục lịch nhắc.
  */
 public class BootReceiver extends BroadcastReceiver {

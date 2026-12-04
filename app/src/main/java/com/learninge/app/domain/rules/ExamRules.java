@@ -1,7 +1,7 @@
 package com.learninge.app.domain.rules;
 
 /**
- * Tính giờ và chấm điểm thi thử (BR-054). Java thuần.
+ * Tính giờ và chấm điểm thi thử. Java thuần.
  */
 public final class ExamRules {
 
@@ -16,7 +16,7 @@ public final class ExamRules {
     }
 
     /**
-     * Mili giây còn lại, tính từ lúc bắt đầu nên tắt app không dừng đồng hồ (DEC-010).
+     * Mili giây còn lại, tính từ lúc bắt đầu nên tắt app không dừng đồng hồ.
      */
     public static long remainingMillis(long startedAt, int durationSec, long now) {
         return Math.max(0, startedAt + durationSec * 1_000L - now);

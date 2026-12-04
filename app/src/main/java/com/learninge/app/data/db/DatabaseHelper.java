@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 import androidx.annotation.Nullable;
 
 /**
- * Tạo và nâng cấp CSDL app (DATABASE-DESIGN phần A). Lược đồ nằm ở {@link DbSchema}.
+ * Tạo và nâng cấp CSDL app. Lược đồ nằm ở {@link DbSchema}.
  */
 public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "learninge.db";
@@ -38,7 +38,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Mỗi phiên bản mới thêm một bước ALTER/CREATE, không xóa dữ liệu người dùng (NFR-E3).
+        // Mỗi phiên bản mới thêm một bước ALTER/CREATE, không xóa dữ liệu người dùng.
         if (oldVersion < 2) {
             run(db, DbSchema.V2);
         }

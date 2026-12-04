@@ -71,7 +71,7 @@ public final class AccountRepository {
     }
 
     /**
-     * Lưu tài khoản vừa đăng nhập. Dữ liệu của tài khoản khác trên máy bị xóa (BR-059, đã hỏi người dùng trước đó).
+     * Lưu tài khoản vừa đăng nhập. Dữ liệu của tài khoản khác trên máy bị xóa (đã hỏi người dùng trước đó).
      */
     public User signIn(RemoteSession session, long now) {
         SQLiteDatabase db = database.getWritableDatabase();
@@ -124,7 +124,7 @@ public final class AccountRepository {
         users.delete(userId);
     }
 
-    // BR-046: server tự tạo bộ này khi đăng ký nên bản trên máy chưa cần đẩy; lần đồng bộ đầu kéo trước, nếu server
+    // Server tự tạo bộ này khi đăng ký nên bản trên máy chưa cần đẩy; lần đồng bộ đầu kéo trước, nếu server
     // chưa có thì SyncOutbox.queueMissingNotebook mới đẩy.
     private static void insertNotebook(SQLiteDatabase db, long userId, RemoteSession session) {
         ContentValues values = new ContentValues();

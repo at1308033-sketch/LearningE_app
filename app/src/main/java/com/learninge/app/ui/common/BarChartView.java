@@ -18,7 +18,7 @@ import com.learninge.app.R;
 import java.util.List;
 
 /**
- * Biểu đồ cột tự vẽ (DEC-005): số trên cột, nhãn dưới cột, cột cuối (hôm nay) màu nhấn.
+ * Biểu đồ cột tự vẽ: số trên cột, nhãn dưới cột, cột cuối (hôm nay) màu nhấn.
  */
 public final class BarChartView extends View {
 

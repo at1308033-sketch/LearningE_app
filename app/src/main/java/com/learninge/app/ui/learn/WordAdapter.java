@@ -17,7 +17,7 @@ import com.learninge.app.ui.common.SimpleDiff;
 import java.util.function.Consumer;
 
 /**
- * Dòng từ dùng chung cho SCR-07 và SCR-19.
+ * Dòng từ dùng chung cho màn Danh sách từ và màn Chi tiết bộ.
  */
 public final class WordAdapter extends ListAdapter<WordItem, BindingHolder<ItemWordBinding>> {
     private final Consumer<WordItem> onClick;

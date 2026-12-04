@@ -14,7 +14,7 @@ import com.learninge.app.ui.common.BaseViewModel;
 import java.util.List;
 
 /**
- * Từ của một chủ đề (US-008).
+ * Từ của một chủ đề.
  */
 public class WordListViewModel extends BaseViewModel {
 

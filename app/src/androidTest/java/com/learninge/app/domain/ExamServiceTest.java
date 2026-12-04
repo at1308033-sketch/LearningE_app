@@ -60,7 +60,7 @@ public class ExamServiceTest {
         ExamSession result = service.submit(id).value;
         assertEquals(33, result.attempt().score());
         assertEquals(1, result.attempt().correct());
-        // Câu 3 chưa làm tính sai, từ gắn với câu về hộp 1, ôn lại ngày mai (BR-055).
+        // Câu 3 chưa làm tính sai, từ gắn với câu về hộp 1, ôn lại ngày mai.
         assertEquals(1, app.number("SELECT box FROM card_progress WHERE word_id = 11"));
         assertEquals("2026-11-11", app.text("SELECT next_review_date FROM card_progress WHERE word_id = 11"));
         assertEquals(1, app.number("SELECT COUNT(*) FROM study_log WHERE activity_type = 'EXAM'"));

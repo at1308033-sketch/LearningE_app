@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Bảng xếp hạng tuần (US-042).
+ * Bảng xếp hạng tuần.
  *
  * @param fetchedAt thời điểm tải về máy (epoch millis)
  * @param isCached  true nếu đang hiện bản đã lưu vì không tải được

@@ -24,7 +24,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.IsoFields;
 
 /**
- * SCR-34 Bảng xếp hạng tuần (US-042).
+ * Bảng xếp hạng tuần.
  */
 public class LeaderboardFragment extends BaseFragment {
     private static final long MINUTE_MILLIS = 60_000;
@@ -108,7 +108,7 @@ public class LeaderboardFragment extends BaseFragment {
         binding.tvMyNote.setVisibility(missing > 0 ? View.VISIBLE : View.GONE);
         binding.tvMyNote.setText(getString(R.string.leaderboard_to_next, missing, me.rank() - 1));
         binding.tvMyXp.setText(getString(R.string.xp, me.xp()));
-        // SCR-34: thanh "Bạn" là vùng live region, đọc đủ hạng, XP và chuỗi.
+        // Màn Bảng xếp hạng: thanh "Bạn" là vùng live region, đọc đủ hạng, XP và chuỗi.
         binding.cardMe.setContentDescription(me.rank() == 0
                 ? getString(R.string.polish_leaderboard_me_unranked, me.xp(), me.streak())
                 : getString(R.string.leaderboard_row, me.rank(), getString(R.string.leaderboard_you),

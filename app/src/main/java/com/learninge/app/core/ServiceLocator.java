@@ -56,7 +56,7 @@ import java.time.Clock;
 import java.time.ZoneId;
 
 /**
- * Nơi duy nhất tạo đối tượng dùng chung (DEC-001). Mọi thứ được tạo một lần khi ứng dụng khởi động.
+ * Nơi duy nhất tạo đối tượng dùng chung. Mọi thứ được tạo một lần khi ứng dụng khởi động.
  */
 public final class ServiceLocator {
     private final Context context;
@@ -107,7 +107,7 @@ public final class ServiceLocator {
     }
 
     /**
-     * Giờ của máy; đổi múi giờ khi app đang chạy thì ngày học theo múi giờ mới (BR-042).
+     * Giờ của máy; đổi múi giờ khi app đang chạy thì ngày học theo múi giờ mới.
      */
     public Clock clock() {
         return fixedClock != null ? fixedClock : Clock.system(ZoneId.systemDefault());

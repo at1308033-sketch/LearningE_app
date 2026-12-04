@@ -20,7 +20,7 @@ import com.learninge.app.ui.common.BaseFragment;
 import com.learninge.app.ui.common.FeedbackBannerView;
 
 /**
- * SCR-33 Tài nguyên chính thức: mở trang của đơn vị tổ chức thi trong trình duyệt (US-037).
+ * Tài nguyên chính thức: mở trang của đơn vị tổ chức thi trong trình duyệt.
  */
 public class ExamResourcesFragment extends BaseFragment {
 

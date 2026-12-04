@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- SCR-28: bảng xem trước import có cột Cách đọc. -->
+    <!-- Bảng xem trước import có cột Cách đọc. -->
     <string name="polish_import_sample_term">Từ</string>
     <string name="polish_import_no_reading">—</string>
     <string name="polish_import_in_progress">Đang nhập…</string>
 
-    <!-- SCR-34: mô tả đầy đủ thanh "Bạn" khi chưa có hạng. -->
+    <!-- Màn Bảng xếp hạng: mô tả đầy đủ thanh "Bạn" khi chưa có hạng. -->
     <string name="polish_leaderboard_me_unranked">Bạn chưa có hạng, %1$d XP, chuỗi liên tiếp %2$d</string>
 </resources>

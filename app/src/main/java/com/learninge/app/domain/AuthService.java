@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
- * Tài khoản qua máy chủ (FN-001, FN-002). Mọi phương thức chặn, gọi trên luồng {@code io}.
+ * Tài khoản qua máy chủ. Mọi phương thức chặn, gọi trên luồng {@code io}.
  */
 public class AuthService {
     private final Supplier<AuthRemote> remote;
@@ -72,11 +72,11 @@ public class AuthService {
     }
 
     /**
-     * Thu hồi token và xóa dữ liệu người dùng trên máy (BR-073). Nơi gọi phải đẩy hết hoặc hỏi người dùng trước.
+     * Thu hồi token và xóa dữ liệu người dùng trên máy. Nơi gọi phải đẩy hết hoặc hỏi người dùng trước.
      */
     public Result<Void> logout() {
         long userId = session.userId();
-        // Không gọi được EP-04 thì vẫn đăng xuất: token trên máy bị xóa, token trên server tự hết hạn (D-01).
+        // Không gọi được Logout thì vẫn đăng xuất: token trên máy bị xóa, token trên server tự hết hạn.
         remote.get().logout();
         tokens.clear();
         session.signOut();
@@ -87,7 +87,7 @@ public class AuthService {
     }
 
     /**
-     * EP-06: sửa hồ sơ. Máy chủ nhận trước rồi mới cập nhật bản trên máy.
+     * UpdateMe: sửa hồ sơ. Máy chủ nhận trước rồi mới cập nhật bản trên máy.
      */
     public Result<User> updateProfile(String nickname, String displayName) {
         Set<AccountRules.Field> errors = AccountRules.checkProfile(nickname, displayName);
@@ -106,7 +106,7 @@ public class AuthService {
     }
 
     /**
-     * EP-10: xóa tài khoản (BR-005). Chỉ xóa dữ liệu trên máy khi máy chủ đã xóa xong.
+     * DeleteAccount: xóa tài khoản. Chỉ xóa dữ liệu trên máy khi máy chủ đã xóa xong.
      */
     public Result<Void> deleteAccount(String password) {
         if (password.isEmpty()) {
@@ -144,7 +144,7 @@ public class AuthService {
         return remote.get().revokeOtherSessions();
     }
 
-    /** EP-07: đổi mật khẩu (BR-074). */
+    /** ChangePassword: đổi mật khẩu. */
     public Result<Void> changePassword(String current, String newPassword) {
         if (current.isBlank())
             return Result.error(ErrorCode.VALIDATION, "CURRENT_PASSWORD");
@@ -153,14 +153,14 @@ public class AuthService {
         return remote.get().changePassword(current, newPassword);
     }
 
-    /** EP-08: lấy câu hỏi bảo mật theo email (màn quên mật khẩu). */
+    /** GetResetQuestion: lấy câu hỏi bảo mật theo email (màn quên mật khẩu). */
     public Result<Integer> getResetQuestion(String email) {
         if (!AccountRules.isEmail(email))
             return Result.error(ErrorCode.VALIDATION, AccountRules.Field.EMAIL.name());
         return remote.get().getResetQuestion(email);
     }
 
-    /** EP-09: đặt lại mật khẩu và đăng nhập luôn (BR-075). */
+    /** ResetPassword: đặt lại mật khẩu và đăng nhập luôn. */
     public Result<User> resetPassword(String email, String answer, String newPassword) {
         if (!AccountRules.isAnswer(answer))
             return Result.error(ErrorCode.VALIDATION, AccountRules.Field.ANSWER.name());
@@ -192,7 +192,7 @@ public class AuthService {
     }
 
     /**
-     * Máy chủ từ chối phiên (BR-059): hết hạn thì giữ dữ liệu, tài khoản đã xóa thì xóa luôn dữ liệu trên máy.
+     * Máy chủ từ chối phiên: hết hạn thì giữ dữ liệu, tài khoản đã xóa thì xóa luôn dữ liệu trên máy.
      */
     public void endSession(ErrorCode reason) {
         long userId = session.userId();

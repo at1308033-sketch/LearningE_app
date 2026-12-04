@@ -6,7 +6,7 @@ import com.learninge.app.data.model.Language;
 import java.util.List;
 
 /**
- * Danh mục ngôn ngữ nội dung (BR-052), đọc một lần vì chỉ đổi khi nạp seed. Gọi trên {@code dbRead}.
+ * Danh mục ngôn ngữ nội dung, đọc một lần vì chỉ đổi khi nạp seed. Gọi trên {@code dbRead}.
  */
 public class LanguageRegistry {
     private final LanguageDao languages;

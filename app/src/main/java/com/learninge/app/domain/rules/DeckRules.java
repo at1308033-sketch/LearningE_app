@@ -4,7 +4,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * Độ dài và trường bắt buộc của bộ từ, từ (SRS §Validation, BR-044, BR-047). Java thuần.
+ * Độ dài và trường bắt buộc của bộ từ, từ. Java thuần.
  */
 public final class DeckRules {
     public static final int MAX_NAME = 50;

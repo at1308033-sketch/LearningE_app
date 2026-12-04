@@ -14,7 +14,7 @@ import com.learninge.app.databinding.FragmentPracticeBinding;
 import com.learninge.app.ui.common.BaseFragment;
 
 /**
- * SCR-12 Luyện tập: lối vào Luyện thi và chọn chủ đề để quiz.
+ * Luyện tập: lối vào Luyện thi và chọn chủ đề để quiz.
  */
 public class PracticeFragment extends BaseFragment {
 

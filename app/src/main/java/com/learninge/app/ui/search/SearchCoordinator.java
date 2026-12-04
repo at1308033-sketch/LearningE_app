@@ -3,12 +3,12 @@ package com.learninge.app.ui.search;
 import java.util.Objects;
 
 /**
- * Điều phối tìm kiếm SCR-18: gõ phím debounce 250 ms, đổi chip thì tìm ngay.
+ * Điều phối tìm kiếm màn Tra từ: gõ phím debounce 250 ms, đổi chip thì tìm ngay.
  * Logic thuần Java để test được không cần Android.
  */
 final class SearchCoordinator {
     /**
-     * Thời gian chờ sau lần gõ cuối trước khi tìm (UI-UX-SPECIFICATION SCR-18).
+     * Thời gian chờ sau lần gõ cuối trước khi tìm.
      */
     static final long DEBOUNCE_MS = 250;
 

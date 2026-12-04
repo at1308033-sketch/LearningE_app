@@ -17,7 +17,7 @@ import com.learninge.app.domain.rules.AccountRules.Field;
 import com.learninge.app.ui.common.FeedbackBannerView;
 
 /**
- * SCR-02 Đăng nhập (US-002).
+ * Đăng nhập.
  */
 public class LoginFragment extends AuthFormFragment {
 
@@ -100,7 +100,7 @@ public class LoginFragment extends AuthFormFragment {
                 R.string.login_error_password_empty);
         setFieldsEnabled(!state.isLoading(), binding.tilEmail, binding.tilPassword);
         if (state.error() == ErrorCode.INVALID_CREDENTIALS) {
-            // Không nói rõ sai email hay mật khẩu (AC-002.2).
+            // Không nói rõ sai email hay mật khẩu.
             binding.tilPassword.requestFocus();
         }
     }

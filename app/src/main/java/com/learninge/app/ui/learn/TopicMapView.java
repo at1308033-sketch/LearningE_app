@@ -35,7 +35,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Bản đồ 15 chủ đề pixel-art cuộn dọc của SCR-06 (#scr-06-map).
+ * Bản đồ 15 chủ đề pixel-art cuộn dọc của màn Chủ đề.
  */
 public class TopicMapView extends NestedScrollView {
     private static final int MAP_BG_COLOR = Color.parseColor("#86D06E");

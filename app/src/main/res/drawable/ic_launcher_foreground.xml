@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Biểu tượng tạm: chữ "Ee" cách điệu (UI_SPEC §Asset). T-002 thay bằng adaptive icon chính thức. -->
+<!-- Biểu tượng tạm: chữ "Ee" cách điệu. Sẽ thay bằng adaptive icon chính thức. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"

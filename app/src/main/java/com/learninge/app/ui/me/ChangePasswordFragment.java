@@ -19,7 +19,7 @@ import com.learninge.app.ui.common.FeedbackBannerView;
 import java.util.Objects;
 
 /**
- * SCR-23 Đổi mật khẩu.
+ * Đổi mật khẩu.
  */
 public class ChangePasswordFragment extends BaseFragment {
 

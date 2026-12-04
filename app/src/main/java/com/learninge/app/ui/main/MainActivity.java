@@ -24,7 +24,7 @@ import com.learninge.app.ui.common.StatusBarHost;
 import java.util.Set;
 
 /**
- * App chính: 5 tab, mỗi tab giữ ngăn xếp riêng; thanh tab chỉ hiện ở 5 màn hình gốc (UI-UX-SPECIFICATION). Thanh
+ * App chính: 5 tab, mỗi tab giữ ngăn xếp riêng; thanh tab chỉ hiện ở 5 màn hình gốc. Thanh
  * "Đang ngoại tuyến" hiện ở các màn cần mạng và đẩy nội dung xuống.
  */
 public class MainActivity extends AppCompatActivity implements StatusBarHost {
@@ -46,7 +46,7 @@ public class MainActivity extends AppCompatActivity implements StatusBarHost {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // BR-059: phiên bị máy chủ kết thúc thì về đăng nhập, xóa ngăn xếp.
+        // Phiên bị máy chủ kết thúc thì về đăng nhập, xóa ngăn xếp.
         SessionEvents events = LearningEApp.services(this).sessionEvents();
         events.ended().observe(this, reason -> {
             if (reason != null) {

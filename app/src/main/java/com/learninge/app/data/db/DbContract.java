@@ -1,7 +1,7 @@
 package com.learninge.app.data.db;
 
 /**
- * Tên bảng và cột của CSDL app, khai báo một lần (DATABASE-DESIGN phần A).
+ * Tên bảng và cột của CSDL app, khai báo một lần.
  */
 public final class DbContract {
 

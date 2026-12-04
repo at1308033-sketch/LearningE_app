@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Đọc file seed JSON (DATABASE-DESIGN §Định dạng dữ liệu nạp sẵn). Thiếu trường bắt buộc thì báo lỗi, không đoán.
+ * Đọc file seed JSON. Thiếu trường bắt buộc thì báo lỗi, không đoán.
  */
 public final class SeedParser {
     private static final int OPTION_COUNT = 4;

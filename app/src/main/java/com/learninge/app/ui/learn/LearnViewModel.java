@@ -15,7 +15,7 @@ import com.learninge.app.ui.common.BaseViewModel;
 import java.util.List;
 
 /**
- * Chủ đề theo cấp độ đã chọn (US-007) và chế độ bản đồ SCR-06.
+ * Chủ đề theo cấp độ đã chọn và chế độ bản đồ màn Chủ đề.
  */
 public class LearnViewModel extends BaseViewModel {
 

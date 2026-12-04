@@ -21,7 +21,7 @@ import com.learninge.app.ui.common.FeedbackBannerView;
 import com.learninge.app.ui.common.TimeText;
 
 /**
- * SCR-36 Thiết bị đăng nhập: xem và đăng xuất từ xa các máy khác (EP-17..EP-19).
+ * Thiết bị đăng nhập: xem và đăng xuất từ xa các máy khác (ListSessions/RevokeSession/RevokeOtherSessions).
  */
 public class SessionsFragment extends BaseFragment {
 

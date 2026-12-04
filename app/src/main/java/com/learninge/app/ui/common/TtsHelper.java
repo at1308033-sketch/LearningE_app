@@ -10,12 +10,12 @@ import androidx.lifecycle.LifecycleOwner;
 import java.util.Locale;
 
 /**
- * Đọc từ bằng giọng của máy (US-010). Gắn vào vòng đời màn hình để tự tắt khi rời đi.
+ * Đọc từ bằng giọng của máy. Gắn vào vòng đời màn hình để tự tắt khi rời đi.
  */
 public final class TtsHelper implements DefaultLifecycleObserver {
 
     /**
-     * Gọi khi máy thiếu giọng đọc của ngôn ngữ (AC-010.2).
+     * Gọi khi máy thiếu giọng đọc của ngôn ngữ.
      */
     public interface OnUnavailable {
         void onUnavailable();

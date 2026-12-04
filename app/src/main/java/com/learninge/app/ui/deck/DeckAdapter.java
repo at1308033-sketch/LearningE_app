@@ -22,7 +22,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * Thẻ bộ từ ở SCR-26; màu huy hiệu theo loại bộ.
+ * Thẻ bộ từ ở màn Bộ của tôi; màu huy hiệu theo loại bộ.
  */
 final class DeckAdapter extends ListAdapter<DeckSummary, BindingHolder<ItemDeckBinding>> {
     private final Consumer<DeckSummary> onClick;

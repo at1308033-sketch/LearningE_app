@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Bộ từ và đề thi gom theo kỳ thi (US-035).
+ * Bộ từ và đề thi gom theo kỳ thi.
  */
 public class ExamHubViewModel extends BaseViewModel {
     private static final List<String> EXAM_TAGS = List.of("TOEIC", "IELTS", "APTIS");

@@ -58,7 +58,7 @@ public final class SafFiles {
     }
 
     /**
-     * Ghi tệp vừa tạo; lỗi giữa chừng thì xóa để không còn tệp dở dang (AC-033.2).
+     * Ghi tệp vừa tạo; lỗi giữa chừng thì xóa để không còn tệp dở dang.
      */
     public Result<Void> writeText(Uri uri, String text) {
         try (OutputStream out = resolver().openOutputStream(uri, "wt")) {

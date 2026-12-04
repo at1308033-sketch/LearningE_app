@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Bản ghi chờ đẩy ({@code dirty = 1}) và việc xóa cờ sau khi server xác nhận (BR-064).
+ * Bản ghi chờ đẩy ({@code dirty = 1}) và việc xóa cờ sau khi server xác nhận.
  */
 public final class SyncOutbox {
     private static final String WORD_ID = "word_id = (SELECT id FROM words WHERE uuid = ?)";
@@ -101,7 +101,7 @@ public final class SyncOutbox {
     }
 
     /**
-     * Sau lần kéo đầu tiên mà server vẫn chưa có bộ mặc định thì đẩy bản trên máy lên, cùng mã tất định (BR-046).
+     * Sau lần kéo đầu tiên mà server vẫn chưa có bộ mặc định thì đẩy bản trên máy lên, cùng mã tất định.
      */
     public void queueMissingNotebook(long userId) {
         database.getWritableDatabase().execSQL("UPDATE decks SET dirty = 1 WHERE owner_user_id = ? AND is_default = 1 "

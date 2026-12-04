@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- INTERNET chỉ cho gRPC tới máy chủ LearningE (DEC-020). allowBackup=false (NFR-S4).
-     Quyền thông báo/khởi động lại máy được thêm ở T-052 (nhắc học). -->
+<!-- INTERNET chỉ cho gRPC tới máy chủ LearningE. allowBackup=false.
+     Quyền thông báo/khởi động lại máy được thêm cho tính năng nhắc học. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />

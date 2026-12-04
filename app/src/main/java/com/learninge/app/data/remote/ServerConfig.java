@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Địa chỉ máy chủ lấy từ BuildConfig; chỉ bản debug được ghi đè (DEC-023).
+ * Địa chỉ máy chủ lấy từ BuildConfig; chỉ bản debug được ghi đè.
  */
 public record ServerConfig(String host, int port, boolean isTls) {
     private static final String FILE = "server_config";
@@ -36,7 +36,7 @@ public record ServerConfig(String host, int port, boolean isTls) {
     }
 
     /**
-     * Dạng {@code host:port}, hiện ở SCR-35 bản debug.
+     * Dạng {@code host:port}, hiện ở màn Trạng thái đồng bộ bản debug.
      */
     public String display() {
         return host + ":" + port;

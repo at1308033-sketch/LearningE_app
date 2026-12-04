@@ -13,7 +13,7 @@ import com.learninge.app.databinding.FragmentAboutBinding;
 import com.learninge.app.ui.common.BaseFragment;
 
 /**
- * SCR-24 Giới thiệu — nội dung tĩnh, không cần ViewModel.
+ * Giới thiệu — nội dung tĩnh, không cần ViewModel.
  */
 public class AboutFragment extends BaseFragment {
 

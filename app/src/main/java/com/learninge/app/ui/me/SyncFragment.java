@@ -23,7 +23,7 @@ import com.learninge.app.ui.common.FeedbackBannerView;
 import com.learninge.app.ui.common.TimeText;
 
 /**
- * SCR-35 Trạng thái đồng bộ (US-041).
+ * Trạng thái đồng bộ.
  */
 public class SyncFragment extends BaseFragment {
 

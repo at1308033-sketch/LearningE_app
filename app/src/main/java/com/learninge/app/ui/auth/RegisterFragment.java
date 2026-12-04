@@ -19,7 +19,7 @@ import java.util.Arrays;
 import java.util.Set;
 
 /**
- * SCR-03 Đăng ký (US-001).
+ * Đăng ký.
  */
 public class RegisterFragment extends AuthFormFragment {
 
@@ -42,7 +42,7 @@ public class RegisterFragment extends AuthFormFragment {
     }
 
     private static RegisterForm form(FragmentRegisterBinding binding, String[] questions) {
-        // indexOf trả -1 khi chưa chọn, +1 thành 0 = chưa chọn (BR-009: câu hỏi 1..5).
+        // indexOf trả -1 khi chưa chọn, +1 thành 0 = chưa chọn (câu hỏi 1..5).
         int questionId = Arrays.asList(questions).indexOf(text(binding.tilQuestion)) + 1;
         return new RegisterForm(text(binding.tilEmail), text(binding.tilNickname), text(binding.tilDisplayName),
                 text(binding.tilPassword), text(binding.tilConfirm), questionId, text(binding.tilAnswer));
@@ -50,7 +50,7 @@ public class RegisterFragment extends AuthFormFragment {
 
     private void render(FragmentRegisterBinding binding, AuthFormState state) {
         if (state.isDone()) {
-            // SCR-04: sau đăng ký → thiết lập lần đầu, không vào MainActivity trực tiếp
+            // Sau đăng ký → màn Thiết lập lần đầu, không vào MainActivity trực tiếp
             NavHostFragment.findNavController(this)
                     .navigate(RegisterFragmentDirections.actionRegisterToSetup());
             return;

@@ -10,7 +10,7 @@ import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 
 /**
- * Bốn luồng của ứng dụng (DEC-011). {@code dbWrite} chỉ có một luồng nên mọi thao tác ghi CSDL tự xếp hàng.
+ * Bốn luồng của ứng dụng. {@code dbWrite} chỉ có một luồng nên mọi thao tác ghi CSDL tự xếp hàng.
  */
 public final class AppExecutors {
     private static final int DB_READ_THREADS = 2;

@@ -41,7 +41,7 @@ import com.learninge.app.ui.common.ErrorMessages;
 import java.util.Locale;
 
 /**
- * SCR-22 Tôi: hồ sơ, cài đặt học và thao tác tài khoản.
+ * Tôi: hồ sơ, cài đặt học và thao tác tài khoản.
  */
 public class MeFragment extends BaseFragment {
 

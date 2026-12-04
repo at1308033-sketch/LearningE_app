@@ -43,7 +43,7 @@ public class StudyServiceTest {
         for (int i = 0; i < 8; i++) {
             service.rate(10 + i, true);
         }
-        // Mục tiêu còn 2 nhưng phiên tối thiểu 5, bộ chỉ còn 4 từ mới (BR-010).
+        // Mục tiêu còn 2 nhưng phiên tối thiểu 5, bộ chỉ còn 4 từ mới.
         assertEquals(4, service.newSession(1).value.size());
     }
 

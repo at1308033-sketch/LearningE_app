@@ -30,7 +30,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
- * SCR-08 Chi tiết từ (US-008, US-010, US-011).
+ * Chi tiết từ.
  */
 public class WordDetailFragment extends BaseFragment {
 
@@ -103,7 +103,7 @@ public class WordDetailFragment extends BaseFragment {
                 .show();
     }
 
-    // Chỉ từ trong bộ của người dùng mới sửa, xóa được (BR-043).
+    // Chỉ từ trong bộ của người dùng mới sửa, xóa được.
     private void renderMenu(FragmentWordDetailBinding binding, WordDetail detail) {
         boolean isMine = !detail.deck().isBuiltin();
         long wordId = detail.item().word().id();

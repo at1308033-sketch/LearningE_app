@@ -30,11 +30,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Gọi {@code learninge.app.v1.ContentService} (EP-14, EP-20, EP-21). Chạy trên luồng {@code io}.
+ * Gọi {@code learninge.app.v1.ContentService} (GetManifest, GetDecks, GetExams). Chạy trên luồng {@code io}.
  */
 public class ContentRemote {
     /**
-     * Số mã tối đa trong một lời gọi EP-20, EP-21.
+     * Số mã tối đa trong một lời gọi GetDecks, GetExams.
      */
     public static final int MAX_CODES = 10;
     private static final int OPTION_COUNT = 4;
@@ -74,7 +74,7 @@ public class ContentRemote {
     }
 
     /**
-     * EP-20: tối đa {@link #MAX_CODES} bộ; thiếu bộ nào thì cả lời gọi là lỗi.
+     * GetDecks: tối đa {@link #MAX_CODES} bộ; thiếu bộ nào thì cả lời gọi là lỗi.
      */
     public Result<List<SeedDeck>> decks(List<String> codes) {
         GetDecksRequest request = GetDecksRequest.newBuilder().addAllCodes(codes).build();
@@ -84,7 +84,7 @@ public class ContentRemote {
     }
 
     /**
-     * EP-21: như {@link #decks}.
+     * GetExams: như {@link #decks}.
      */
     public Result<List<SeedExam>> exams(List<String> codes) {
         GetExamsRequest request = GetExamsRequest.newBuilder().addAllCodes(codes).build();

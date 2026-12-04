@@ -15,7 +15,7 @@ import com.learninge.app.domain.rules.LeitnerScheduler;
 import java.util.List;
 
 /**
- * Năm rương Leitner (BR-071): số thẻ mỗi hộp, kèm khoảng ôn hoặc chênh lệch sau phiên. Không chỉ dựa vào màu.
+ * Năm rương Leitner: số thẻ mỗi hộp, kèm khoảng ôn hoặc chênh lệch sau phiên. Không chỉ dựa vào màu.
  */
 public final class ChestRowView extends LinearLayout {
     private static final int[] CHESTS = {R.drawable.px_chest_1, R.drawable.px_chest_2, R.drawable.px_chest_3,
@@ -36,7 +36,7 @@ public final class ChestRowView extends LinearLayout {
     }
 
     /**
-     * SCR-21: số thẻ và khoảng ôn.
+     * Màn Tiến độ: số thẻ và khoảng ôn.
      */
     public void showCounts(List<Integer> counts) {
         for (int i = 0; i < columns.length; i++) {
@@ -50,7 +50,7 @@ public final class ChestRowView extends LinearLayout {
     }
 
     /**
-     * SCR-10: số thẻ sau phiên và chênh lệch so với trước phiên.
+     * Màn Kết quả phiên: số thẻ sau phiên và chênh lệch so với trước phiên.
      */
     public void showChange(List<Integer> before, List<Integer> after) {
         for (int i = 0; i < columns.length; i++) {

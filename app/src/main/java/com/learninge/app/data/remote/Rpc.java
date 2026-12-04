@@ -1,7 +1,7 @@
 package com.learninge.app.data.remote;
 
 /**
- * Mọi RPC app gọi, kèm deadline và quyền thử lại (SYSTEM-BLUEPRINT §Deadline và thử lại).
+ * Mọi RPC app gọi, kèm deadline và quyền thử lại.
  */
 public enum Rpc {
     REGISTER(10, false, true),

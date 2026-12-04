@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Gọi {@code learninge.app.v1.LeaderboardService} (EP-13) và đọc bản đã lưu. Chạy trên luồng {@code io}.
+ * Gọi {@code learninge.app.v1.LeaderboardService} (GetWeekly) và đọc bản đã lưu. Chạy trên luồng {@code io}.
  */
 public class LeaderboardRemote {
     private final GrpcClient client;

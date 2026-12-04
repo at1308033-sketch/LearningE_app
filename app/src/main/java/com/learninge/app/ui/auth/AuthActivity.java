@@ -19,7 +19,7 @@ import com.learninge.app.R;
 import com.learninge.app.core.ErrorCode;
 
 /**
- * Luồng chưa đăng nhập (SCR-01, 02, 03, 25). Tách khỏi {@code MainActivity} để nút back không quay lại màn đăng nhập.
+ * Luồng chưa đăng nhập (màn hình chờ, đăng nhập, đăng ký, quên mật khẩu). Tách khỏi {@code MainActivity} để nút back không quay lại màn đăng nhập.
  */
 public class AuthActivity extends AppCompatActivity {
 

@@ -3,7 +3,7 @@ package com.learninge.app.data.remote;
 import com.learninge.app.data.model.SyncRecord;
 
 /**
- * Kết quả server trả cho một bản ghi đã đẩy (BR-064).
+ * Kết quả server trả cho một bản ghi đã đẩy.
  *
  * @param current bản của server, có với STALE và với sự kiện XP
  */

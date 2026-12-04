@@ -7,7 +7,7 @@ import java.util.Random;
 import java.util.function.Supplier;
 
 /**
- * Vòng thử lại BR-077: 2 s, 4 s, 8 s (±20%), tối đa 3 lần, chỉ cho RPC idempotent.
+ * Vòng thử lại: 2 s, 4 s, 8 s (±20%), tối đa 3 lần, chỉ cho RPC idempotent.
  */
 final class RetryPolicy {
     private static final long[] DELAYS_MILLIS = {2_000, 4_000, 8_000};

@@ -25,7 +25,7 @@ import com.learninge.app.ui.common.ErrorMessages;
 import java.util.List;
 
 /**
- * SCR-26 Bộ của tôi, nằm trong tab Học (US-028).
+ * Bộ của tôi, nằm trong tab Học.
  */
 public class MyDecksFragment extends Fragment {
     // Một số trình quản lý tệp gắn CSV là text/plain hoặc application/vnd.ms-excel.

@@ -13,7 +13,7 @@ import com.learninge.app.sync.SyncView;
 import com.learninge.app.ui.common.BaseViewModel;
 
 /**
- * Trạng thái đồng bộ (US-041).
+ * Trạng thái đồng bộ.
  */
 public class SyncViewModel extends BaseViewModel {
 

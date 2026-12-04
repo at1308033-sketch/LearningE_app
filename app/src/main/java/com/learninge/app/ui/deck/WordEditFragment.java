@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * SCR-20 Thêm/sửa từ trong bộ của người dùng (US-030).
+ * Thêm/sửa từ trong bộ của người dùng.
  */
 public class WordEditFragment extends BaseFragment {
 
@@ -53,7 +53,7 @@ public class WordEditFragment extends BaseFragment {
     private void fill(FragmentWordEditBinding binding, WordEditViewModel.Form form, boolean isFirstTime) {
         binding.toolbarWordEdit.setSubtitle(getString(R.string.word_edit_subtitle, form.deck().deck().name(),
                 form.deck().deck().languageCode().toUpperCase(Locale.ROOT)));
-        // Nhãn cách đọc theo ngôn ngữ của bộ (BR-052): IPA / kana-romaji / Pinyin / Romaja.
+        // Nhãn cách đọc theo ngôn ngữ của bộ: IPA / kana-romaji / Pinyin / Romaja.
         String readingLabel = form.language() == null ? null : form.language().readingLabel();
         binding.tilReading.setHint(readingLabel == null || readingLabel.isBlank()
                 ? getString(R.string.word_reading) : readingLabel);

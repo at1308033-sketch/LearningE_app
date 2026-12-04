@@ -33,7 +33,7 @@ public final class StatisticsDao {
     }
 
     /**
-     * Số thẻ ở hộp 1..5 (BR-071).
+     * Số thẻ ở hộp 1..5.
      */
     public List<Integer> countByBox(long userId) {
         Integer[] counts = new Integer[BOX_COUNT];

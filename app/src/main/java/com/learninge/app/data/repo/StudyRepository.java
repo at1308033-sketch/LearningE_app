@@ -13,7 +13,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Ghi kết quả đánh giá thẻ (BR-011, BR-012, BR-015).
+ * Ghi kết quả đánh giá thẻ.
  */
 public final class StudyRepository {
     private final DatabaseHelper database;
@@ -42,7 +42,7 @@ public final class StudyRepository {
     }
 
     /**
-     * Ghi kết quả bài quiz chủ đề (SCR-13, SCR-14) vào bảng quiz_attempts và quiz_answers.
+     * Ghi kết quả bài quiz chủ đề (màn Làm quiz, màn Kết quả quiz) vào bảng quiz_attempts và quiz_answers.
      */
     public long recordQuizAttempt(long userId, long deckId, String attemptUuid, int correctCount, int totalCount,
                                   int durationSec, long now, List<QuizAnswerInput> answers) {

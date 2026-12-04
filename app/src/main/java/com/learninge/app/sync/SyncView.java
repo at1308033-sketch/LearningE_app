@@ -3,7 +3,7 @@ package com.learninge.app.sync;
 import com.learninge.app.data.model.SyncState;
 
 /**
- * Năm trạng thái của màn Đồng bộ (SCR-35).
+ * Năm trạng thái của màn Trạng thái đồng bộ.
  */
 public enum SyncView {
     OFFLINE, SYNCING, ERROR, PENDING, SYNCED;

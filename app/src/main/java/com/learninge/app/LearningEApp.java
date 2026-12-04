@@ -8,7 +8,7 @@ import com.learninge.app.core.ServiceLocator;
 import com.learninge.app.reminder.ReminderScheduler;
 
 /**
- * Lớp Application: tạo {@link ServiceLocator} dùng chung cho cả ứng dụng (DEC-001).
+ * Lớp Application: tạo {@link ServiceLocator} dùng chung cho cả ứng dụng.
  */
 public class LearningEApp extends Application {
     private ServiceLocator services;
@@ -27,7 +27,7 @@ public class LearningEApp extends Application {
         ReminderScheduler.createChannel(this);
     }
 
-    // NFR-P2: phát hiện đọc/ghi đĩa và gọi mạng trên luồng giao diện ở bản debug.
+    // Phát hiện đọc/ghi đĩa và gọi mạng trên luồng giao diện ở bản debug.
     private static void enableStrictMode() {
         StrictMode.setThreadPolicy(new StrictMode.ThreadPolicy.Builder()
                 .detectDiskReads()

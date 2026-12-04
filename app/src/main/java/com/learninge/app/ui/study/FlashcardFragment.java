@@ -25,10 +25,10 @@ import com.learninge.app.ui.common.Speaker;
 import com.learninge.app.ui.common.TtsHelper;
 
 /**
- * SCR-09 Flashcard, dùng chung cho học từ mới và ôn tập (US-009, US-012).
+ * Flashcard, dùng chung cho học từ mới và ôn tập.
  */
 public class FlashcardFragment extends BaseFragment {
-    // Hai nửa 175 ms = 350 ms (AC-009.2: không quá 400 ms).
+    // Hai nửa 175 ms = 350 ms (không quá 400 ms).
     private static final int HALF_FLIP_MILLIS = 175;
     private static final float CAMERA_DISTANCE_DP = 8000;
 

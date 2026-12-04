@@ -1,7 +1,7 @@
 package com.learninge.app.domain.rules;
 
 /**
- * 5 dạng câu hỏi quiz chủ đề (BR-020). Thứ tự khai báo là thứ tự dùng khi xoay vòng dạng câu;
+ * 5 dạng câu hỏi quiz chủ đề. Thứ tự khai báo là thứ tự dùng khi xoay vòng dạng câu;
  * giá trị lưu DB là {@link #name()} của cột {@code quiz_answers.question_type}.
  */
 public enum QuizQuestionType {

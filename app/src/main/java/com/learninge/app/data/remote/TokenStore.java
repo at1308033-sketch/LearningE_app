@@ -18,7 +18,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
 /**
- * Token phiên trong SharedPreferences riêng tư, mã hóa AES-GCM bằng khóa Android Keystore (NFR-S4, TM-06).
+ * Token phiên trong SharedPreferences riêng tư, mã hóa AES-GCM bằng khóa Android Keystore.
  * Không ghi token ra log. Gọi trên luồng nền.
  */
 public final class TokenStore {

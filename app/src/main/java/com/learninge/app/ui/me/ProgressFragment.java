@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * SCR-21 Tiến độ (US-017).
+ * Tiến độ.
  */
 public class ProgressFragment extends BaseFragment {
 

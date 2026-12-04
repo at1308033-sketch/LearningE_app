@@ -1,4 +1,4 @@
-# Copies the public proto package from LearningE_Server and records hashes in proto.lock (GRPC-API).
+# Copies the public proto package from LearningE_Server and records hashes in proto.lock.
 # Usage: tools/sync-proto.ps1 -Server D:\Android\LearningE_Server     copy and rewrite proto.lock
 param([Parameter(Mandatory = $true)][string]$Server)
 $ErrorActionPreference = 'Stop'
