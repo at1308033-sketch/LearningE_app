@@ -1,63 +1,38 @@
 @startuml
 !include ../_style.puml
-title Hoạt động — Tạo / sửa bộ từ vựng (FLOW-014, UC-018, UC-021)
+title Hoạt động — Quản lý bộ từ và từ của người dùng
 
-|Người học|
-|Ứng dụng|
-|CSDL SQLite|
-|Người học|
+|Người dùng|
 start
-:Tab Học → "Bộ của tôi";
-if (Chọn thao tác?) then (Tạo bộ)
-  :Nhập tên, mô tả, chọn ngôn ngữ
-  en / ja / zh / ko (BR-052);
-  |Ứng dụng|
-  if (Tên 1–50 ký tự và chưa trùng\n(không phân biệt hoa thường)?\n(BR-044)) then (không)
-    :Báo "Vui lòng nhập tên bộ" /
-    "Bạn đã có bộ tên này",
-    giữ form để sửa;
-    stop
-  else (có)
-  endif
-  :Chuẩn bị bộ mới (0 từ);
-else (Mở một bộ)
-  |Ứng dụng|
-  :Hiện danh sách từ, nhãn
-  "cách đọc" theo ngôn ngữ;
-  if (Bộ có sẵn?\n(BR-043)) then (có)
-    :Chỉ cho Học, Quiz, Export
-    (FLOW-004 / 005 / 016);
-    stop
-  else (không: bộ của tôi)
-  endif
-  |Người học|
-  :Thêm / sửa / xóa từ
-  hoặc xóa bộ;
-  note left
-    Xóa bộ: hỏi xác nhận
-    "Xóa bộ và x từ? Tiến độ
-    học cũng bị xóa"; bộ
-    "Sổ tay của tôi" không
-    có nút xóa (BR-045).
-    Đổi ngôn ngữ chỉ khi
-    bộ chưa có từ (BR-052).
-  end note
-  |Ứng dụng|
-  if (Term trùng trong bộ sau chuẩn hóa?\n(BR-047: "Apple" ≡ " apple")) then (trùng)
-    :Báo "Từ này đã có trong bộ";
-    stop
+:Vào tab Học, mục Bộ của tôi,\nchọn thao tác;
+|App|
+if (Thao tác?) then (Tạo bộ)
+  :DeckRules.checkDeck: tên 1 đến 50,\nmô tả tối đa 200 ký tự;
+  if (Sai độ dài hoặc đã có bộ cùng tên?) then (có)
+    :Báo lỗi tại trường;
   else (không)
+    :DeckEditor.createDeck,\nđánh dấu dirty để đồng bộ;
+  endif
+elseif (Thêm hoặc sửa từ) then (Thêm hoặc sửa từ)
+  if (Bộ có sẵn của hệ thống?) then (có)
+    :READ_ONLY, bộ chỉ đọc;
+  else (không)
+    :DeckRules.checkWord kiểm độ dài\nterm, meaning, ví dụ;
+    if (Sai độ dài hoặc trùng từ trong bộ?) then (có)
+      :Báo lỗi tại trường;
+    else (không)
+      :DeckEditor.addWord hoặc updateWord;
+    endif
+  endif
+elseif (Xóa từ) then (Xóa từ)
+  :Xác nhận rồi markDeleted,\ngiữ dấu xóa để đồng bộ;
+else (Sửa hoặc xóa bộ)
+  if (Bộ có sẵn, hoặc là Sổ tay của tôi,\nhoặc đổi ngôn ngữ khi bộ đã có từ?) then (có)
+    :READ_ONLY, không thực hiện;
+  else (không)
+    :updateDeck hoặc deleteDeck,\nxóa kèm mọi từ và tiến độ của bộ;
   endif
 endif
-|CSDL SQLite|
-:Ghi trong 1 giao dịch
-(xóa bộ: bộ + từ + tiến độ thẻ);
-|Ứng dụng|
-if (Ghi thành công?) then (không)
-  :Rollback; báo "Đã có lỗi khi
-  lưu dữ liệu, vui lòng thử lại";
-else (có)
-  :Cập nhật danh sách ngay;
-endif
+:SyncScheduler gửi thay đổi\nở lần đồng bộ kế tiếp;
 stop
 @enduml

@@ -1,0 +1,43 @@
+@startuml
+!include ../_style.puml
+title Hoạt động — Học từ mới bằng flashcard
+
+|Người dùng|
+start
+:Chọn chủ đề ở tab Học\nhoặc bấm Bắt đầu học ở Trang chủ;
+:Mở Danh sách từ,\nbấm Học từ mới;
+|App|
+:FlashcardViewModel.start\nStudyService.newSession(deckId);
+:Số thẻ = max(5, mục tiêu ngày\ntrừ số từ đã học hôm nay),\ntối đa bằng số từ mới còn lại;
+if (Không còn từ mới?) then (có)
+  :Hiện trạng thái trống\nBạn đã học hết từ mới của chủ đề này;
+  stop
+else (không)
+endif
+repeat
+  :Hiện mặt trước thẻ;
+  |Người dùng|
+  :Chạm để lật thẻ, nghe phát âm nếu muốn;
+  if (Thoát giữa phiên?) then (có)
+    |App|
+    :leaveSession: vẫn ghi XP\ncủa các thẻ đã đánh giá;
+    stop
+  else (không)
+  endif
+  |Người dùng|
+  :Chọn Đã nhớ hoặc Chưa nhớ;
+  |App|
+  :StudyService.rate: LeitnerScheduler.nextBox\nlưu hộp, ngày ôn kế tiếp vào card_progress;
+  if (Ghi CSDL lỗi?) then (có)
+    :Báo lỗi bằng Snackbar,\ngiữ nguyên thẻ;
+  else (không)
+    :Tăng bộ đếm nhớ hoặc chưa nhớ;
+  endif
+repeat while (Còn thẻ?) is (còn) not (hết)
+:StudyService.finishSession ghi study_log,\ntính chuỗi ngày và XP (có trần 500/ngày);
+:SyncScheduler.onActivityFinished;
+:Mở màn Kết quả phiên;
+|Người dùng|
+:Xem kết quả, bấm Xong\nhoặc Học tiếp chủ đề;
+stop
+@enduml

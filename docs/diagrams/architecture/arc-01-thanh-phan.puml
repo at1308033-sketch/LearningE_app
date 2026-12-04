@@ -1,0 +1,58 @@
+@startuml
+!include ../_style.puml
+title Thành phần hệ thống — app Android và máy chủ
+
+actor "Người dùng" as U
+
+package "App Android LearningE" as APP {
+  component "ui\nFragment, ViewModel" as UI
+  component "domain\nService và domain.rules" as DOM
+  component "data.repo + data.dao\nRepository, DAO" as REPO
+  component "data.remote\nGrpcClient, AuthRemote, SyncRemote,\nContentRemote, LeaderboardRemote" as REM
+  component "sync\nSyncManager, SyncScheduler" as SYN
+  component "reminder\nReminderScheduler, ReminderReceiver" as REMI
+  database "learninge.db\nSQLite trên máy" as LDB
+}
+
+package "Dịch vụ Android" as OS {
+  component "AlarmManager,\nNotificationManager" as ALM
+  component "TextToSpeech,\nStorage Access Framework" as SYS
+}
+
+package "Máy chủ LearningE_Server" as SRV {
+  component "edge :50051\ncổng gRPC duy nhất" as EDGE
+  component "auth :50052" as AUTH
+  component "sync :50053" as SYNC
+  component "content :50054" as CONT
+  component "gamification :50055" as GAME
+  component "insight :50056" as INSI
+  database "auth.db\nSQLite" as ADB
+  database "sync.db\nSQLite" as SDB
+  database "MongoDB" as MDB
+}
+
+U --> UI : học, ôn, quiz, thi
+UI --> DOM
+DOM --> REPO
+REPO --> LDB
+DOM --> REM : đăng nhập, bảng xếp hạng,\ncập nhật nội dung
+SYN --> REPO
+SYN --> REM : push, pull
+UI --> SYN : kích hoạt đồng bộ
+REMI --> ALM
+UI --> SYS
+REM --> EDGE : gRPC qua TLS
+
+EDGE --> AUTH
+EDGE --> SYNC
+EDGE --> CONT
+EDGE --> GAME
+EDGE --> INSI
+AUTH --> ADB
+SYNC --> SDB
+CONT --> MDB
+GAME --> MDB
+INSI --> MDB
+AUTH ..> SYNC : sự kiện outbox
+SYNC ..> GAME : sự kiện outbox
+@enduml

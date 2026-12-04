@@ -1,0 +1,71 @@
+@startuml
+!include ../_style.puml
+left to right direction
+title Bản đồ màn hình (2/2) — tab Luyện tập, Tra từ và Tôi
+
+package "Tab Luyện tập" as PRA {
+  rectangle "Luyện tập\nPracticeFragment" as PR
+  rectangle "Quiz\nQuizFragment" as QZ
+  rectangle "Kết quả quiz\nQuizResultFragment" as QR
+  rectangle "Lịch sử quiz\nQuizHistoryFragment" as QH
+}
+
+package "Luyện thi" as EXAM {
+  rectangle "Luyện thi\nExamHubFragment" as EH
+  rectangle "Bài thi\nExamFragment" as EX
+  rectangle "Hoàn thành bài thi\nExamResultFragment" as ER
+  rectangle "Lịch sử thi thử\nExamHistoryFragment" as EHI
+  rectangle "Tài nguyên chính thức\nExamResourcesFragment" as ERS
+}
+
+package "Tab Tra từ" as SEA {
+  rectangle "Tra từ\nSearchFragment" as SE
+}
+
+package "Tab Tôi" as ME {
+  rectangle "Tôi\nMeFragment" as MEF
+  rectangle "Tiến độ\nProgressFragment" as PG
+  rectangle "Đồng bộ\nSyncFragment" as SY
+  rectangle "Thiết bị đăng nhập\nSessionsFragment" as SS
+  rectangle "Đổi mật khẩu\nChangePasswordFragment" as CP
+  rectangle "Giới thiệu\nAboutFragment" as AB
+}
+
+package "Màn hình đến từ tab khác" as OTH {
+  rectangle "Bảng xếp hạng\nLeaderboardFragment" as LB
+  rectangle "Chi tiết từ\nWordDetailFragment" as WD
+  rectangle "Chi tiết bộ\nDeckDetailFragment" as DD
+  rectangle "Flashcard\nFlashcardFragment" as FC
+  rectangle "Trang chủ\nHomeFragment" as HM
+  rectangle "Đăng nhập\nLoginFragment (AuthActivity)" as LOG
+}
+
+HM --> EH : Thử một đề luyện thi
+HM --> LB : Bảng xếp hạng tuần
+
+PR --> QZ : chọn bộ từ
+PR --> QH
+PR --> EH
+QZ --> QR
+QR --> QZ : Làm lại
+QH --> QR : chọn lượt quiz
+
+EH --> EX : Làm bài
+EH --> EHI
+EH --> ERS
+EH --> DD : bộ từ luyện thi
+EX --> ER : nộp bài hoặc hết giờ
+ER --> EX : Làm lại
+EHI --> ER
+
+SE --> WD : chọn từ
+
+MEF --> PG
+MEF --> SY
+MEF --> SS
+MEF --> LB
+MEF --> CP
+MEF --> AB
+MEF --> LOG : Khách bấm Đăng ký / Đăng nhập,\nđăng xuất, xóa tài khoản
+PG --> FC : Ôn tập
+@enduml

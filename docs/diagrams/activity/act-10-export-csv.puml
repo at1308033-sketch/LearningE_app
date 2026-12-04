@@ -1,0 +1,33 @@
+@startuml
+!include ../_style.puml
+title Hoạt động — Xuất từ vựng ra tệp CSV
+
+|Người dùng|
+start
+:Mở Chi tiết bộ;
+if (Bộ có từ?) then (không)
+  :Nút Xuất CSV bị tắt;
+  stop
+else (có)
+  :Bấm Xuất CSV;
+endif
+|App|
+:exportName gợi ý tên\ntên bộ_yyyyMMdd.csv;
+|Người dùng|
+:Chọn nơi lưu trong bộ chọn tệp hệ thống;
+if (Hủy chọn?) then (có)
+  stop
+else (không)
+endif
+|App|
+:ImportExportService.export\nđọc các từ của bộ;
+:CsvCodec.format: BOM UTF-8, tiêu đề\nterm, reading, meaning, example,\nexample_translation;
+:SafFiles.writeText ghi tệp;
+if (Ghi lỗi?) then (có)
+  :Xóa tệp dở dang,\nbáo lỗi xuất tệp;
+  stop
+else (không)
+  :Báo Đã xuất n từ;
+  stop
+endif
+@enduml

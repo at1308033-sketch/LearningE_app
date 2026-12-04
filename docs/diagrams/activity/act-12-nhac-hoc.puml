@@ -1,0 +1,48 @@
+@startuml
+!include ../_style.puml
+title Hoạt động — Nhắc học hằng ngày
+
+|App|
+start
+if (Máy vừa khởi động lại?) then (có)
+  :BootReceiver nhận BOOT_COMPLETED;
+else (không)
+  |Người dùng|
+  :Bật nhắc học và chọn giờ\nở Thiết lập hoặc tab Tôi;
+  |App|
+  :Lưu cài đặt;
+endif
+:ReminderScheduler.reschedule;
+if (Nhắc học bật?) then (không)
+  :Hủy báo thức;
+  stop
+else (có)
+  :ReminderRules.nextTrigger: giờ đã chọn\nhôm nay hoặc ngày mai nếu đã qua;
+  if (Được phép báo thức chính xác?) then (có)
+    :AlarmManager.setExactAndAllowWhileIdle;
+  else (không)
+    :AlarmManager.setWindow\ncửa sổ 10 phút;
+  endif
+endif
+:Đến giờ: ReminderReceiver nhận báo thức;
+:Đặt ngay báo thức cho ngày kế tiếp\n(tự hủy nếu nhắc học đã tắt);
+if (Nhắc học tắt hoặc thiếu\nquyền thông báo?) then (có)
+  stop
+else (không)
+endif
+if (Chưa có người dùng hiện tại?) then (có)
+  stop
+else (không)
+endif
+:progressService.today lấy số từ đã học,\nmục tiêu ngày, số thẻ đến hạn;
+if (ReminderRules.shouldNotify:\nchưa đạt mục tiêu hoặc còn thẻ đến hạn?) then (không)
+  stop
+else (có)
+  :Hiện thông báo Đến giờ học rồi;
+endif
+|Người dùng|
+:Bấm thông báo;
+|App|
+:Mở MainActivity\n(hoặc AuthActivity nếu chưa có phiên);
+stop
+@enduml

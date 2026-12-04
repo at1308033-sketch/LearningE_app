@@ -1,0 +1,55 @@
+@startuml
+!include ../_style.puml
+title Bản đồ màn hình (1/2) — đăng nhập, tab Trang chủ và tab Học
+
+package "AuthActivity (nav_auth)" as AUTH {
+  rectangle "Màn hình chờ\nSplashFragment" as SPL
+  rectangle "Đăng nhập\nLoginFragment" as LOG
+  rectangle "Tạo tài khoản\nRegisterFragment" as REG
+  rectangle "Thiết lập\nSetupFragment" as SET
+  rectangle "Quên mật khẩu\nForgotPasswordFragment" as FOR
+}
+
+package "MainActivity (nav_main) - tab Trang chủ" as HOME {
+  rectangle "Trang chủ\nHomeFragment" as HM
+}
+
+package "Tab Học" as LEARN {
+  rectangle "Học\nLearnFragment\n(Chủ đề có sẵn, Bộ của tôi)" as LN
+  rectangle "Danh sách từ\nWordListFragment" as WL
+  rectangle "Chi tiết từ\nWordDetailFragment" as WD
+  rectangle "Chi tiết bộ\nDeckDetailFragment" as DD
+  rectangle "Tạo bộ mới / Sửa bộ\nDeckEditFragment" as DE
+  rectangle "Thêm từ / Sửa từ\nWordEditFragment" as WE
+  rectangle "Xem trước import\nImportFragment" as IM
+}
+
+package "Học thẻ" as STUDY {
+  rectangle "Flashcard\nFlashcardFragment" as FC
+  rectangle "Kết quả phiên\nSessionResultFragment" as SR
+}
+
+SPL --> LOG : chưa có phiên
+SPL --> HM : còn phiên
+LOG --> REG
+LOG --> FOR
+LOG --> HM : đăng nhập, hoặc Khách
+REG --> SET
+SET --> HM
+
+HM --> FC : Bắt đầu học
+HM --> WL : chủ đề gần nhất
+LN --> WL : chọn chủ đề
+LN --> DE : Tạo bộ
+LN --> IM : Nhập CSV
+LN --> DD : chọn bộ của tôi
+WL --> WD
+WL --> FC : Học từ mới
+WD --> WE : Sửa từ
+DD --> WD
+DD --> WE : thêm từ
+DD --> DE : Sửa bộ
+DD --> FC : Học
+FC --> SR
+SR --> FC : Học tiếp chủ đề
+@enduml

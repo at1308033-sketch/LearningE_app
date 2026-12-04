@@ -1,0 +1,48 @@
+@startuml
+!include ../_style.puml
+title Hoạt động — Làm bài thi thử
+
+|Người dùng|
+start
+:Vào Luyện thi, chọn đề\nrồi bấm Làm bài hoặc Làm tiếp;
+|App|
+:ExamService.startOrResume(testCode);
+if (Không có đề?) then (có)
+  :NOT_FOUND, báo lỗi;
+  stop
+else (không)
+endif
+if (Có lượt đang làm đã hết giờ?) then (có)
+  :Tự nộp lượt đó, trả TIME_UP;
+  :Mở Kết quả với thông báo\nHết giờ, bài đã được nộp;
+  stop
+else (không)
+  :Tạo lượt mới hoặc tiếp tục lượt cũ,\nđồng hồ tính từ lúc bắt đầu;
+endif
+repeat
+  |Người dùng|
+  :Chọn đáp án, đánh dấu câu,\nchuyển câu hoặc mở bảng câu hỏi;
+  |App|
+  :Lưu ngay từng câu vào CSDL;
+  if (Hết giờ?) then (có)
+    :CountDownTimer về 0: submit(true);
+  else (không)
+  endif
+repeat while (Còn thời gian và chưa nộp?) is (còn) not (nộp hoặc hết giờ)
+|Người dùng|
+:Bấm Nộp bài, xác nhận\n(báo số câu còn trống nếu có);
+|App|
+:ExamService.submit: chấm điểm\nround(đúng x 100 / tổng), câu trống tính sai;
+:Một giao dịch: ghi kết quả, study_log,\nXP bằng số câu đúng;
+:SyncScheduler.onActivityFinished;
+:Mở Kết quả thi: điểm, đúng/sai\nvà đáp án từng câu;
+|Người dùng|
+if (Chọn tiếp?) then (Làm lại)
+  |App|
+  :Mở lại bài thi cùng đề;
+else (Về Luyện thi)
+  |App|
+  :Về màn Luyện thi;
+endif
+stop
+@enduml
