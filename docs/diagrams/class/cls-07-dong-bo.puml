@@ -1,0 +1,178 @@
+@startuml
+!include ../_style.puml
+set separator none
+title Lớp đồng bộ dữ liệu (sync, SyncRepository và SyncRemote)
+hide empty methods
+skinparam classAttributeIconSize 0
+
+package "com.learninge.app.sync" {
+  class SyncScheduler {
+    -SyncManager manager
+    -SyncRepository repository
+    -SessionStore session
+    -NetworkMonitor network
+    -AppExecutors executors
+    -Runnable contentUpdate
+    +start()
+    +onSignedIn()
+    +onForeground()
+    +onActivityFinished()
+    +onManualRequest()
+  }
+  class SyncManager {
+    -Supplier<SyncRemote> remote
+    -SyncRepository repository
+    -SessionStore session
+    -AppExecutors executors
+    -Clock clock
+    -MutableLiveData<SyncStatus> status
+    +status() : LiveData<SyncStatus>
+    +requestSync()
+    +syncOnce() : Result<Void>
+  }
+  class SyncStatus <<record>> {
+    +boolean isRunning
+    +int pushed
+    +int total
+    +{static} SyncStatus IDLE
+  }
+  enum SyncView {
+    OFFLINE
+    SYNCING
+    ERROR
+    PENDING
+    SYNCED
+    +{static} of(boolean, SyncStatus, SyncState, int) : SyncView
+  }
+}
+
+package "com.learninge.app.data.repo" {
+  class SyncRepository <<final>> {
+    -DatabaseHelper database
+    -SyncOutbox outbox
+    -SyncInbox inbox
+    -SyncStateDao state
+    -ProgressRepository progress
+    +state(long) : SyncState
+    +countPending(long) : int
+    +nextBatch(long, int) : List<SyncRecord>
+    +applyPush(long, List<SyncRecord>, List<PushResult>) : String
+    +applyPull(long, PullPage, List<SyncRecord>)
+    +enterEpoch(long, long) : boolean
+    +queueMissingNotebook(long)
+    +finish(long, String, long)
+    +saveRejected(long, String, long)
+  }
+  class SyncOutbox <<final>> {
+    -DatabaseHelper database
+    +next(long, int) : List<SyncRecord>
+    +confirm(long, SyncRecord, long)
+    +queueMissingNotebook(long)
+    +queueAll(long)
+  }
+  class SyncInbox <<final>> {
+    -DatabaseHelper database
+    +apply(long, SyncRecord, boolean) : boolean
+  }
+}
+
+package "com.learninge.app.data.dao" {
+  class SyncStateDao <<final>> {
+    +insertIfAbsent(long)
+    +find(long) : SyncState
+    +saveCursor(long, long)
+    +saveEpoch(long, long)
+    +saveSuccess(long, long)
+    +saveError(long, String, long)
+    +countDirty(long) : int
+  }
+}
+
+package "com.learninge.app.data.remote" {
+  class SyncRemote {
+    -GrpcClient client
+    +{static} firstFitting(List<SyncRecord>) : List<SyncRecord>
+    +push(String, List<SyncRecord>) : Result<PushReply>
+    +pull(long) : Result<PullPage>
+  }
+  class SyncMapper <<final>> {
+    ~{static} toProto(SyncRecord) : Change
+    ~{static} fromProto(Change) : SyncRecord
+  }
+  class PullPage <<record>> {
+    +List<SyncRecord> records
+    +long nextCursor
+    +boolean hasMore
+    +long dataEpoch
+  }
+  class PushReply <<record>> {
+    +List<PushResult> results
+    +long dataEpoch
+  }
+  class PushResult <<record>> {
+    +Status status
+    +long serverSeq
+    +SyncRecord current
+    +String errorCode
+  }
+}
+
+package "com.learninge.app.data.model" {
+  class SyncRecord <<record>> {
+    +SyncType type
+    +String key
+    +long updatedAt
+    +boolean isDeleted
+    +long serverSeq
+    +Map<String,Object> fields
+  }
+  class SyncState <<record>> {
+    +String deviceId
+    +long cursor
+    +Long lastSyncAt
+    +String lastErrorCode
+    +Long lastErrorAt
+    +long dataEpoch
+  }
+  enum SyncType {
+    SETTINGS
+    DECK
+    WORD
+    CARD_PROGRESS
+    FAVORITE
+    STUDY_LOG
+    QUIZ_ATTEMPT
+    EXAM_ATTEMPT
+    XP_EVENT
+  }
+}
+
+SyncScheduler --> "1" SyncManager
+SyncScheduler --> "1" SyncRepository
+SyncManager --> "1" SyncRepository
+SyncManager ..> SyncRemote
+SyncManager --> "1" SyncStatus
+SyncView ..> SyncStatus
+SyncView ..> SyncState
+
+SyncRepository *-- "1" SyncOutbox
+SyncRepository *-- "1" SyncInbox
+SyncRepository --> "1" SyncStateDao
+SyncRepository ..> PullPage
+SyncRepository ..> PushResult
+
+SyncRemote ..> SyncMapper
+SyncRemote ..> PushReply
+SyncRemote ..> PullPage
+PushReply *-- "0..*" PushResult
+PullPage o-- "0..*" SyncRecord
+PushResult --> "0..1" SyncRecord : current
+SyncOutbox ..> SyncRecord
+SyncInbox ..> SyncRecord
+SyncMapper ..> SyncRecord
+SyncRecord --> "1" SyncType
+SyncStateDao ..> SyncState
+
+SyncScheduler -[hidden]down-> SyncRepository
+SyncRepository -[hidden]down-> SyncRemote
+@enduml

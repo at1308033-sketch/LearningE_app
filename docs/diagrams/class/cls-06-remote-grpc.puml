@@ -1,0 +1,190 @@
+@startuml
+!include ../_style.puml
+set separator none
+title Lớp gọi máy chủ qua gRPC (data.remote)
+hide empty methods
+skinparam classAttributeIconSize 0
+
+package "com.learninge.app.data.remote" {
+  class GrpcClient {
+    -ServerConfig config
+    -TokenStore tokens
+    -NetworkMonitor network
+    -Executor io
+    -RetryPolicy retry
+    -Map<Rpc,Long> blockedUntil
+    +GrpcClient(ServerConfig, TokenStore, NetworkMonitor, Executor)
+    +config() : ServerConfig
+    +setSessionListener(SessionListener)
+    +call(Rpc, Function<Channel,S>, Function<S,T>) : Result<T>
+  }
+  interface "GrpcClient.SessionListener" as SessionListener {
+    +onSessionEnded(ErrorCode)
+  }
+  enum Rpc {
+    REGISTER
+    LOGIN
+    LOGOUT
+    GET_ME
+    UPDATE_ME
+    CHANGE_PASSWORD
+    GET_RESET_QUESTION
+    RESET_PASSWORD
+    DELETE_ACCOUNT
+    LIST_SESSIONS
+    REVOKE_SESSION
+    REVOKE_OTHER_SESSIONS
+    PUSH
+    PULL
+    GET_WEEKLY
+    GET_MANIFEST
+    GET_DECKS
+    GET_EXAMS
+    ~int deadlineSeconds
+    ~boolean isIdempotent
+    ~boolean isPublic
+  }
+  class ServerConfig <<record>> {
+    +String host
+    +int port
+    +boolean isTls
+    +{static} load(Context) : ServerConfig
+    +display() : String
+  }
+  class TokenStore <<final>> {
+    +token() : String
+    +save(String, long)
+    +clear()
+  }
+  class NetworkMonitor <<final>> {
+    +online() : LiveData<Boolean>
+    +isOnline() : boolean
+    +addOnAvailable(Runnable)
+  }
+  class RetryPolicy <<final>> {
+    ~run(boolean, Supplier<T>) : T
+  }
+  class HeaderInterceptor <<final>> {
+    -int clientVersion
+    -String token
+    +interceptCall(MethodDescriptor, CallOptions, Channel) : ClientCall
+  }
+  class GrpcErrorMapper <<final>> {
+    ~{static} toResult(StatusRuntimeException) : Result<T>
+    ~{static} retryAfterSeconds(StatusRuntimeException) : int
+  }
+  class PlaintextPolicy <<final>> {
+    ~{static} isAllowed(boolean, String, Set<String>) : boolean
+  }
+
+  class AuthRemote {
+    -GrpcClient client
+    -String deviceName
+    +register(RegisterForm) : Result<RemoteSession>
+    +login(String, String) : Result<RemoteSession>
+    +logout() : Result<Void>
+    +updateMe(String, String) : Result<RemoteProfile>
+    +deleteAccount(String) : Result<Void>
+    +sessions() : Result<List<DeviceSession>>
+    +revokeSession(long) : Result<Void>
+    +revokeOtherSessions() : Result<Void>
+    +changePassword(String, String) : Result<Void>
+    +getResetQuestion(String) : Result<Integer>
+    +resetPassword(String, String, String) : Result<RemoteSession>
+  }
+  class ContentRemote {
+    -GrpcClient client
+    +manifest(long) : Result<Manifest>
+    +decks(List<String>) : Result<List<SeedDeck>>
+    +exams(List<String>) : Result<List<SeedExam>>
+  }
+  class "ContentRemote.Manifest" as Manifest <<record>> {
+    +long version
+    +boolean isNotModified
+    +List<SeedLanguage> languages
+    +List<Item> decks
+    +List<Item> exams
+  }
+  class "ContentRemote.Item" as Item <<record>> {
+    +String code
+    +int version
+  }
+  class LeaderboardRemote {
+    -GrpcClient client
+    +fetchWeekly() : Result<byte[]>
+    +{static} parse(byte[], long, boolean) : Result<Leaderboard>
+  }
+  class SyncRemote {
+    -GrpcClient client
+    +{static} firstFitting(List<SyncRecord>) : List<SyncRecord>
+    +push(String, List<SyncRecord>) : Result<PushReply>
+    +pull(long) : Result<PullPage>
+  }
+  class SyncMapper <<final>> {
+    ~{static} toProto(SyncRecord) : Change
+    ~{static} fromProto(Change) : SyncRecord
+  }
+
+  class RemoteSession <<record>> {
+    +String token
+    +long expiresAtMillis
+    +String userId
+    +String email
+    +String nickname
+    +String displayName
+    +long createdAtMillis
+  }
+  class RemoteProfile <<record>> {
+    +String email
+    +String nickname
+    +String displayName
+  }
+  class PullPage <<record>> {
+    +List<SyncRecord> records
+    +long nextCursor
+    +boolean hasMore
+    +long dataEpoch
+  }
+  class PushReply <<record>> {
+    +List<PushResult> results
+    +long dataEpoch
+  }
+  class PushResult <<record>> {
+    +Status status
+    +long serverSeq
+    +SyncRecord current
+    +String errorCode
+  }
+  enum "PushResult.Status" as PushStatus {
+    APPLIED
+    STALE
+    DUPLICATE
+    REJECTED
+  }
+}
+
+GrpcClient --> "1" ServerConfig
+GrpcClient --> "1" TokenStore
+GrpcClient --> "1" NetworkMonitor
+GrpcClient *-- "1" RetryPolicy
+GrpcClient ..> Rpc
+GrpcClient ..> HeaderInterceptor : tạo mỗi lần gọi
+GrpcClient ..> GrpcErrorMapper
+GrpcClient ..> SessionListener
+ServerConfig ..> PlaintextPolicy
+AuthRemote --> "1" GrpcClient
+ContentRemote --> "1" GrpcClient
+LeaderboardRemote --> "1" GrpcClient
+SyncRemote --> "1" GrpcClient
+AuthRemote ..> RemoteSession
+AuthRemote ..> RemoteProfile
+ContentRemote ..> Manifest
+Manifest *-- "0..*" Item
+SyncRemote ..> SyncMapper
+SyncRemote ..> PullPage
+SyncRemote ..> PushReply
+PushReply *-- "0..*" PushResult
+PushResult --> "1" PushStatus
+
+AuthRemote -[hidden]down-> ContentRemote
+@enduml
