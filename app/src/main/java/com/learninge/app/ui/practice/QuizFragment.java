@@ -22,6 +22,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.learninge.app.R;
 import com.learninge.app.databinding.FragmentQuizBinding;
 import com.learninge.app.databinding.ItemOptionBinding;
+import com.learninge.app.domain.rules.QuizGenerator;
 import com.learninge.app.domain.rules.QuizQuestionType;
 import com.learninge.app.ui.common.BaseFragment;
 import com.learninge.app.ui.common.Motion;
@@ -328,8 +329,12 @@ public class QuizFragment extends BaseFragment {
             };
             binding.cgQuizBank.addView(tokenChip(bank.get(i), answered, onClick));
         }
-        binding.btnQuizOrderSubmit.setEnabled(!answered && placed.size() >= 2);
+        binding.btnQuizOrderSubmit.setEnabled(
+                QuizGenerator.canSubmitOrder(answered, placed.size(), bank.size()));
         binding.btnQuizOrderSubmit.setOnClickListener(answered ? null : v -> {
+            if (!QuizGenerator.canSubmitOrder(false, placed.size(), bank.size())) {
+                return;
+            }
             List<String> tokens = new ArrayList<>(placed);
             placed.clear();
             viewModel.submitOrder(tokens);

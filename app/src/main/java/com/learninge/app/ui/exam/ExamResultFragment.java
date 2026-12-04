@@ -33,6 +33,7 @@ public class ExamResultFragment extends BaseFragment {
     private static final int SCORE_MAX = 100;
 
     private boolean isFirstRender = true;
+    private long attemptId;
 
     public ExamResultFragment() {
         super(R.layout.fragment_exam_result);
@@ -49,6 +50,7 @@ public class ExamResultFragment extends BaseFragment {
         FragmentExamResultBinding binding = FragmentExamResultBinding.bind(view);
         padStatusBar(binding.headerExamResult);
         ExamResultFragmentArgs args = ExamResultFragmentArgs.fromBundle(requireArguments());
+        attemptId = args.getAttemptId();
         binding.bannerExam.show(FeedbackBannerView.Kind.INFO, getString(R.string.exam_score_note));
         if (args.getIsTimeUp() && savedInstanceState == null) {
             Snackbar.make(view, R.string.exam_time_up, Snackbar.LENGTH_LONG).show();
@@ -56,16 +58,22 @@ public class ExamResultFragment extends BaseFragment {
         NavController nav = NavHostFragment.findNavController(this);
         binding.btnExamDone.setOnClickListener(v -> nav.navigateUp());
         ExamResultViewModel viewModel = new ViewModelProvider(this).get(ExamResultViewModel.class);
-        viewModel.session().observe(getViewLifecycleOwner(), result -> render(binding, nav, result));
-        viewModel.load(args.getAttemptId());
+        viewModel.session().observe(getViewLifecycleOwner(), result -> render(binding, nav, viewModel, result));
+        viewModel.load(attemptId);
     }
 
-    private void render(FragmentExamResultBinding binding, NavController nav, Result<ExamSession> result) {
+    private void render(FragmentExamResultBinding binding, NavController nav, ExamResultViewModel viewModel,
+                        Result<ExamSession> result) {
         if (!result.isOk()) {
+            binding.esExamResult.setVisibility(View.VISIBLE);
+            // EmptyStateView chỉ nhận String cho title; ưu tiên hiện đúng lỗi từ ErrorMessages.
+            binding.esExamResult.setTitle(ErrorMessages.of(requireContext(), result.error));
+            binding.esExamResult.setAction(R.string.common_retry, v -> viewModel.load(attemptId));
             Snackbar.make(binding.getRoot(), ErrorMessages.of(requireContext(), result.error), Snackbar.LENGTH_LONG)
                     .show();
             return;
         }
+        binding.esExamResult.setVisibility(View.GONE);
         ExamAttempt attempt = result.value.attempt();
         binding.tvExamResultTest.setText(attempt.test().title());
         if (isFirstRender) {

@@ -28,6 +28,8 @@ import java.util.Locale;
 public class MeViewModel extends BaseViewModel {
     /** Giá trị của {@link #logoutPrompt()} khi chưa có thay đổi nào chờ đồng bộ. */
     static final int PROMPT_CONFIRM = -1;
+    /** Không đọc được số thay đổi chưa đồng bộ: vẫn cảnh báo an toàn (m-6). */
+    static final int PROMPT_UNKNOWN = -2;
 
     private static final String PREFS_SETUP = "setup";
 
@@ -214,10 +216,14 @@ public class MeViewModel extends BaseViewModel {
                     pending = services.accountRepository().countPending(userId);
                 }
             } catch (SQLException failed) {
-                pending = 0;
+                pending = PROMPT_UNKNOWN;
+            }
+            if (pending == PROMPT_UNKNOWN) {
+                logoutPrompt.postValue(PROMPT_UNKNOWN);
+                return;
             }
             if (pending > 0 && services.networkMonitor().isOnline()) {
-                services.syncManager().syncOnce();
+                services.syncManager().syncNow();
                 int remaining = pending;
                 try {
                     remaining = services.accountRepository().countPending(userId);

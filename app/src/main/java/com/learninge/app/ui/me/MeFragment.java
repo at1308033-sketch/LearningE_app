@@ -192,6 +192,8 @@ public class MeFragment extends BaseFragment {
             }
             if (value == MeViewModel.PROMPT_CONFIRM) {
                 showLogoutConfirm();
+            } else if (value == MeViewModel.PROMPT_UNKNOWN) {
+                showLogoutPendingUnknown();
             } else {
                 showLogoutPending(value);
             }
@@ -202,8 +204,13 @@ public class MeFragment extends BaseFragment {
                 return;
             }
             setLogoutButtonsEnabled(true);
-            // Token và phiên trên máy đã bị xóa kể cả khi ghi CSDL lỗi, nên luôn quay về màn đăng nhập.
-            openLogin();
+            if (result.isOk()) {
+                openLogin();
+                return;
+            }
+            // Giữ phiên khi xoá dữ liệu cục bộ lỗi để người dùng còn có thể thử lại (BR-073).
+            Snackbar.make(binding.getRoot(), ErrorMessages.of(requireContext(), result.error),
+                    Snackbar.LENGTH_LONG).show();
         });
 
         viewModel.deleteResult().observe(getViewLifecycleOwner(), result -> {
@@ -489,6 +496,26 @@ public class MeFragment extends BaseFragment {
         logoutDialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.me_logout_title)
                 .setMessage(getResources().getQuantityString(R.plurals.me_logout_pending, count, count))
+                .setNegativeButton(R.string.login_switch_stay, null)
+                .setPositiveButton(R.string.me_logout_anyway, null)
+                .create();
+        logoutDialog.setOnShowListener(ignored -> {
+            logoutDialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                    .setOnClickListener(v -> submitLogout());
+            logoutDialog.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();
+        });
+        logoutDialog.setOnDismissListener(ignored -> logoutDialog = null);
+        logoutDialog.show();
+    }
+
+    /** Không đọc được số thay đổi chưa đồng bộ: vẫn cảnh báo mất dữ liệu (m-6). */
+    private void showLogoutPendingUnknown() {
+        if (binding == null) {
+            return;
+        }
+        logoutDialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.me_logout_title)
+                .setMessage(R.string.misc_logout_pending_unknown)
                 .setNegativeButton(R.string.login_switch_stay, null)
                 .setPositiveButton(R.string.me_logout_anyway, null)
                 .create();

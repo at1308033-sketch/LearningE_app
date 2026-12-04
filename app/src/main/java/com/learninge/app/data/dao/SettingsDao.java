@@ -10,6 +10,8 @@ import com.learninge.app.data.db.DbContract.Sync;
 import com.learninge.app.data.model.Settings;
 import com.learninge.app.domain.rules.StreakCalculator;
 
+import java.util.Objects;
+
 /**
  * Bảng {@code user_settings}.
  */
@@ -49,6 +51,7 @@ public final class SettingsDao {
 
     public void updatePreferences(long userId, String level, int dailyGoal, boolean reminderEnabled,
                                   int reminderMinute, long now) {
+        insertDefaults(userId);
         ContentValues values = new ContentValues();
         values.put(DbContract.Settings.LEVEL, level);
         values.put(DbContract.Settings.DAILY_GOAL, dailyGoal);
@@ -70,7 +73,7 @@ public final class SettingsDao {
                 DbContract.Settings.USER_ID + " = ?", new String[]{String.valueOf(userId)},
                 null, null, null)) {
             return !cursor.moveToFirst()
-                    || !level.equals(cursor.getString(0))
+                    || !Objects.equals(level, cursor.getString(0))
                     || dailyGoal != cursor.getInt(1);
         }
     }

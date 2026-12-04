@@ -27,6 +27,15 @@ public final class QuizGenerator {
     /** Chỗ trống của câu điền từ. */
     public static final String BLANK = "____";
 
+    /**
+     * B-1/B-1b: nút "Kiểm tra" của câu sắp xếp chỉ bật khi đã đưa hết token vào câu trả lời.
+     * Câu chỉ có một token vẫn nộp được sau khi đặt token đó; chưa đặt gì hoặc còn token trong kho
+     * thì không cho nộp (tránh chấm sai vì nộp sớm).
+     */
+    public static boolean canSubmitOrder(boolean answered, int placedCount, int bankCount) {
+        return !answered && placedCount > 0 && bankCount == 0;
+    }
+
     private static final Pattern SPACES = Pattern.compile("\\s+");
 
     private QuizGenerator() {
@@ -239,8 +248,12 @@ public final class QuizGenerator {
                 }
                 String answer = collapse(source);
                 List<String> tokens = new ArrayList<>(Arrays.asList(answer.split(" ")));
+                // Một token không xếp được thành câu: chuyển sang dạng khác (buildFallback).
+                if (tokens.size() < 2) {
+                    return null;
+                }
                 Collections.shuffle(tokens, rnd);
-                if (tokens.size() > 1 && collapse(join(tokens)).equalsIgnoreCase(answer)) {
+                if (collapse(join(tokens)).equalsIgnoreCase(answer)) {
                     Collections.rotate(tokens, 1);
                 }
                 return new Question(type, word.wordId(), source, answer, List.of(), tokens);

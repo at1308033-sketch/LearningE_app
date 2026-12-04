@@ -49,7 +49,8 @@ public class MyDecksFragment extends Fragment {
         binding.btnCreateDeck.setOnClickListener(v ->
                 nav.navigate(NavMainDirections.actionGlobalDeckEdit().setDeckId(StudyService.NO_DECK)));
         MyDecksViewModel viewModel = new ViewModelProvider(this).get(MyDecksViewModel.class);
-        viewModel.decks().observe(getViewLifecycleOwner(), result -> render(binding, adapter, viewModel, result));
+        viewModel.decks().observe(getViewLifecycleOwner(),
+                result -> render(binding, adapter, nav, viewModel, result));
         viewModel.load();
     }
 
@@ -60,20 +61,34 @@ public class MyDecksFragment extends Fragment {
         }
     }
 
-    private void render(FragmentMyDecksBinding binding, DeckAdapter adapter, MyDecksViewModel viewModel,
-                        Result<List<DeckSummary>> result) {
-        if (result.isOk()) {
-            binding.rvDecks.setVisibility(View.VISIBLE);
-            binding.esMyDecks.setVisibility(View.GONE);
-            adapter.submitList(result.value);
-        } else {
+    private void render(FragmentMyDecksBinding binding, DeckAdapter adapter, NavController nav,
+                        MyDecksViewModel viewModel, Result<List<DeckSummary>> result) {
+        binding.piMyDecks.setVisibility(View.GONE);
+        if (!result.isOk()) {
             binding.rvDecks.setVisibility(View.GONE);
             binding.esMyDecks.setVisibility(View.VISIBLE);
             binding.esMyDecks.setTitle(ErrorMessages.of(requireContext(), result.error));
             binding.esMyDecks.setMessage(R.string.my_decks_error_message);
-            binding.esMyDecks.setAction(R.string.common_retry, v -> viewModel.load());
+            binding.esMyDecks.setAction(R.string.common_retry, v -> retry(binding, viewModel));
             Snackbar.make(binding.getRoot(), ErrorMessages.of(requireContext(), result.error), Snackbar.LENGTH_LONG)
                     .show();
+            return;
         }
+        adapter.submitList(result.value);
+        boolean isEmpty = result.value == null || result.value.isEmpty();
+        binding.rvDecks.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        binding.esMyDecks.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+        if (isEmpty) {
+            binding.esMyDecks.setTitle(R.string.misc_my_decks_empty_title);
+            binding.esMyDecks.setMessage(R.string.my_decks_empty_message);
+            binding.esMyDecks.setAction(R.string.misc_my_decks_empty_action, v -> nav.navigate(
+                    NavMainDirections.actionGlobalDeckEdit().setDeckId(StudyService.NO_DECK)));
+        }
+    }
+
+    private void retry(FragmentMyDecksBinding binding, MyDecksViewModel viewModel) {
+        binding.esMyDecks.setVisibility(View.GONE);
+        binding.piMyDecks.setVisibility(View.VISIBLE);
+        viewModel.load();
     }
 }
