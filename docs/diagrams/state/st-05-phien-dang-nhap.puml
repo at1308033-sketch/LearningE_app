@@ -12,7 +12,7 @@ ChuaCo --> Khach : enterGuestMode
 DaDangNhap --> ChuaCo : logout, hoặc deleteAccount\nthành công
 DaDangNhap --> ChuaCo : Máy chủ từ chối phiên\n(UNAUTHENTICATED): endSession,\ngiữ dữ liệu trên máy
 DaDangNhap --> ChuaCo : ACCOUNT_DELETED: endSession,\nxóa cả dữ liệu trên máy
-Khach --> ChuaCo : logout
+Khach --> DaDangNhap : login / register thành công\n(nút đăng nhập ở tab Tôi)
 
 note right of Khach
   Mở app khi hasSession = true thì vào thẳng
