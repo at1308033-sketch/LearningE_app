@@ -7,7 +7,7 @@
         <mxCell id="c2" value="&lt;b&gt;Triển khai — docker compose trên VPS (theo deploy/)&lt;/b&gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;resizable=1;fontSize=14;fontColor=#000000;spacing=0;verticalAlign=middle;align=left;spacingLeft=0;" parent="1" vertex="1">
           <mxGeometry x="269.34" y="10.26" width="366.31" height="16.94" as="geometry" />
         </mxCell>
-        <mxCell id="c3" value="&lt;b&gt;Điện thoại Android&lt;/b&gt;" style="shape=cube;html=1;fillColor=#FAFAFF;strokeColor=#8B88A8;strokeWidth=1;fontFamily=Arial;fontSize=13;size=10;flipH=1;container=1;collapsible=0;fontColor=#000000;spacing=0;verticalAlign=top;align=center;spacingRight=8;spacingTop=13.24;" parent="1" vertex="1">
+        <mxCell id="c3" value="&lt;b&gt;Điện thoại Android&lt;/b&gt;" style="shape=cube;html=1;fillColor=#FAFAFF;strokeColor=#8B88A8;strokeWidth=1;fontFamily=Arial;fontSize=13;size=10;flipH=1;container=1;collapsible=0;fontColor=#000000;spacing=0;verticalAlign=top;align=left;spacingLeft=14;spacingRight=0;spacingTop=13.24;" parent="1" vertex="1">
           <mxGeometry x="259" y="144.94" width="202" height="132" as="geometry" />
         </mxCell>
         <mxCell id="c7" value="&lt;div style=&quot;text-align:left&quot;&gt;LearningE.apk&lt;br&gt;SQLite learninge.db&lt;/div&gt;" style="shape=component;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;jettyWidth=8;jettyHeight=5;fontColor=#000000;spacing=0;verticalAlign=middle;spacingTop=10.36;align=center;spacingRight=10;" parent="c3" vertex="1">
@@ -50,12 +50,12 @@
           <mxGeometry x="474" y="51" width="201.85" height="77.19" as="geometry" />
         </mxCell>
         <mxCell id="c6" value="Người dùng" style="shape=umlActor;html=1;fillColor=#ECEBFF;strokeColor=#3B3654;strokeWidth=0.5;fontFamily=Arial;fontSize=13;labelBackgroundColor=none;outlineConnect=0;fontColor=#000000;spacing=0;verticalLabelPosition=bottom;verticalAlign=top;spacingTop=1.74;align=center;" parent="1" vertex="1">
-          <mxGeometry x="346.84" y="42.44" width="26" height="58" as="geometry" />
+          <mxGeometry x="417" y="42.44" width="26" height="58" as="geometry" />
         </mxCell>
         <mxCell id="c18" value="&lt;div style=&quot;text-align:left&quot;&gt;Tệp dùng: docker-compose.small.yml + docker-compose.tls.yml (máy 2 GB).&lt;br&gt;Thêm docker-compose.admin.yml để bật trang admin nội dung (edge cổng 8090, chỉ qua Caddy).&lt;br&gt;docker-compose.yml chạy tách 6 container (auth, sync, content, gamification, insight, edge) + mongo,&lt;br&gt;chỉ edge publish 127.0.0.1:50051; mạng backend là mạng nội bộ.&lt;/div&gt;" style="rounded=1;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1;fontFamily=Arial;fontSize=14;absoluteArcSize=1;arcSize=10;fontColor=#000000;spacing=0;verticalAlign=middle;align=center;" parent="1" vertex="1">
           <mxGeometry x="107.99" y="851.94" width="689.01" height="77.76" as="geometry" />
         </mxCell>
-        <mxCell id="c19" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk16;edgeStyle=none;exitX=0.5061;exitY=1.0;exitDx=0.0;exitDy=17.71;exitPerimeter=0;entryX=0.5003;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c6" target="c7">
+        <mxCell id="c19" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk16;edgeStyle=none;exitX=0.5;exitY=1.0;exitDx=0.0;exitDy=28;exitPerimeter=0;entryX=0.935;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c6" target="c7">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="c20" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk17;edgeStyle=none;exitX=0.5003;exitY=0.9964;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5001;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c7" target="c9">
