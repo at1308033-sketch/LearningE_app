@@ -1,0 +1,136 @@
+<mxfile host="svg2drawio" type="device">
+  <diagram name="arc-02-trien-khai" id="d1">
+    <mxGraphModel dx="1000" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="912" pageHeight="947.84" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" value="&lt;b&gt;Triển khai — docker compose trên VPS (theo deploy/)&lt;/b&gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;resizable=1;fontSize=14;fontColor=#000000;spacing=0;verticalAlign=middle;align=left;spacingLeft=0;" parent="1" vertex="1">
+          <mxGeometry x="269.34" y="10.26" width="366.31" height="16.94" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;b&gt;Điện thoại Android&lt;/b&gt;" style="shape=cube;html=1;fillColor=#FAFAFF;strokeColor=#8B88A8;strokeWidth=1;fontFamily=Arial;fontSize=13;size=10;flipH=1;container=1;collapsible=0;fontColor=#000000;spacing=0;verticalAlign=top;align=center;spacingRight=8;spacingTop=13.24;" parent="1" vertex="1">
+          <mxGeometry x="259" y="144.94" width="202" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="&lt;div style=&quot;text-align:left&quot;&gt;LearningE.apk&lt;br&gt;SQLite learninge.db&lt;/div&gt;" style="shape=component;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;jettyWidth=8;jettyHeight=5;fontColor=#000000;spacing=0;verticalAlign=middle;spacingTop=10.36;align=center;spacingRight=10;" parent="c3" vertex="1">
+          <mxGeometry x="20.5" y="51" width="160.92" height="61.46" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;b&gt;GitHub&lt;/b&gt;" style="shape=cube;html=1;fillColor=#FAFAFF;strokeColor=#8B88A8;strokeWidth=1;fontFamily=Arial;fontSize=13;size=10;flipH=1;container=1;collapsible=0;fontColor=#000000;spacing=0;verticalAlign=top;align=center;spacingRight=8;spacingTop=13.24;" parent="1" vertex="1">
+          <mxGeometry x="484" y="144.94" width="210" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="&lt;div style=&quot;text-align:left&quot;&gt;CI: test rồi đẩy image&lt;br&gt;all-in-one&lt;/div&gt;" style="shape=component;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;jettyWidth=8;jettyHeight=5;fontColor=#000000;spacing=0;verticalAlign=middle;spacingTop=10.36;align=center;spacingRight=10;" parent="c4" vertex="1">
+          <mxGeometry x="20" y="51" width="170.1" height="61.46" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;VPS (docker compose)&lt;/b&gt;" style="shape=cube;html=1;fillColor=#FAFAFF;strokeColor=#8B88A8;strokeWidth=1;fontFamily=Arial;fontSize=13;size=10;flipH=1;container=1;collapsible=0;fontColor=#000000;spacing=0;verticalAlign=top;align=center;spacingRight=8;spacingTop=13.24;" parent="1" vertex="1">
+          <mxGeometry x="14" y="311.94" width="882" height="510" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="&lt;div style=&quot;text-align:left&quot;&gt;container caddy&lt;br&gt;cổng 80 và 443, TLS tự động&lt;/div&gt;" style="shape=cube;html=1;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;fontFamily=Arial;fontSize=13;size=10;flipH=1;fontColor=#000000;spacing=0;verticalAlign=middle;spacingTop=10.36;align=center;spacingRight=10;" parent="c5" vertex="1">
+          <mxGeometry x="236" y="59" width="220.03" height="61.46" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="&lt;div style=&quot;text-align:left&quot;&gt;container edge (image all-in-one)&lt;br&gt;1 JVM chạy edge, auth, sync,&lt;br&gt;content, gamification, insight&lt;br&gt;cổng 50051, không publish ra ngoài&lt;/div&gt;" style="shape=cube;html=1;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;fontFamily=Arial;fontSize=13;size=10;flipH=1;fontColor=#000000;spacing=0;verticalAlign=middle;spacingTop=10.36;align=center;spacingRight=10;" parent="c5" vertex="1">
+          <mxGeometry x="330.5" y="199" width="259.21" height="92.92" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="&lt;div style=&quot;text-align:left&quot;&gt;container mongo:8.0 --auth&lt;br&gt;không publish cổng&lt;/div&gt;" style="shape=cube;html=1;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;fontFamily=Arial;fontSize=13;size=10;flipH=1;fontColor=#000000;spacing=0;verticalAlign=middle;spacingTop=10.36;align=center;spacingRight=10;" parent="c5" vertex="1">
+          <mxGeometry x="20" y="347" width="210.32" height="61.46" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" value="&lt;div style=&quot;text-align:left&quot;&gt;volume auth-data&lt;br&gt;auth.db&lt;/div&gt;" style="shape=cylinder3;html=1;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;fontFamily=Arial;fontSize=13;size=10;backgroundOutline=1;fontColor=#000000;spacing=0;verticalAlign=middle;spacingTop=19.36;align=center;" parent="c5" vertex="1">
+          <mxGeometry x="248" y="347.5" width="128.28" height="60.46" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" value="&lt;div style=&quot;text-align:left&quot;&gt;volume sync-data&lt;br&gt;sync.db&lt;/div&gt;" style="shape=cylinder3;html=1;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;fontFamily=Arial;fontSize=13;size=10;backgroundOutline=1;fontColor=#000000;spacing=0;verticalAlign=middle;spacingTop=19.36;align=center;" parent="c5" vertex="1">
+          <mxGeometry x="394.5" y="347.5" width="130.63" height="60.46" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" value="&lt;div style=&quot;text-align:left&quot;&gt;volume auth-backup&lt;br&gt;bản sao lưu SQLite&lt;/div&gt;" style="shape=cylinder3;html=1;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;fontFamily=Arial;fontSize=13;size=10;backgroundOutline=1;fontColor=#000000;spacing=0;verticalAlign=middle;spacingTop=19.36;align=center;" parent="c5" vertex="1">
+          <mxGeometry x="543.5" y="347.5" width="146.93" height="60.46" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" value="volume mongo-data" style="shape=cylinder3;html=1;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;fontFamily=Arial;fontSize=13;size=10;backgroundOutline=1;fontColor=#000000;spacing=0;verticalAlign=middle;spacingTop=19.36;align=center;" parent="c5" vertex="1">
+          <mxGeometry x="53" y="445" width="143.98" height="44.73" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" value="&lt;div style=&quot;text-align:left&quot;&gt;thư mục content-data&lt;br&gt;(chỉ đọc)&lt;/div&gt;" style="shape=cylinder3;html=1;fillColor=#F1F1F1;strokeColor=#181818;strokeWidth=0.5;fontFamily=Arial;fontSize=13;size=10;backgroundOutline=1;fontColor=#000000;spacing=0;verticalAlign=middle;spacingTop=19.36;align=center;" parent="c5" vertex="1">
+          <mxGeometry x="708.5" y="347.5" width="153.27" height="60.46" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" value="&lt;div style=&quot;text-align:left&quot;&gt;systemd timer&lt;br&gt;auto-deploy.sh mỗi 5 phút&lt;br&gt;-&amp;gt; deploy.sh&lt;/div&gt;" style="shape=component;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;jettyWidth=8;jettyHeight=5;fontColor=#000000;spacing=0;verticalAlign=middle;spacingTop=10.36;align=center;spacingRight=10;" parent="c5" vertex="1">
+          <mxGeometry x="474" y="51" width="201.85" height="77.19" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="Người dùng" style="shape=umlActor;html=1;fillColor=#ECEBFF;strokeColor=#3B3654;strokeWidth=0.5;fontFamily=Arial;fontSize=13;labelBackgroundColor=none;outlineConnect=0;fontColor=#000000;spacing=0;verticalLabelPosition=bottom;verticalAlign=top;spacingTop=1.74;align=center;" parent="1" vertex="1">
+          <mxGeometry x="346.84" y="42.44" width="26" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" value="&lt;div style=&quot;text-align:left&quot;&gt;Tệp dùng: docker-compose.small.yml + docker-compose.tls.yml (máy 2 GB).&lt;br&gt;Thêm docker-compose.admin.yml để bật trang admin nội dung (edge cổng 8090, chỉ qua Caddy).&lt;br&gt;docker-compose.yml chạy tách 6 container (auth, sync, content, gamification, insight, edge) + mongo,&lt;br&gt;chỉ edge publish 127.0.0.1:50051; mạng backend là mạng nội bộ.&lt;/div&gt;" style="rounded=1;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1;fontFamily=Arial;fontSize=14;absoluteArcSize=1;arcSize=10;fontColor=#000000;spacing=0;verticalAlign=middle;align=center;" parent="1" vertex="1">
+          <mxGeometry x="107.99" y="851.94" width="689.01" height="77.76" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk16;edgeStyle=none;exitX=0.5061;exitY=1.0;exitDx=0.0;exitDy=17.71;exitPerimeter=0;entryX=0.5003;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c6" target="c7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk17;edgeStyle=none;exitX=0.5003;exitY=0.9964;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5001;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c7" target="c9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk18;edgeStyle=none;exitX=0.4002;exitY=0.9957;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.6308;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c9" target="c10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.43;plantumlId=lnk19;curved=1;exitX=1.0;exitY=0.6257;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4204;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c10" target="c11">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="305.46" y="577.03" />
+              <mxPoint x="266.14" y="588.14" />
+              <mxPoint x="227.79" y="602.94" />
+              <mxPoint x="192" y="621.94" />
+              <mxPoint x="173.47" y="636.73" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c26" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk20;edgeStyle=none;exitX=0.7017;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7581;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c10" target="c12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk21;edgeStyle=none;exitX=0.5004;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5014;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c10" target="c13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk22;edgeStyle=none;exitX=0.2869;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2602;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c10" target="c14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk23;edgeStyle=none;exitX=0.5008;exitY=0.9973;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5001;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c11" target="c15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk24;edgeStyle=none;exitX=0.0601;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0246;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c10" target="c16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c32" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk25;edgeStyle=none;exitX=0.4997;exitY=0.9964;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5004;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c8" target="c17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.29;plantumlId=lnk26;edgeStyle=none;exitX=0.3868;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.3388;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c17" target="c10">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="492.94" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c21" value="gRPC/TLS cổng 443" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c20" vertex="1">
+          <mxGeometry x="-0.34" relative="1" as="geometry">
+            <mxPoint x="64.96" y="-0.2" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c23" value="h2c edge:50051" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c22" vertex="1">
+          <mxGeometry x="0.84" relative="1" as="geometry">
+            <mxPoint x="39.06" y="-28.54" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c25" value="3 user: content, game, insight" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c24" vertex="1">
+          <mxGeometry x="-0.31" relative="1" as="geometry">
+            <mxPoint x="12.7" y="45.66" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c31" value="nạp nội dung vào MongoDB" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c30" vertex="1">
+          <mxGeometry x="1" relative="1" as="geometry">
+            <mxPoint x="36.12" y="-27.46" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c33" value="image mới" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c32" vertex="1">
+          <mxGeometry x="-0.29" relative="1" as="geometry">
+            <mxPoint x="33.67" y="-0.2" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c35" value="kéo image, sao lưu,&lt;br&gt;chạy lại, nạp nội dung" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c34" vertex="1">
+          <mxGeometry x="-1" relative="1" as="geometry">
+            <mxPoint x="56.21" y="35.72" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
