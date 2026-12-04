@@ -23,6 +23,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.function.IntConsumer;
 import java.util.stream.Collectors;
 
 /**
@@ -83,13 +84,37 @@ public class ImportExportService {
      * Thêm mọi dòng hợp lệ trong một giao dịch; từ đã có trong bộ đích thì bỏ qua.
      */
     public Result<ImportResult> importInto(ImportPreview preview, long targetDeckId) {
+        return importInto(preview, targetDeckId, null);
+    }
+
+    /**
+     * Nhập và báo tiến trình 0..100 cho UI. {@code progress} chạy trên luồng ghi CSDL;
+     * caller phải đẩy lên luồng giao diện (LiveData.postValue).
+     */
+    public Result<ImportResult> importInto(ImportPreview preview, long targetDeckId, IntConsumer progress) {
         if (preview.words().isEmpty()) {
+            if (progress != null) {
+                progress.accept(100);
+            }
             return Result.error(ErrorCode.NO_VALID_ROWS);
         }
         try {
-            return executors.write(() -> repository.inTransaction(() -> insertAll(preview, targetDeckId)));
+            Result<ImportResult> result = executors.write(() -> repository.inTransaction(
+                    () -> insertAll(preview, targetDeckId, progress)));
+            if (progress != null) {
+                progress.accept(100);
+            }
+            return result;
         } catch (SQLException failed) {
+            if (progress != null) {
+                progress.accept(100);
+            }
             return Result.error(ErrorCode.DB, failed.getMessage());
+        } catch (RuntimeException failed) {
+            if (progress != null) {
+                progress.accept(100);
+            }
+            throw failed;
         }
     }
 
@@ -113,7 +138,7 @@ public class ImportExportService {
         return deckName.replaceAll("[\\\\/:*?\"<>|]", "_") + "_" + FILE_DATE.format(LocalDate.now(clock)) + ".csv";
     }
 
-    private Result<ImportResult> insertAll(ImportPreview preview, long targetDeckId) {
+    private Result<ImportResult> insertAll(ImportPreview preview, long targetDeckId, IntConsumer progress) {
         long userId = session.userId();
         long now = clock.millis();
         long deckId = targetDeckId;
@@ -130,9 +155,15 @@ public class ImportExportService {
             language = deck.value.deck().languageCode();
         }
         int imported = 0;
-        for (WordInput word : preview.words()) {
+        int total = preview.words().size();
+        for (int index = 0; index < total; index++) {
+            WordInput word = preview.words().get(index);
             if (words.insertIfAbsent(deckId, word, language, now)) {
                 imported++;
+            }
+            int done = index + 1;
+            if (progress != null && (done == total || done % 25 == 0)) {
+                progress.accept(done * 100 / total);
             }
         }
         return Result.ok(new ImportResult(deckId, imported, preview.total() - imported));

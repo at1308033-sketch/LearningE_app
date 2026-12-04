@@ -100,6 +100,7 @@ public class SeedParserExamTest {
     public void debugSeed_doesNotShadowOfficialExamContent() throws Exception {
         assertSameIfPresent(new File("src/debug/assets/seed/exams.json"), new File(SEED, "exams.json"));
         assertSameIfPresent(new File("src/debug/assets/seed/decks/X01.json"), new File(SEED, "decks/X01.json"));
+        assertSameIfPresent(new File("src/debug/assets/seed/decks/T01.json"), new File(SEED, "decks/T01.json"));
     }
 
     private static void assertSameIfPresent(File debugFile, File mainFile) throws Exception {

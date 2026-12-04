@@ -22,6 +22,8 @@ import org.junit.runner.RunWith;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 
 @RunWith(AndroidJUnit4.class)
 public class ImportExportServiceTest {
@@ -51,6 +53,23 @@ public class ImportExportServiceTest {
         assertEquals(2, first.imported());
         assertEquals("Công việc (2)", app.text("SELECT name FROM decks WHERE id = " + second.deckId()));
         assertEquals(2, app.number("SELECT COUNT(*) FROM words WHERE dirty = 1 AND deck_id = " + first.deckId()));
+    }
+
+    @Test
+    public void importInto_reportsProgressThrough100() {
+        StringBuilder csv = new StringBuilder(HEADER);
+        for (int i = 0; i < 30; i++) {
+            csv.append("w").append(i).append(",,nghia ").append(i).append(",,\n");
+        }
+        ImportPreview preview = service.preview("f.csv", csv.toString()).value;
+        List<Integer> seen = new ArrayList<>();
+        ImportResult result = service.importInto(preview, ImportExportService.NEW_DECK, seen::add).value;
+
+        assertEquals(30, result.imported());
+        assertTrue(seen.contains(25));
+        assertTrue(seen.contains(50));
+        assertTrue(seen.contains(75));
+        assertEquals(Integer.valueOf(100), seen.get(seen.size() - 1));
     }
 
     @Test

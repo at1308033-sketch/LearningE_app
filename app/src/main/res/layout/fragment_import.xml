@@ -30,7 +30,7 @@
         android:contentDescription="@string/common_loading"
         android:indeterminate="true" />
 
-    <!-- ImportExportService chưa phát tiến trình nên chỉ hiện trạng thái, không bịa %. -->
+    <!-- Tiến trình thật từ ImportExportService (25/50/75/100%); hiện chữ "Đang nhập… N%". -->
     <TextView
         android:id="@+id/tv_import_progress"
         android:layout_width="match_parent"
