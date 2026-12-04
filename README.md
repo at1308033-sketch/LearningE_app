@@ -36,7 +36,7 @@ app/src/main/proto/                    hợp đồng gRPC — bản chép từ s
 app/src/test/                          unit test JVM (chủ yếu domain/rules)
 app/src/androidTest/                   test trên thiết bị (SQLite thật)
 tools/                                 script đồng bộ seed và proto từ LearningE_Server
-docs/                                  ARCHITECTURE, DEPLOYMENT, design/ (SVG gốc của icon/minh họa, giấy phép font)
+docs/                                  ARCHITECTURE, DEPLOYMENT, design/ (SVG gốc của icon/minh họa, giấy phép font), diagrams/ (sơ đồ UML dạng draw.io + PNG)
 ```
 
 ## Tài liệu

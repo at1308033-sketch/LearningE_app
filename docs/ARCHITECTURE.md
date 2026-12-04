@@ -96,3 +96,4 @@ CSDL `learninge.db` (phiên bản hiện tại trong `DatabaseHelper.DATABASE_VE
 
 - Giao diện: [Figma v2](https://www.figma.com/design/exLWP8ZETekA11XOaD3K25/V2_App_English_Learning).
 - `docs/design/` giữ file SVG gốc của icon chủ đề, minh họa và hình pixel; các `drawable/*.xml` tương ứng được sinh từ đó (dòng chú thích đầu mỗi file cho biết nguồn). `docs/design/fonts/` là giấy phép OFL của 3 font đi kèm app (Baloo 2, Lexend, Noto Sans) — phải giữ.
+- `docs/diagrams/` chứa sơ đồ UML (use case, lớp, ERD, tuần tự, hoạt động, trạng thái, kiến trúc) dạng draw.io kèm ảnh PNG xuất từ đó; danh mục ở `docs/diagrams/README.md`.
