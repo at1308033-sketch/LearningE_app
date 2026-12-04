@@ -84,6 +84,48 @@
         {"number": 29, "passage": "Some cities are building more bicycle lanes to reduce traffic and pollution. In Copenhagen, more than half of residents cycle to work or school every day. Studies show that cycling for 30 minutes a day improves heart health. However, cyclists still need safer roads in many cities.", "question": "What do cyclists still need in many cities?", "options": ["more cars", "longer trips", "safer roads", "higher taxes"], "correct_index": 2, "explanation": "Người đi xe đạp vẫn cần đường an toàn hơn."},
         {"number": 30, "passage": "Some cities are building more bicycle lanes to reduce traffic and pollution. In Copenhagen, more than half of residents cycle to work or school every day. Studies show that cycling for 30 minutes a day improves heart health. However, cyclists still need safer roads in many cities.", "question": "What is the passage mainly about?", "options": ["buying bicycles", "air travel", "road accidents", "cycling in cities"], "correct_index": 3, "explanation": "Cả đoạn nói về việc đạp xe ở các thành phố."}
       ]
+    },
+    {
+      "code": "E03",
+      "version": 1,
+      "exam_tag": "APTIS",
+      "title": "Aptis Grammar & Vocabulary — Đề 1",
+      "part_label": "Grammar & Vocabulary",
+      "duration_sec": 1200,
+      "description": "30 câu ngữ pháp và từ vựng theo kiểu phần Core của Aptis",
+      "sort_order": 3,
+      "questions": [
+        {"number": 1, "question": "I ___ to the gym three times a week.", "options": ["going", "gone", "goes", "go"], "correct_index": 3, "explanation": "Chủ ngữ I, nói về thói quen → hiện tại đơn 'go'."},
+        {"number": 2, "question": "She has lived in this city ___ 2015.", "options": ["since", "during", "from", "for"], "correct_index": 0, "explanation": "since + mốc thời gian, dùng với thì hiện tại hoàn thành."},
+        {"number": 3, "question": "If it rains tomorrow, we ___ the picnic.", "options": ["will cancel", "cancel", "would cancel", "cancelled"], "correct_index": 0, "explanation": "Câu điều kiện loại 1: If + hiện tại đơn, will + động từ."},
+        {"number": 4, "question": "This is the ___ café in the town.", "options": ["most good", "better", "best", "good"], "correct_index": 2, "explanation": "So sánh nhất của good là the best."},
+        {"number": 5, "question": "The meeting ___ by the manager yesterday.", "options": ["has cancelled", "is cancelling", "cancelled", "was cancelled"], "correct_index": 3, "explanation": "Bị động ở quá khứ: was + V3, có 'yesterday'."},
+        {"number": 6, "question": "I'm not used to ___ up so early.", "options": ["got", "get", "getting", "gets"], "correct_index": 2, "explanation": "be used to + V-ing: quen với việc gì."},
+        {"number": 7, "question": "You ___ wear a uniform at work; it's a company rule.", "options": ["would", "might", "must", "could"], "correct_index": 2, "explanation": "must: bắt buộc theo quy định."},
+        {"number": 8, "question": "While I ___ dinner, the phone rang.", "options": ["was cooking", "am cooking", "cook", "have cooked"], "correct_index": 0, "explanation": "Hành động đang diễn ra trong quá khứ thì bị xen ngang → quá khứ tiếp diễn."},
+        {"number": 9, "question": "He asked me where I ___.", "options": ["live", "lived", "am living", "will live"], "correct_index": 1, "explanation": "Câu tường thuật lùi một thì: live → lived."},
+        {"number": 10, "question": "There isn't ___ milk left in the fridge.", "options": ["a few", "some", "any", "many"], "correct_index": 2, "explanation": "Câu phủ định với danh từ không đếm được dùng any."},
+        {"number": 11, "question": "The woman ___ lives next door is a nurse.", "options": ["where", "who", "which", "whose"], "correct_index": 1, "explanation": "Đại từ quan hệ chỉ người, làm chủ ngữ: who."},
+        {"number": 12, "question": "I wish I ___ more free time.", "options": ["having", "have", "had", "will have"], "correct_index": 2, "explanation": "wish + quá khứ đơn cho điều không có thật ở hiện tại."},
+        {"number": 13, "question": "By the time we arrived, the film ___.", "options": ["had already started", "already starts", "already started", "has already started"], "correct_index": 0, "explanation": "Việc xảy ra trước một mốc trong quá khứ → quá khứ hoàn thành."},
+        {"number": 14, "question": "She is interested ___ learning Japanese.", "options": ["for", "at", "on", "in"], "correct_index": 3, "explanation": "interested in + V-ing."},
+        {"number": 15, "question": "It's too cold ___ swimming today.", "options": ["for go", "go", "going", "to go"], "correct_index": 3, "explanation": "Cấu trúc too + tính từ + to V."},
+        {"number": 16, "question": "In my ___, public transport should be free.", "options": ["opinion", "opportunity", "experience", "habit"], "correct_index": 0, "explanation": "opinion = ý kiến; 'in my opinion' = theo ý tôi.", "deck_code": "X03", "term": "opinion"},
+        {"number": 17, "question": "Can you ___ the house where you grew up?", "options": ["describe", "compare", "avoid", "attend"], "correct_index": 0, "explanation": "describe = miêu tả.", "deck_code": "X03", "term": "describe"},
+        {"number": 18, "question": "I ___ tea to coffee.", "options": ["suggest", "organize", "improve", "prefer"], "correct_index": 3, "explanation": "prefer A to B = thích A hơn B.", "deck_code": "X03", "term": "prefer"},
+        {"number": 19, "question": "Our teacher ___ reading one English book each month.", "options": ["attends", "complains", "recommends", "apologizes"], "correct_index": 2, "explanation": "recommend + V-ing = khuyên nên làm gì.", "deck_code": "X03", "term": "recommend"},
+        {"number": 20, "question": "He ___ for being late to the meeting.", "options": ["described", "apologized", "organized", "preferred"], "correct_index": 1, "explanation": "apologize for = xin lỗi vì.", "deck_code": "X03", "term": "apologize"},
+        {"number": 21, "question": "Many customers ___ about the slow service.", "options": ["improved", "avoided", "complained", "compared"], "correct_index": 2, "explanation": "complain about = phàn nàn về.", "deck_code": "X03", "term": "complain"},
+        {"number": 22, "question": "Regular practice will ___ your speaking skills.", "options": ["improve", "attend", "describe", "apologize"], "correct_index": 0, "explanation": "improve = cải thiện.", "deck_code": "X03", "term": "improve"},
+        {"number": 23, "question": "All staff must ___ the training session on Friday.", "options": ["attend", "avoid", "complain", "prefer"], "correct_index": 0, "explanation": "attend = tham dự.", "deck_code": "X03", "term": "attend"},
+        {"number": 24, "question": "Try to ___ eating too much sugar.", "options": ["avoid", "organize", "describe", "recommend"], "correct_index": 0, "explanation": "avoid + V-ing = tránh làm gì.", "deck_code": "X03", "term": "avoid"},
+        {"number": 25, "question": "One ___ of living in a city is good public transport.", "options": ["membership", "advantage", "environment", "colleague"], "correct_index": 1, "explanation": "advantage = lợi thế, ưu điểm.", "deck_code": "X03", "term": "advantage"},
+        {"number": 26, "question": "This job is a great ___ to learn new skills.", "options": ["habit", "opportunity", "neighborhood", "leisure"], "correct_index": 1, "explanation": "opportunity = cơ hội.", "deck_code": "X03", "term": "opportunity"},
+        {"number": 27, "question": "My ___ helped me finish the report.", "options": ["environment", "community", "membership", "colleague"], "correct_index": 3, "explanation": "colleague = đồng nghiệp.", "deck_code": "X03", "term": "colleague"},
+        {"number": 28, "question": "Reading before bed is a good ___.", "options": ["opinion", "habit", "advantage", "leisure"], "correct_index": 1, "explanation": "habit = thói quen.", "deck_code": "X03", "term": "habit"},
+        {"number": 29, "question": "The shop is very ___ because it is near my house.", "options": ["convenient", "expensive", "healthy", "disappointed"], "correct_index": 0, "explanation": "convenient = tiện lợi.", "deck_code": "X03", "term": "convenient"},
+        {"number": 30, "question": "I'm really looking forward ___ you next week.", "options": ["to seeing", "to see", "seeing", "see"], "correct_index": 0, "explanation": "look forward to + V-ing = mong chờ.", "deck_code": "X03", "term": "look forward to"}
+      ]
     }
   ]
 }

@@ -57,14 +57,12 @@ public class SeedParserExamTest {
     }
 
     @Test
-    public void exams_haveToeicAndIeltsThirtyQuestions() throws Exception {
+    public void exams_haveToeicIeltsAptisThirtyQuestions() throws Exception {
         List<SeedExam> exams = SeedParser.exams(read(new File(SEED, "exams.json")));
-        assertEquals("2 đề", 2, exams.size());
+        assertEquals("3 đề", 3, exams.size());
 
         Set<String> tags = exams.stream().map(SeedExam::examTag).collect(Collectors.toSet());
-        assertEquals(Set.of("TOEIC", "IELTS"), tags);
-        assertTrue("Aptis chỉ có bộ từ, không có đề",
-                exams.stream().noneMatch(exam -> "APTIS".equals(exam.examTag())));
+        assertEquals(Set.of("TOEIC", "IELTS", "APTIS"), tags);
 
         Set<String> codes = new HashSet<>();
         for (SeedExam exam : exams) {
