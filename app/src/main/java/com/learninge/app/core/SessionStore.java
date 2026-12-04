@@ -12,7 +12,7 @@ public final class SessionStore {
     private static final String FILE = "session";
     private static final String KEY_USER_ID = "user_id";
     private static final String KEY_IS_GUEST = "is_guest";
-    /** EP-10: id cần xoá lại dữ liệu cục bộ khi lần xoá trước đó lỗi (BR-005). */
+    /** DeleteAccount: id cần xoá lại dữ liệu cục bộ khi lần xoá trước đó lỗi. */
     private static final String KEY_CLEANUP_PENDING = "cleanup_pending_user_id";
 
     private final Context context;

@@ -208,7 +208,7 @@ public class MeFragment extends BaseFragment {
                 openLogin();
                 return;
             }
-            // Giữ phiên khi xoá dữ liệu cục bộ lỗi để người dùng còn có thể thử lại (BR-073).
+            // Giữ phiên khi xoá dữ liệu cục bộ lỗi để người dùng còn có thể thử lại.
             Snackbar.make(binding.getRoot(), ErrorMessages.of(requireContext(), result.error),
                     Snackbar.LENGTH_LONG).show();
         });

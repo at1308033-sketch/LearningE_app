@@ -117,8 +117,8 @@ public class AuthService {
     }
 
     /**
-     * BR-005/BR-073: xoá dữ liệu cục bộ trước khi mất token/phiên. Nếu xoá lỗi thì giữ phiên để thử
-     * lại; với EP-10 còn ghi cờ bền để tự xoá ở lần mở app sau.
+     * Xoá dữ liệu cục bộ trước khi mất token/phiên. Nếu xoá lỗi thì giữ phiên để thử
+     * lại; với DeleteAccount còn ghi cờ bền để tự xoá ở lần mở app sau.
      */
     private Result<Void> finishLocalDeletion(long userId, boolean markPendingOnFailure) {
         Result<Void> cleanup = write(() -> {
@@ -137,7 +137,7 @@ public class AuthService {
         return cleanup;
     }
 
-    /** EP-10: thử lại phần xoá cục bộ còn dở từ lần trước khi app khởi động. */
+    /** DeleteAccount: thử lại phần xoá cục bộ còn dở từ lần trước khi app khởi động. */
     public void retryPendingCleanup() {
         long userId = session.cleanupPendingUserId();
         if (userId == SessionStore.NO_USER) {

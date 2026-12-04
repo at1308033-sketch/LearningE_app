@@ -6,7 +6,7 @@ import com.learninge.app.core.Result;
 import java.util.function.Supplier;
 
 /**
- * BR-077: tối đa một lượt đồng bộ chạy cùng lúc. Mọi đường vào (đồng bộ nền và đồng bộ trước khi
+ * Tối đa một lượt đồng bộ chạy cùng lúc. Mọi đường vào (đồng bộ nền và đồng bộ trước khi
  * đăng xuất) dùng chung khoá này; lời gọi trùng chờ lượt đang chạy rồi dùng lại kết quả.
  */
 final class SyncGate {

@@ -74,7 +74,7 @@ public class SyncManager {
     }
 
     /**
-     * Chạy một lượt ngay trên luồng hiện tại, dùng chung khoá với {@link #requestSync()} (BR-077).
+     * Chạy một lượt ngay trên luồng hiện tại, dùng chung khoá với {@link #requestSync()}.
      * Nếu lượt nền đang chạy thì chờ và dùng lại kết quả của lượt đó thay vì chạy chồng.
      */
     public Result<Void> syncNow() {

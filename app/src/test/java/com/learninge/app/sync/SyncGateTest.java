@@ -12,7 +12,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** BR-077: chỉ một lượt đồng bộ chạy cùng lúc; các yêu cầu trùng được gộp. */
+/** Chỉ một lượt đồng bộ chạy cùng lúc; các yêu cầu trùng được gộp. */
 public class SyncGateTest {
 
     @Test

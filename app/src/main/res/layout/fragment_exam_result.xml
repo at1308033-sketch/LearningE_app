@@ -162,7 +162,7 @@
     </androidx.core.widget.NestedScrollView>
     </LinearLayout>
 
-    <!-- SCR-32: lỗi tải kết quả có message + lối thoát, không để người dùng kẹt màn hình. -->
+    <!-- Kết quả thi: lỗi tải kết quả có message + lối thoát, không để người dùng kẹt màn hình. -->
     <com.learninge.app.ui.common.EmptyStateView
         android:id="@+id/es_exam_result"
         android:layout_width="match_parent"

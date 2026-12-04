@@ -7,6 +7,6 @@
 
     <!-- Màn Bảng xếp hạng: mô tả đầy đủ thanh "Bạn" khi chưa có hạng. -->
     <string name="polish_leaderboard_me_unranked">Bạn chưa có hạng, %1$d XP, chuỗi liên tiếp %2$d</string>
-    <!-- SCR-28: tiến trình nhập có phần trăm thật từ service. -->
+    <!-- Xem trước import: tiến trình nhập có phần trăm thật từ service. -->
     <string name="polish_import_progress">Đang nhập… %1$d%%</string>
 </resources>

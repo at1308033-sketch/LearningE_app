@@ -24,7 +24,7 @@ public class LearningEApp extends Application {
             enableStrictMode();
         }
         services = new ServiceLocator(this);
-        // EP-10: nếu lần xoá tài khoản trước lỗi CSDL, thử xoá lại dữ liệu còn sót trên máy.
+        // DeleteAccount: nếu lần xoá tài khoản trước lỗi CSDL, thử xoá lại dữ liệu còn sót trên máy.
         services.executors().io().execute(() -> services.authService().retryPendingCleanup());
         ReminderScheduler.createChannel(this);
     }
