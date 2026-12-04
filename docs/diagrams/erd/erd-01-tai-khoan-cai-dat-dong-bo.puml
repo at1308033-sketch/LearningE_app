@@ -1,0 +1,62 @@
+@startuml
+!include ../_style.puml
+title ERD tài khoản, cài đặt và đồng bộ (app)
+hide circle
+
+entity "users" as users {
+  * id : INTEGER <<PK>> AUTOINCREMENT
+  --
+  * server_uuid : TEXT <<UK>>
+  * email : TEXT <<UK>>
+  * nickname : TEXT
+  * display_name : TEXT
+  * onboarded : INTEGER DEFAULT 0
+  * created_at : INTEGER
+}
+entity "user_settings" as user_settings {
+  * user_id : INTEGER <<PK>> <<FK>>
+  --
+  * level : TEXT DEFAULT 'A1' (A1, A2, B1)
+  * daily_goal : INTEGER DEFAULT 10 (5, 10, 15, 20)
+  * reminder_enabled : INTEGER DEFAULT 1
+  * reminder_minute : INTEGER DEFAULT 1200 (0..1439)
+  * current_streak : INTEGER DEFAULT 0
+  * longest_streak : INTEGER DEFAULT 0
+  last_study_date : TEXT
+  * updated_at : INTEGER
+  * dirty : INTEGER DEFAULT 0
+}
+entity "sync_state" as sync_state {
+  * user_id : INTEGER <<PK>> <<FK>>
+  --
+  * device_id : TEXT
+  * pull_cursor : INTEGER DEFAULT 0
+  last_sync_at : INTEGER
+  last_attempt_at : INTEGER
+  last_error_code : TEXT
+  last_error_at : INTEGER
+  * data_epoch : INTEGER DEFAULT 1
+}
+entity "leaderboard_cache" as leaderboard_cache {
+  * user_id : INTEGER <<PK>> <<FK>>
+  * week_start : TEXT <<PK>>
+  --
+  * payload : BLOB
+  * fetched_at : INTEGER
+}
+entity "content_version" as content_version {
+  * item_key : TEXT <<PK>>
+  --
+  * version : INTEGER
+  * installed_at : INTEGER
+}
+entity "seed_meta" as seed_meta {
+  * key : TEXT <<PK>>
+  --
+  * value : TEXT
+}
+
+users ||--o| user_settings : "ON DELETE CASCADE"
+users ||--o| sync_state : "ON DELETE CASCADE"
+users ||--o{ leaderboard_cache : "ON DELETE CASCADE"
+@enduml
