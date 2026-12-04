@@ -458,12 +458,12 @@
             <mxPoint x="-0.45" y="-9.71" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c94" value="importInto(preview, deckId)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c93" vertex="1">
+        <mxCell id="c94" value="importInto(preview, deckId, progress)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c93" vertex="1">
           <mxGeometry x="-0.32" relative="1" as="geometry">
             <mxPoint x="0.1" y="-9.68" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c96" value="&lt;div style=&quot;text-align:left&quot;&gt;importExportService().importInto(preview, deckId)&lt;br&gt;(luồng io)&lt;/div&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c95" vertex="1">
+        <mxCell id="c96" value="&lt;div style=&quot;text-align:left&quot;&gt;importExportService().importInto(preview, deckId, progress)&lt;br&gt;(luồng io)&lt;/div&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c95" vertex="1">
           <mxGeometry x="-0.04" relative="1" as="geometry">
             <mxPoint x="0.48" y="-17.53" as="offset" />
           </mxGeometry>

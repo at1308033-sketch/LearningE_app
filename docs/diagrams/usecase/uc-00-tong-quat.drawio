@@ -85,7 +85,10 @@
         <mxCell id="c12" value="Khách chỉ học trên máy:&lt;br&gt;không đồng bộ, không nhắc học." style="shape=note;html=1;fillColor=#FFF8DB;strokeColor=#E0B100;strokeWidth=0.5;fontFamily=Arial;fontSize=13;size=9.98;backgroundOutline=1;fontColor=#000000;spacing=0;verticalAlign=middle;align=left;spacingLeft=6.02;" parent="1" vertex="1">
           <mxGeometry x="150.98" y="41.92" width="223.49" height="41.47" as="geometry" />
         </mxCell>
-        <mxCell id="c29" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk26;edgeStyle=none;exitX=1.0;exitY=0.7759;exitDx=41.69;exitDy=0.0;exitPerimeter=0;entryX=0.0;entryY=0.5013;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c8" target="c13">
+                <mxCell id="c900" value="" style="html=1;rounded=0;endArrow=block;endFill=0;endSize=12;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;edgeStyle=none;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="1" edge="1" source="c8" target="c9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+<mxCell id="c29" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk26;edgeStyle=none;exitX=1.0;exitY=0.7759;exitDx=41.69;exitDy=0.0;exitPerimeter=0;entryX=0.0;entryY=0.5013;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c8" target="c13">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="c30" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.28;plantumlId=lnk27;edgeStyle=none;exitX=1.0;exitY=1.0;exitDx=41.73;exitDy=10.08;exitPerimeter=0;entryX=0.0136;entryY=0.0014;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c8" target="c14">

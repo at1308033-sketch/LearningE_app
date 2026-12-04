@@ -266,7 +266,7 @@
         <mxCell id="c105" value="" style="html=1;rounded=0;endArrow=none;startArrow=classic;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;startFill=1;startSize=8;plantumlId=msg33;edgeStyle=none;exitX=0.5;exitY=0.9797262127942352;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0.9791377133016751;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c13" target="c14">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c42" value="Mở tab Xếp hạng" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c41" vertex="1">
+        <mxCell id="c42" value="Mở Bảng xếp hạng (từ Trang chủ hoặc tab Tôi)" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c41" vertex="1">
           <mxGeometry x="-0.64" relative="1" as="geometry">
             <mxPoint x="-0.49" y="-9.71" as="offset" />
           </mxGeometry>

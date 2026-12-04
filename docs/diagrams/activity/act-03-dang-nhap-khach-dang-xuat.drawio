@@ -82,14 +82,14 @@
         <mxCell id="c22" value="Vào MainActivity" style="rounded=1;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#000000;spacing=0;verticalAlign=middle;align=center;" parent="c4" vertex="1">
           <mxGeometry x="204.54" y="1848.11" width="123.4" height="35.73" as="geometry" />
         </mxCell>
-        <mxCell id="c23" value="SyncManager.syncOnce" style="rounded=1;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#000000;spacing=0;verticalAlign=middle;align=center;" parent="c4" vertex="1">
+        <mxCell id="c23" value="SyncManager.syncNow" style="rounded=1;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#000000;spacing=0;verticalAlign=middle;align=center;" parent="c4" vertex="1">
           <mxGeometry x="180.8" y="2016.9" width="170.87" height="35.73" as="geometry" />
         </mxCell>
         <mxCell id="c24" value="Hỏi Vẫn đăng xuất?" style="rounded=1;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#000000;spacing=0;verticalAlign=middle;align=center;" parent="c4" vertex="1">
           <mxGeometry x="196.53" y="2166.49" width="139.42" height="35.73" as="geometry" />
         </mxCell>
-        <mxCell id="c25" value="&lt;div style=&quot;text-align:left&quot;&gt;AuthService.logout: gọi Logout,&lt;br&gt;xóa token và dữ liệu người dùng&lt;br&gt;trên máy dù gọi lỗi&lt;/div&gt;" style="rounded=1;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#000000;spacing=0;verticalAlign=middle;align=center;" parent="c4" vertex="1">
-          <mxGeometry x="157.9" y="2324.31" width="216.67" height="67.19" as="geometry" />
+        <mxCell id="c25" value="&lt;div style=&quot;text-align:left&quot;&gt;AuthService.logout: gọi Logout, lỗi vẫn đi tiếp;&lt;br&gt;xóa dữ liệu người dùng và token trên máy;&lt;br&gt;xóa trên máy lỗi thì giữ phiên, báo lỗi&lt;/div&gt;" style="rounded=1;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#000000;spacing=0;verticalAlign=middle;align=center;" parent="c4" vertex="1">
+          <mxGeometry x="111.2" y="2324.31" width="310" height="67.19" as="geometry" />
         </mxCell>
         <mxCell id="c26" value="Về màn Đăng nhập" style="rounded=1;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#000000;spacing=0;verticalAlign=middle;align=center;" parent="c4" vertex="1">
           <mxGeometry x="197.82" y="2411.5" width="136.85" height="35.73" as="geometry" />

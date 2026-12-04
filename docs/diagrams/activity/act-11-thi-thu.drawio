@@ -58,7 +58,7 @@
         <mxCell id="c17" value="SyncScheduler.onActivityFinished" style="rounded=1;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#000000;spacing=0;verticalAlign=middle;align=center;" parent="c4" vertex="1">
           <mxGeometry x="102.88" y="1177.45" width="229.83" height="35.73" as="geometry" />
         </mxCell>
-        <mxCell id="c18" value="&lt;div style=&quot;text-align:left&quot;&gt;Mở Kết quả thi: điểm, đúng/sai&lt;br&gt;và đáp án từng câu&lt;/div&gt;" style="rounded=1;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#000000;spacing=0;verticalAlign=middle;align=center;" parent="c4" vertex="1">
+        <mxCell id="c18" value="&lt;div style=&quot;text-align:left&quot;&gt;Mở màn Hoàn thành bài thi: điểm, đúng/sai&lt;br&gt;và đáp án từng câu&lt;/div&gt;" style="rounded=1;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#000000;spacing=0;verticalAlign=middle;align=center;" parent="c4" vertex="1">
           <mxGeometry x="114.17" y="1233.18" width="207.24" height="51.46" as="geometry" />
         </mxCell>
         <mxCell id="c19" value="Mở lại bài thi cùng đề" style="rounded=1;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#000000;spacing=0;verticalAlign=middle;align=center;" parent="c4" vertex="1">
