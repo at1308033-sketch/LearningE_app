@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
 
+import com.learninge.app.R;
 import com.learninge.app.domain.rules.ReminderRules;
 
 import java.time.LocalDateTime;
@@ -33,9 +34,9 @@ public final class ReminderScheduler {
     public static void createChannel(Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID, "Nhắc học hàng ngày",
+                    CHANNEL_ID, context.getString(R.string.reminder_channel_name),
                     NotificationManager.IMPORTANCE_HIGH);
-            channel.setDescription("Thông báo nhắc bạn học từ vựng mỗi ngày");
+            channel.setDescription(context.getString(R.string.reminder_channel_description));
             context.getSystemService(NotificationManager.class)
                     .createNotificationChannel(channel);
         }
