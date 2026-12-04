@@ -1,0 +1,74 @@
+@startuml
+!include ../_style.puml
+title Thành phần hệ thống — C4 mức container (CR-007, CR-008): app Android (gRPC client) → edge → 5 dịch vụ Java 21 + Spring Boot, SQLite theo dịch vụ, MongoDB, outbox relay (DEC-018..DEC-021, DEC-024)
+skinparam componentStyle rectangle
+skinparam dpi 110
+
+actor "Người học" as U
+
+node "Điện thoại Android / emulator" as PH {
+  rectangle "App LearningE (Java 17, minSdk 29, MVVM 3 tầng)" as APP {
+    component "ui + domain + sync\nViewModel, Service, domain.rules,\nSyncManager, SyncScheduler" as CORE
+    component "data.remote (gRPC client)\nGrpcClient (1 ManagedChannel, grpc-okhttp),\nAuthRemote · SyncRemote · LeaderboardRemote ·\nContentRemote, GrpcErrorMapper, RetryPolicy,\nTokenStore, NetworkMonitor, ServerConfig" as REM
+    database "learninge.db\n(SQLite, 19 bảng,\nnguồn hiển thị, offline-first)" as LDB
+  }
+  rectangle "Dịch vụ Android" as AND {
+    component "TextToSpeech · AlarmManager +\nNotificationManager · SAF · Trình duyệt" as OS
+  }
+}
+
+cloud "Lớp lộ ra Internet (DEC-023)\ntunnel / PaaS / reverse proxy\nTLS h2 kết thúc tại đây" as EXPO
+
+node "Máy chủ: docker compose (mạng bridge nội bộ — chỉ edge được publish)" as HOST {
+  component "edge :50051 (Java 21 · Spring Boot · Spring gRPC) — cổng duy nhất publish\nHiện thực learninge.app.v1: AuthService, SyncService, LeaderboardService,\nContentService, Health · ValidateToken (cache Caffeine 60 s) · rate limit · gắn x-user-id\nGetMe composer · gửi request_logs" as EDGE
+
+  component "auth :50052\nđăng ký, đăng nhập, token,\nkhóa tăng dần, PBKDF2\n(JdbcClient + Flyway)" as AUTH
+  component "sync :50053\nPush/Pull, LWW, server_seq,\nXP (nguồn sự thật), chuỗi ngày\n(JdbcClient + Flyway)" as SYNC
+  component "gamification :50055\nbảng xếp hạng tuần,\nGetStats (Spring Data MongoDB)" as GAME
+  component "insight :50056\naudit, request_logs,\nanalytics_daily (Spring Data MongoDB)" as INSI
+  component "content :50054\nmanifest, bộ từ,\nđề thi (Spring Data MongoDB)" as CONT
+
+  database "auth.db (SQLite WAL, sqlite-jdbc)\nusers, auth_tokens,\nsecurity_answers,\nauth_attempts, outbox" as ADB
+  database "sync.db (SQLite WAL, sqlite-jdbc)\ndecks, words, card_progress,\nxp_events, user_stats,\npurged_users, outbox" as SDB
+  database "MongoDB 8.0 (không publish)\nlearninge_content · learninge_game ·\nlearninge_insight (mỗi DB một user)" as MDB
+}
+
+U --> CORE : học, ôn, quiz,\nxem xếp hạng
+CORE --> LDB
+CORE --> REM
+CORE --> OS
+REM --> EXPO : gRPC/TLS 443 (h2)\nBearer, x-request-id,\nx-client-version
+REM ..> EDGE : debug: h2c 10.0.2.2 / IP LAN :50051
+EXPO --> EDGE : h2c :50051
+
+EDGE --> AUTH : AuthBackend\nTokenValidator
+EDGE --> SYNC : SyncBackend
+EDGE --> GAME : GamificationBackend
+EDGE --> CONT : ContentBackend
+EDGE ..> INSI : LogRequests (best-effort)
+
+AUTH -[hidden]right- SYNC
+SYNC -[hidden]right- GAME
+GAME -[hidden]right- INSI
+INSI -[hidden]right- CONT
+
+AUTH --> ADB
+SYNC --> SDB
+GAME --> MDB
+INSI --> MDB
+CONT --> MDB
+
+AUTH .[norank].> SYNC : outbox relay\nuser.registered/deleted
+SYNC .[norank].> GAME : xp.recorded,\nprogress.changed,\nuser.deleted
+AUTH .[norank].> GAME : user.*
+AUTH .[norank].> INSI : user.*, auth.*
+SYNC .[norank].> INSI : xp.recorded,\nprogress.changed
+
+legend bottom
+  Chỉ edge :50051 được publish ra ngoài; 50052–50056 và MongoDB nằm trong mạng nội bộ (NFR-S9); dịch vụ nội bộ chỉ nhận lời gọi có metadata x-internal-auth. Nghiệp vụ, SQLite app và pixel layer không đổi so với CR-006.
+  Mũi tên liền = lời gọi đồng bộ (gRPC); đường đứt = bất đồng bộ qua outbox (ghi cùng giao dịch SQLite, relay giao ít nhất một lần, bên nhận idempotent theo event_id) hoặc best-effort.
+  SQLite là nguồn sự thật (auth.db, sync.db); MongoDB chỉ nhận qua outbox/nạp nội dung, mất Mongo thì auth, sync vẫn chạy (gamification rebuild từ sync.db).
+  Mỗi dịch vụ = một module Gradle = một ứng dụng Spring Boot 4.1 (JVM Temurin 21, grpc-java/Netty); Actuator (health, metrics) chỉ ở 127.0.0.1:8081 nội bộ, không publish. Relay outbox là @Scheduled trong auth và sync.
+  Phiên bản cũ (CR-006 Javalin + REST; nền tảng CR-007) đã thay thế — xem docs/changes/CR-006-snapshot; CR-008 chỉ đổi nền tảng backend, kiến trúc 6 dịch vụ giữ nguyên.
+endlegend
+@enduml
