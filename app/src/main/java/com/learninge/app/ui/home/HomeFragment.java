@@ -8,7 +8,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
@@ -20,6 +19,7 @@ import com.learninge.app.core.Result;
 import com.learninge.app.data.model.DeckSummary;
 import com.learninge.app.data.model.TodaySummary;
 import com.learninge.app.databinding.FragmentHomeBinding;
+import com.learninge.app.domain.StudyService;
 import com.learninge.app.ui.common.BaseFragment;
 import com.learninge.app.ui.common.ErrorMessages;
 import com.learninge.app.ui.common.Motion;
@@ -99,18 +99,37 @@ public class HomeFragment extends BaseFragment {
         }
         binding.tvGoalNote.setText(today.hasMetGoal() ? R.string.home_goal_met : R.string.home_goal_not_met);
         binding.btnStart.setOnClickListener(v -> start(today));
+        // Bấm riêng từng chip: chỉ ôn, hoặc chỉ học từ mới.
+        binding.tvDue.setOnClickListener(v -> NavHostFragment.findNavController(this)
+                .navigate(NavMainDirections.actionGlobalFlashcard(StudySource.REVIEW)));
+        binding.tvDue.setContentDescription(getString(R.string.home_due_only, today.due()));
+        binding.tvNewWords.setOnClickListener(v -> learnNewOnly(today));
+        binding.tvNewWords.setContentDescription(getString(R.string.home_new_only, today.newWords()));
     }
 
+    // Một phiên đúng như thẻ hero báo: thẻ đến hạn rồi từ mới của bộ đang học.
     private void start(TodaySummary today) {
-        NavController nav = NavHostFragment.findNavController(this);
-        if (today.due() > 0) {
-            nav.navigate(NavMainDirections.actionGlobalFlashcard(StudySource.REVIEW));
-        } else if (today.lastDeck() != null && today.lastDeck().newWords() > 0) {
-            nav.navigate(NavMainDirections.actionGlobalFlashcard(StudySource.NEW)
-                    .setDeckId(today.lastDeck().deck().id()));
-        } else {
+        long deckId = hasNewWordsToContinue(today) ? today.lastDeck().deck().id() : StudyService.NO_DECK;
+        if (today.due() == 0 && deckId == StudyService.NO_DECK) {
             openLearnTab();
+            return;
         }
+        NavHostFragment.findNavController(this)
+                .navigate(NavMainDirections.actionGlobalFlashcard(StudySource.TODAY).setDeckId(deckId));
+    }
+
+    private void learnNewOnly(TodaySummary today) {
+        if (!hasNewWordsToContinue(today)) {
+            openLearnTab();
+            return;
+        }
+        NavHostFragment.findNavController(this).navigate(NavMainDirections.actionGlobalFlashcard(StudySource.NEW)
+                .setDeckId(today.lastDeck().deck().id()));
+    }
+
+    // Chưa học bộ nào thì chưa biết học bộ nào: để người học chọn ở tab Học.
+    private static boolean hasNewWordsToContinue(TodaySummary today) {
+        return today.newWords() > 0 && today.lastDeck() != null && today.lastDeck().newWords() > 0;
     }
 
     private void renderLastDeck(FragmentHomeBinding binding, DeckSummary deck) {

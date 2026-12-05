@@ -16,6 +16,7 @@ import com.learninge.app.data.model.QuizAnswerInput;
 import com.learninge.app.data.model.QuizAttemptDetail;
 import com.learninge.app.data.model.QuizAttemptSummary;
 import com.learninge.app.data.model.SessionSummary;
+import com.learninge.app.data.model.TodaySession;
 import com.learninge.app.data.model.User;
 import com.learninge.app.data.model.WordDetail;
 import com.learninge.app.data.model.WordItem;
@@ -98,6 +99,26 @@ public class StudyService {
     }
 
     /**
+     * Phiên của nút "Bắt đầu học": thẻ đến hạn rồi từ mới của bộ {@code deckId}, đúng số Trang chủ đã báo.
+     * {@link #NO_DECK} thì chỉ ôn. Gọi trên {@code dbRead}.
+     */
+    public Result<TodaySession> todaySession(long deckId) {
+        Result<List<WordDetail>> due = reviewSession();
+        if (!due.isOk() && due.error != ErrorCode.NOTHING_TO_STUDY) {
+            return Result.errorOf(due);
+        }
+        Result<List<WordDetail>> fresh = deckId == NO_DECK ? Result.error(ErrorCode.NOTHING_TO_STUDY)
+                : newSession(deckId);
+        if (!fresh.isOk() && fresh.error != ErrorCode.NOTHING_TO_STUDY) {
+            return Result.errorOf(fresh);
+        }
+        if (!due.isOk() && !fresh.isOk()) {
+            return Result.error(ErrorCode.NOTHING_TO_STUDY);
+        }
+        return Result.ok(new TodaySession(due.isOk() ? due.value : List.of(), fresh.isOk() ? fresh.value : List.of()));
+    }
+
+    /**
      * Thẻ đến hạn, sớm nhất trước, tối đa 50. Gọi trên {@code dbRead}.
      */
     public Result<List<WordDetail>> reviewSession() {
@@ -151,7 +172,30 @@ public class StudyService {
         Result<XpGain> gain = xp.recordCards(UUID.randomUUID().toString(), remembered, forgotten);
         User user = users.findById(userId);
         return Result.ok(new SessionSummary(kind, deckId, user == null ? "" : user.displayName(), remembered, forgotten,
-                streakBefore, streak.value.current, gain.isOk() ? gain.value : XpGain.NONE, boxesBefore, boxCounts()));
+                streakBefore, streak.value.current, gain.isOk() ? gain.value : XpGain.NONE, boxesBefore, boxCounts(),
+                0));
+    }
+
+    /**
+     * Kết thúc phiên "Bắt đầu học": ghi cả hoạt động ôn tập và học từ mới. Gọi trên {@code dbWrite}.
+     *
+     * @param reviewed số thẻ đến hạn đã ôn
+     * @param learned  số từ mới đã học, 0 thì phiên chỉ là ôn tập
+     */
+    public Result<SessionSummary> finishTodaySession(long deckId, int reviewed, int learned, int remembered,
+                                                     int forgotten, int streakBefore, List<Integer> boxesBefore) {
+        if (learned == 0) {
+            return finishSession(ActivityType.REVIEW, NO_DECK, remembered, forgotten, streakBefore, boxesBefore);
+        }
+        if (reviewed > 0) {
+            Result<Streak> review = progress.record(ActivityType.REVIEW, null);
+            if (!review.isOk()) {
+                return Result.errorOf(review);
+            }
+        }
+        Result<SessionSummary> summary = finishSession(ActivityType.LEARN, deckId, remembered, forgotten,
+                streakBefore, boxesBefore);
+        return summary.isOk() ? Result.ok(summary.value.withReviewed(reviewed)) : summary;
     }
 
     /**

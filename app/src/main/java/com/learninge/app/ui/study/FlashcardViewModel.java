@@ -10,10 +10,12 @@ import com.learninge.app.core.ErrorCode;
 import com.learninge.app.core.Result;
 import com.learninge.app.data.model.ActivityType;
 import com.learninge.app.data.model.SessionSummary;
+import com.learninge.app.data.model.TodaySession;
 import com.learninge.app.data.model.WordDetail;
 import com.learninge.app.domain.StudyService;
 import com.learninge.app.ui.common.BaseViewModel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -22,12 +24,17 @@ import java.util.List;
 public class FlashcardViewModel extends BaseViewModel {
 
     /**
-     * @param error null khi đang học bình thường
+     * @param reviewCount số thẻ ôn tập đứng đầu {@code cards}; phần còn lại là từ mới
+     * @param error       null khi đang học bình thường
      */
-    record State(List<WordDetail> cards, int index, boolean isFlipped, ErrorCode error) {
+    record State(List<WordDetail> cards, int reviewCount, int index, boolean isFlipped, ErrorCode error) {
 
         WordDetail card() {
             return cards.get(index);
+        }
+
+        boolean isReview() {
+            return index < reviewCount;
         }
     }
 
@@ -59,21 +66,40 @@ public class FlashcardViewModel extends BaseViewModel {
             return;
         }
         source = chosenSource;
-        deckId = chosenSource == StudySource.NEW ? chosenDeckId : StudyService.NO_DECK;
+        deckId = chosenSource == StudySource.REVIEW ? StudyService.NO_DECK : chosenDeckId;
         services.executors().dbRead().execute(() -> {
             StudyService study = services.studyService();
-            Result<List<WordDetail>> cards = source == StudySource.NEW ? study.newSession(deckId)
-                    : study.reviewSession();
+            List<WordDetail> cards = List.of();
+            int reviewCount = 0;
+            ErrorCode error = null;
+            if (source == StudySource.TODAY) {
+                Result<TodaySession> today = study.todaySession(deckId);
+                if (today.isOk()) {
+                    cards = new ArrayList<>(today.value.due());
+                    cards.addAll(today.value.fresh());
+                    reviewCount = today.value.due().size();
+                }
+                error = today.error;
+            } else {
+                Result<List<WordDetail>> found = source == StudySource.NEW ? study.newSession(deckId)
+                        : study.reviewSession();
+                if (found.isOk()) {
+                    cards = found.value;
+                    reviewCount = source == StudySource.REVIEW ? cards.size() : 0;
+                }
+                error = found.error;
+            }
             boxesBefore = study.boxCounts();
             streakBefore = study.currentStreak();
-            state.postValue(new State(cards.isOk() ? cards.value : List.of(), 0, false, cards.error));
+            state.postValue(new State(cards, reviewCount, 0, false, error));
         });
     }
 
     void flip() {
         State current = state.getValue();
         if (current != null && current.error() == null) {
-            state.setValue(new State(current.cards(), current.index(), !current.isFlipped(), null));
+            state.setValue(new State(current.cards(), current.reviewCount(), current.index(), !current.isFlipped(),
+                    null));
         }
     }
 
@@ -92,7 +118,7 @@ public class FlashcardViewModel extends BaseViewModel {
     private void onRated(State current, boolean isRemembered, Result<Integer> saved) {
         isSaving = false;
         if (!saved.isOk()) {
-            state.setValue(new State(current.cards(), current.index(), true, saved.error));
+            state.setValue(new State(current.cards(), current.reviewCount(), current.index(), true, saved.error));
             state.setValue(current);
             return;
         }
@@ -102,7 +128,7 @@ public class FlashcardViewModel extends BaseViewModel {
             forgotten++;
         }
         if (current.index() + 1 < current.cards().size()) {
-            state.setValue(new State(current.cards(), current.index() + 1, false, null));
+            state.setValue(new State(current.cards(), current.reviewCount(), current.index() + 1, false, null));
         } else {
             finish();
         }
@@ -121,15 +147,21 @@ public class FlashcardViewModel extends BaseViewModel {
     private void finish() {
         isSaving = true;
         isFinished = true;
-        ActivityType kind = source == StudySource.NEW ? ActivityType.LEARN : ActivityType.REVIEW;
+        State last = state.getValue();
+        int reviewed = last == null ? 0 : last.reviewCount();
+        int learned = last == null ? 0 : last.cards().size() - reviewed;
         services.executors().dbWrite().execute(() -> {
-            Result<SessionSummary> summary = services.studyService().finishSession(kind, deckId, remembered,
-                    forgotten, streakBefore, boxesBefore);
+            StudyService study = services.studyService();
+            Result<SessionSummary> summary = source == StudySource.TODAY
+                    ? study.finishTodaySession(deckId, reviewed, learned, remembered, forgotten, streakBefore,
+                    boxesBefore)
+                    : study.finishSession(source == StudySource.NEW ? ActivityType.LEARN : ActivityType.REVIEW,
+                    deckId, remembered, forgotten, streakBefore, boxesBefore);
             if (summary.isOk()) {
                 services.syncScheduler().onActivityFinished();
                 finished.postValue(summary.value);
             } else {
-                state.postValue(new State(List.of(), 0, false, summary.error));
+                state.postValue(new State(List.of(), 0, 0, false, summary.error));
             }
         });
     }

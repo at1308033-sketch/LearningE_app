@@ -47,7 +47,6 @@ public class FlashcardFragment extends BaseFragment {
         TtsHelper tts = new TtsHelper(requireContext(), getViewLifecycleOwner());
         FlashcardFragmentArgs args = FlashcardFragmentArgs.fromBundle(requireArguments());
         StudySource source = args.getSource();
-        binding.tvSource.setText(source == StudySource.NEW ? R.string.study_new : R.string.study_review);
         FlashcardViewModel viewModel = new ViewModelProvider(this).get(FlashcardViewModel.class);
         binding.btnClose.setOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
         binding.cardFlash.setOnClickListener(v -> viewModel.flip());
@@ -71,6 +70,7 @@ public class FlashcardFragment extends BaseFragment {
             Snackbar.make(binding.getRoot(), ErrorMessages.of(requireContext(), state.error()),
                     Snackbar.LENGTH_LONG).show();
         }
+        binding.tvSource.setText(state.isReview() ? R.string.study_review : R.string.study_new);
         binding.piSession.setMax(state.cards().size());
         binding.piSession.setProgressCompat(state.index(), true);
         binding.tvPosition.setText(getString(R.string.study_position, state.index() + 1, state.cards().size()));
@@ -90,7 +90,8 @@ public class FlashcardFragment extends BaseFragment {
         if (error != ErrorCode.NOTHING_TO_STUDY) {
             binding.esFlashcard.setTitle(ErrorMessages.of(requireContext(), error));
         } else {
-            binding.esFlashcard.setTitle(source == StudySource.NEW ? R.string.study_no_new : R.string.study_no_due);
+            binding.esFlashcard.setTitle(source == StudySource.NEW ? R.string.study_no_new
+                    : source == StudySource.REVIEW ? R.string.study_no_due : R.string.home_nothing_due);
         }
         binding.esFlashcard.setAction(R.string.common_back,
                 v -> NavHostFragment.findNavController(this).navigateUp());
@@ -139,7 +140,7 @@ public class FlashcardFragment extends BaseFragment {
         NavHostFragment.findNavController(this).navigate(FlashcardFragmentDirections.actionFlashcardToResult(
                 summary.kind(), summary.deckId(), summary.displayName(), summary.remembered(), summary.forgotten(),
                 summary.streakBefore(), summary.streak(), summary.xp().xp(), summary.xp().isCapped(),
-                toArray(summary.boxesBefore()), toArray(summary.boxesAfter())));
+                toArray(summary.boxesBefore()), toArray(summary.boxesAfter())).setReviewed(summary.reviewed()));
     }
 
     private static int[] toArray(java.util.List<Integer> values) {

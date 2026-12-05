@@ -7,10 +7,16 @@ import java.util.List;
  *
  * @param deckId      bộ vừa học, -1 với phiên ôn tập
  * @param boxesBefore số thẻ ở hộp 1..5 trước phiên
+ * @param reviewed    số thẻ ôn tập trong phiên vừa ôn vừa học từ mới, 0 với phiên chỉ một loại
  */
 public record SessionSummary(ActivityType kind, long deckId, String displayName, int remembered, int forgotten,
                              int streakBefore, int streak, XpGain xp, List<Integer> boxesBefore,
-                             List<Integer> boxesAfter) {
+                             List<Integer> boxesAfter, int reviewed) {
+
+    public SessionSummary withReviewed(int count) {
+        return new SessionSummary(kind, deckId, displayName, remembered, forgotten, streakBefore, streak, xp,
+                boxesBefore, boxesAfter, count);
+    }
 
     public int total() {
         return remembered + forgotten;

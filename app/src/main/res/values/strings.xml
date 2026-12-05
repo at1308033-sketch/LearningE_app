@@ -134,6 +134,8 @@
     <string name="home_nothing_due">Hôm nay không có thẻ cần ôn</string>
     <string name="home_due">%1$d thẻ cần ôn</string>
     <string name="home_new_words">%1$d từ mới</string>
+    <string name="home_due_only">Chỉ ôn %1$d thẻ cần ôn</string>
+    <string name="home_new_only">Chỉ học %1$d từ mới</string>
     <string name="home_goal_label">Mục tiêu hôm nay</string>
     <string name="home_goal">%1$d/%2$d từ</string>
     <string name="home_goal_met">Bạn đã đạt mục tiêu hôm nay!</string>
@@ -213,6 +215,7 @@
     <string name="result_title">Tuyệt vời, %1$s!</string>
     <string name="result_new">Bạn đã học xong %1$d từ mới.</string>
     <string name="result_review">Bạn đã ôn xong %1$d thẻ đến hạn.</string>
+    <string name="result_today">Bạn đã ôn %1$d thẻ đến hạn và học xong %2$d từ mới.</string>
     <string name="result_percent">%1$d%%</string>
     <string name="result_cards">Thẻ đã ôn</string>
     <string name="result_correct">Trả lời đúng</string>

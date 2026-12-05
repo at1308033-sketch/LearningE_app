@@ -44,8 +44,9 @@ public class SessionResultFragment extends BaseFragment {
         NavController nav = NavHostFragment.findNavController(this);
         boolean isReview = summary.kind() == ActivityType.REVIEW;
         binding.tvResultTitle.setText(getString(R.string.result_title, summary.displayName()));
-        binding.tvResultMessage.setText(getString(isReview ? R.string.result_review : R.string.result_new,
-                summary.total()));
+        binding.tvResultMessage.setText(isReview ? getString(R.string.result_review, summary.total())
+                : summary.reviewed() > 0 ? getString(R.string.result_today, summary.reviewed(),
+                summary.total() - summary.reviewed()) : getString(R.string.result_new, summary.total()));
         binding.tvResultCards.setText(String.valueOf(summary.total()));
         binding.tvResultPercent.setText(getString(R.string.result_percent, summary.percent()));
         binding.tvResultStreak.setText(String.valueOf(summary.streak()));
@@ -89,7 +90,7 @@ public class SessionResultFragment extends BaseFragment {
         return new SessionSummary(args.getKind(), args.getDeckId(), args.getDisplayName(), args.getRemembered(),
                 args.getForgotten(), args.getStreakBefore(), args.getStreak(),
                 new XpGain(args.getXp(), args.getIsXpCapped()), toList(args.getBoxesBefore()),
-                toList(args.getBoxesAfter()));
+                toList(args.getBoxesAfter()), args.getReviewed());
     }
 
     private static List<Integer> toList(int[] values) {
