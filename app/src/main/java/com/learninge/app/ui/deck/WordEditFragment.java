@@ -8,6 +8,8 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
+import androidx.navigation.NavBackStackEntry;
+import androidx.navigation.NavController;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
@@ -19,6 +21,7 @@ import com.learninge.app.domain.rules.DeckRules.Field;
 import com.learninge.app.domain.rules.WordInput;
 import com.learninge.app.ui.common.BaseFragment;
 import com.learninge.app.ui.common.ErrorMessages;
+
 
 import java.util.Arrays;
 import java.util.List;
@@ -68,7 +71,13 @@ public class WordEditFragment extends BaseFragment {
 
     private void onSaved(FragmentWordEditBinding binding, Result<Void> result) {
         if (result.isOk()) {
-            NavHostFragment.findNavController(this).navigateUp();
+            NavController navController = NavHostFragment.findNavController(this);
+            NavBackStackEntry previousEntry = navController.getPreviousBackStackEntry();
+            if (previousEntry != null) {
+                long deckId = WordEditFragmentArgs.fromBundle(requireArguments()).getDeckId();
+                previousEntry.getSavedStateHandle().set("word_saved_deck_id", deckId);
+            }
+            navController.navigateUp();
             return;
         }
         List<String> wrong = result.error == ErrorCode.VALIDATION && result.detail != null

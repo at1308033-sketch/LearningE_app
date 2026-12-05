@@ -8,6 +8,8 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavBackStackEntry;
+import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.learninge.app.NavMainDirections;
@@ -37,27 +39,54 @@ public class SearchFragment extends BaseFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         FragmentSearchBinding binding = FragmentSearchBinding.bind(view);
+        NavController navController = NavHostFragment.findNavController(this);
         padStatusBar(binding.headerSearch);
 
         SearchViewModel viewModel = new ViewModelProvider(this).get(SearchViewModel.class);
 
+        NavBackStackEntry currentEntry = navController.getCurrentBackStackEntry();
+        if (currentEntry != null) {
+            currentEntry.getSavedStateHandle()
+                    .<Long>getLiveData("word_saved_deck_id")
+                    .observe(getViewLifecycleOwner(), savedDeckId -> {
+                        if (savedDeckId == null || savedDeckId <= 0) {
+                            return;
+                        }
+                        currentEntry.getSavedStateHandle().remove("word_saved_deck_id");
+                        navController.navigate(NavMainDirections.actionGlobalDeckDetail(savedDeckId));
+                    });
+        }
+
         WordAdapter adapter = new WordAdapter(
-                item -> NavHostFragment.findNavController(this)
-                        .navigate(NavMainDirections.actionGlobalWordDetail(item.word().id())),
+                item -> navController.navigate(
+                        NavMainDirections.actionGlobalWordDetail(item.word().id())),
                 viewModel::toggleFavorite);
         binding.rvSearch.setAdapter(adapter);
 
         binding.cgSearchFilter.setOnCheckedStateChangeListener((group, checkedIds) ->
                 viewModel.setFilter(filterOf(checkedIds.isEmpty() ? View.NO_ID : checkedIds.get(0))));
 
+        binding.btnAddToNotebook.setOnClickListener(v ->
+                viewModel.openAddToNotebook(deckId -> {
+                    if (!isAdded() || deckId <= 0) return;
+                    navController.navigate(NavMainDirections.actionGlobalWordEdit(deckId));
+                }));
+
         viewModel.results().observe(getViewLifecycleOwner(), results -> render(binding, adapter, viewModel));
 
         binding.etSearch.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
                 viewModel.onQueryChanged(s.toString());
             }
-            @Override public void afterTextChanged(Editable s) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
         });
     }
 
@@ -83,27 +112,44 @@ public class SearchFragment extends BaseFragment {
         boolean empty = results.isEmpty();
         String query = binding.etSearch.getText() == null ? "" : binding.etSearch.getText().toString().trim();
 
-        binding.esSearch.setVisibility(empty ? View.VISIBLE : View.GONE);
+        binding.layoutSearchEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
         if (empty) {
-            switch (filter) {
-                case FAVORITES:
-                    binding.esSearch.setTitle(R.string.search_empty_favorites_title);
-                    binding.esSearch.setMessage(R.string.search_empty_favorites_message);
-                    break;
-                case NOTEBOOK:
-                    binding.esSearch.setTitle(R.string.search_empty_notebook_title);
-                    binding.esSearch.setMessage(R.string.search_empty_notebook_message);
-                    break;
-                default:
-                    binding.esSearch.setTitle(query.isEmpty()
-                            ? R.string.search_empty_title : R.string.search_no_results);
-                    binding.esSearch.setMessage(R.string.search_hint);
-                    break;
+            boolean hasQuery = !query.isEmpty();
+
+            binding.ivSearchEmpty.setVisibility(hasQuery ? View.VISIBLE : View.GONE);
+
+            boolean showAddToNotebook = hasQuery && filter == SearchFilter.RESULTS;
+            binding.btnAddToNotebook.setVisibility(showAddToNotebook ? View.VISIBLE : View.GONE);
+
+            if (hasQuery) {
+                binding.esSearch.setTitle(R.string.search_no_results);
+                binding.esSearch.setMessage(R.string.search_hint);
+            } else {
+                switch (filter) {
+                    case FAVORITES:
+                        binding.esSearch.setTitle(R.string.search_empty_favorites_title);
+                        binding.esSearch.setMessage(R.string.search_empty_favorites_message);
+                        break;
+                    case NOTEBOOK:
+                        binding.esSearch.setTitle(R.string.search_empty_notebook_title);
+                        binding.esSearch.setMessage(R.string.search_empty_notebook_message);
+                        break;
+                    default:
+                        binding.esSearch.setTitle(R.string.search_empty_title);
+                        binding.esSearch.setMessage(R.string.search_hint);
+                        break;
+                }
             }
+        } else {
+            binding.ivSearchEmpty.setVisibility(View.GONE);
+            binding.btnAddToNotebook.setVisibility(View.GONE);
         }
         adapter.submitList(results);
 
-        if (query.isEmpty()) {
+        boolean showCount = !query.isEmpty() || filter != SearchFilter.RESULTS;
+        if (!showCount) {
+            binding.tvSearchResultCount.setText(null);
+        } else if (empty && query.isEmpty()) {
             binding.tvSearchResultCount.setText(null);
         } else {
             binding.tvSearchResultCount.setText(empty

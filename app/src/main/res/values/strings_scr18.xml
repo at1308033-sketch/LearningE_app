@@ -9,7 +9,9 @@
     <string name="search_empty_favorites_message">Bấm trái tim khi xem một từ để lưu vào Yêu thích.</string>
     <string name="search_empty_notebook_title">Sổ tay chưa có từ nào</string>
     <string name="search_empty_notebook_message">Thêm từ vào Sổ tay của tôi để ôn tập riêng.</string>
-
+    <string name="search_no_favorites_match">Không tìm thấy từ yêu thích khớp</string>
+    <string name="search_no_notebook_match">Không tìm thấy từ trong sổ tay khớp</string>
     <string name="search_result_count">%1$d kết quả</string>
     <string name="search_result_count_none">Không có kết quả</string>
+    <string name="search_add_to_notebook">+ Thêm vào sổ tay</string>
 </resources>
