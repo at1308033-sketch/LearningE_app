@@ -24,25 +24,27 @@
             android:textColor="@color/on_hero" />
 
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/til_search"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_3"
             app:boxBackgroundColor="@color/surface"
-            app:boxCornerRadiusTopStart="@dimen/space_6"
-            app:boxCornerRadiusTopEnd="@dimen/space_6"
-            app:boxCornerRadiusBottomStart="@dimen/space_6"
-            app:boxCornerRadiusBottomEnd="@dimen/space_6"
             app:boxBackgroundMode="outline"
-            app:startIconDrawable="@drawable/ic_search"
-            app:hintEnabled="false">
+            app:boxCornerRadiusBottomEnd="@dimen/space_6"
+            app:boxCornerRadiusBottomStart="@dimen/space_6"
+            app:boxCornerRadiusTopEnd="@dimen/space_6"
+            app:boxCornerRadiusTopStart="@dimen/space_6"
+            app:endIconMode="clear_text"
+            app:hintEnabled="false"
+            app:startIconDrawable="@drawable/ic_search">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/et_search"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/search_hint"
-                android:inputType="text"
                 android:imeOptions="actionSearch"
+                android:inputType="text"
                 android:maxLines="1" />
 
         </com.google.android.material.textfield.TextInputLayout>
@@ -104,14 +106,44 @@
             android:paddingVertical="@dimen/space_2"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
-        <com.learninge.app.ui.common.EmptyStateView
-            android:id="@+id/es_search"
+        <LinearLayout
+            android:id="@+id/layout_search_empty"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="center"
-            android:visibility="visible"
-            app:emptyTitle="@string/search_empty_title"
-            app:emptyMessage="@string/search_hint" />
+            android:gravity="top|center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_4"
+            android:paddingTop="@dimen/space_6"
+            android:visibility="visible">
+
+            <ImageView
+                android:id="@+id/iv_search_empty"
+                android:layout_width="160dp"
+                android:layout_height="160dp"
+                android:layout_marginBottom="@dimen/space_3"
+                android:contentDescription="@string/search_no_results"
+                android:scaleType="fitCenter"
+                android:src="@drawable/px_empty_search"
+                android:visibility="gone" />
+
+            <com.learninge.app.ui.common.EmptyStateView
+                android:id="@+id/es_search"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                app:emptyMessage="@string/search_hint"
+                app:emptyTitle="@string/search_empty_title" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_add_to_notebook"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_3"
+                android:text="@string/search_add_to_notebook"
+                android:visibility="gone" />
+
+        </LinearLayout>
 
     </FrameLayout>
 
