@@ -136,6 +136,11 @@
         <argument
             android:name="boxesAfter"
             app:argType="integer[]" />
+
+        <argument
+            android:name="reviewed"
+            android:defaultValue="0"
+            app:argType="integer" />
     </fragment>
 
     <action

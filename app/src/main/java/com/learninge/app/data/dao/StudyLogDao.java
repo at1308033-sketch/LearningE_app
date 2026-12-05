@@ -50,7 +50,8 @@ public final class StudyLogDao {
     }
 
     /**
-     * Bộ có hoạt động học gần nhất (từ {@code study_log} hoặc {@code card_progress}) còn trên máy; null nếu chưa có.
+     * Bộ đang học: phiên gần nhất trong {@code study_log} hoặc thẻ vừa học lần đầu trong {@code card_progress} (kể cả
+     * phiên bỏ dở); null nếu chưa có.
      */
     public Long findLastDeckId(long userId) {
         String uid = String.valueOf(userId);
@@ -64,7 +65,8 @@ public final class StudyLogDao {
                 + "FROM card_progress p "
                 + "JOIN words w ON w.id = p.word_id AND w.deleted = 0 "
                 + "JOIN decks d ON d.id = w.deck_id AND d.deleted = 0 "
-                + "WHERE p.user_id = ?"
+                // Chỉ thẻ vừa học lần đầu (review_count 1): ôn thẻ cũ của bộ khác không đổi bộ đang học.
+                + "WHERE p.user_id = ? AND p.review_count <= 1"
                 + ") ORDER BY ts DESC, source_rank DESC, tie DESC LIMIT 1";
         try (Cursor cursor = database.getReadableDatabase().rawQuery(sql, new String[]{uid, uid})) {
             return cursor.moveToFirst() ? Long.valueOf(cursor.getLong(0)) : null;

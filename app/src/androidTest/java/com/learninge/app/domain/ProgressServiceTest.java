@@ -95,4 +95,24 @@ public class ProgressServiceTest {
         assertEquals("T02", today.lastDeck().deck().code());
         assertEquals(1, today.lastDeck().learning());
     }
+
+    @Test
+    public void today_reviewingCardsOfAnotherDeck_keepsDeckBeingLearned() {
+        app.deck(2, "T02", null, "A1");
+        app.word(20, 2, "oldWord");
+        app.progress(20, 1, TestApp.TODAY);
+        // Thẻ của T02 đã học hôm trước (review_count = 1 sau lần học đầu).
+        app.sql("UPDATE card_progress SET review_count = 1 WHERE word_id = 20");
+        StudyService study = app.services.studyService();
+        study.rate(10, true);
+        TodaySummary before = service.today().value;
+        assertEquals("T01", before.lastDeck().deck().code());
+        assertEquals(7, before.newWords());
+        // Ôn thẻ đến hạn của T02 không được đổi bộ "Học tiếp" và số từ mới đã hứa.
+        app.sql("UPDATE card_progress SET last_reviewed_at = -1 WHERE word_id = 10");
+        study.rate(20, true);
+        TodaySummary after = service.today().value;
+        assertEquals("T01", after.lastDeck().deck().code());
+        assertEquals(7, after.newWords());
+    }
 }

@@ -9,6 +9,9 @@ import com.learninge.app.TestApp;
 import com.learninge.app.core.ErrorCode;
 import com.learninge.app.data.model.ActivityType;
 import com.learninge.app.data.model.SessionSummary;
+import com.learninge.app.data.model.TodaySession;
+import com.learninge.app.data.model.TodaySummary;
+import com.learninge.app.data.model.WordDetail;
 
 import org.junit.After;
 import org.junit.Before;
@@ -16,6 +19,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RunWith(AndroidJUnit4.class)
 public class StudyServiceTest {
@@ -45,6 +49,67 @@ public class StudyServiceTest {
         }
         // Mục tiêu còn 2 nhưng phiên tối thiểu 5, bộ chỉ còn 4 từ mới.
         assertEquals(4, service.newSession(1).value.size());
+    }
+
+    @Test
+    public void todaySession_putsDueCardsFirstThenNewWordsOfDeck() {
+        app.deck(2, "T02", null, "A1");
+        app.word(100, 2, "due");
+        app.progress(100, 1, TestApp.TODAY);
+        TodaySession today = service.todaySession(1).value;
+        assertEquals(List.of(100L), ids(today.due()));
+        assertEquals(10, today.fresh().size());
+        assertTrue(ids(today.fresh()).stream().allMatch(id -> id >= 10 && id < 22));
+    }
+
+    @Test
+    public void todaySession_hasTheCardsHomePromised() {
+        app.deck(2, "T02", null, "A1");
+        app.word(100, 2, "due");
+        app.progress(100, 1, TestApp.TODAY);
+        app.sql("UPDATE card_progress SET review_count = 1");
+        service.rate(10, true);
+        TodaySummary home = app.services.progressService().today().value;
+        TodaySession session = service.todaySession(home.lastDeck().deck().id()).value;
+        assertEquals(1, home.due());
+        assertEquals(9, home.newWords());
+        assertEquals(home.due(), session.due().size());
+        assertEquals(home.newWords(), session.fresh().size());
+    }
+
+    @Test
+    public void todaySession_withoutDeck_isOnlyDueCards() {
+        app.progress(10, 1, TestApp.TODAY);
+        TodaySession today = service.todaySession(StudyService.NO_DECK).value;
+        assertEquals(List.of(10L), ids(today.due()));
+        assertTrue(today.fresh().isEmpty());
+    }
+
+    @Test
+    public void todaySession_withNothingDueAndNoDeck_isNothingToStudy() {
+        assertEquals(ErrorCode.NOTHING_TO_STUDY, service.todaySession(StudyService.NO_DECK).error);
+    }
+
+    @Test
+    public void finishTodaySession_recordsReviewAndLearn() {
+        SessionSummary summary = service.finishTodaySession(1, 2, 10, 11, 1, 0, List.of(0, 0, 0, 0, 0)).value;
+        assertEquals(ActivityType.LEARN, summary.kind());
+        assertEquals(1, summary.deckId());
+        assertEquals(2, summary.reviewed());
+        assertEquals(12, summary.total());
+        assertEquals(1, app.number("SELECT COUNT(*) FROM study_log WHERE activity_type = 'REVIEW'"));
+        assertEquals(1, app.number("SELECT COUNT(*) FROM study_log WHERE activity_type = 'LEARN' "
+                + "AND ref_uuid = 'T01'"));
+    }
+
+    @Test
+    public void finishTodaySession_withOnlyDueCards_isReview() {
+        SessionSummary summary = service.finishTodaySession(StudyService.NO_DECK, 3, 0, 3, 0, 0,
+                List.of(0, 0, 0, 0, 0)).value;
+        assertEquals(ActivityType.REVIEW, summary.kind());
+        assertEquals(StudyService.NO_DECK, summary.deckId());
+        assertEquals(0, summary.reviewed());
+        assertEquals(0, app.number("SELECT COUNT(*) FROM study_log WHERE activity_type = 'LEARN'"));
     }
 
     @Test
@@ -107,5 +172,9 @@ public class StudyServiceTest {
         assertEquals(List.of(1, 1, 0, 0, 0), summary.boxesAfter());
         assertTrue(summary.displayName().startsWith("Minh"));
         assertEquals("T01", app.text("SELECT ref_uuid FROM study_log WHERE activity_type = 'LEARN'"));
+    }
+
+    private static List<Long> ids(List<WordDetail> cards) {
+        return cards.stream().map(card -> card.item().word().id()).collect(Collectors.toList());
     }
 }
