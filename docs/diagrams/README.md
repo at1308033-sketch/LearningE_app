@@ -97,3 +97,4 @@ Các sơ đồ được vẽ bằng draw.io (tệp `.drawio`, mở bằng draw.i
 | `architecture/arc-03-goi-ma-nguon.drawio` | Gói mã nguồn của app (com.learninge.app). |
 | `architecture/arc-04-ban-do-man-hinh-1.drawio` | Bản đồ màn hình (1/2) — đăng nhập, tab Trang chủ và tab Học. |
 | `architecture/arc-05-ban-do-man-hinh-2.drawio` | Bản đồ màn hình (2/2) — tab Luyện tập, Tra từ và Tôi. |
+| `architecture/arc-06-mvvm.drawio` | Kiến trúc MVVM của app — View, ViewModel/LiveData, Service, Repository/DAO, Remote gRPC; ServiceLocator, AppExecutors. |
