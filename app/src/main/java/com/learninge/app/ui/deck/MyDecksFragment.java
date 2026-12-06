@@ -79,9 +79,9 @@ public class MyDecksFragment extends Fragment {
             return;
         }
         adapter.submitList(result.value);
-        // Danh sách luôn có "Yêu thích" và bộ có sẵn, nên "chưa có bộ" nghĩa là không có bộ riêng nào.
+        // Danh sách luôn có "Yêu thích", "Sổ tay của tôi" (mặc định) và bộ có sẵn, nên "chưa có bộ" nghĩa là chưa tự tạo bộ riêng nào.
         boolean hasOwned = result.value != null && result.value.stream().anyMatch(item ->
-                item.deck().id() != DeckService.FAVORITES && !item.deck().isBuiltin());
+                item.deck().id() != DeckService.FAVORITES && !item.deck().isBuiltin() && !item.deck().isDefault());
         binding.cardMyDecksHint.setVisibility(hasOwned ? View.GONE : View.VISIBLE);
         boolean isEmpty = result.value == null || result.value.isEmpty();
         binding.rvDecks.setVisibility(isEmpty ? View.GONE : View.VISIBLE);

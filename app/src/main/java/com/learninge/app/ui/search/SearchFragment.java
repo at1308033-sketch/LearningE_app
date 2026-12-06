@@ -122,7 +122,17 @@ public class SearchFragment extends BaseFragment {
             binding.btnAddToNotebook.setVisibility(showAddToNotebook ? View.VISIBLE : View.GONE);
 
             if (hasQuery) {
-                binding.esSearch.setTitle(R.string.search_no_results);
+                switch (filter) {
+                    case FAVORITES:
+                        binding.esSearch.setTitle(R.string.search_no_favorites_match);
+                        break;
+                    case NOTEBOOK:
+                        binding.esSearch.setTitle(R.string.search_no_notebook_match);
+                        break;
+                    default:
+                        binding.esSearch.setTitle(R.string.search_no_results);
+                        break;
+                }
                 binding.esSearch.setMessage(R.string.search_hint);
             } else {
                 switch (filter) {
