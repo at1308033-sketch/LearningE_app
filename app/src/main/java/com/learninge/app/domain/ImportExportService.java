@@ -156,14 +156,18 @@ public class ImportExportService {
         }
         int imported = 0;
         int total = preview.words().size();
+        int nextMilestone = 25;
         for (int index = 0; index < total; index++) {
             WordInput word = preview.words().get(index);
             if (words.insertIfAbsent(deckId, word, language, now)) {
                 imported++;
             }
-            int done = index + 1;
-            if (progress != null && (done == total || done % 25 == 0)) {
-                progress.accept(done * 100 / total);
+            if (progress != null) {
+                int percent = (index + 1) * 100 / total;
+                while (nextMilestone <= 75 && percent >= nextMilestone) {
+                    progress.accept(nextMilestone);
+                    nextMilestone += 25;
+                }
             }
         }
         return Result.ok(new ImportResult(deckId, imported, preview.total() - imported));
