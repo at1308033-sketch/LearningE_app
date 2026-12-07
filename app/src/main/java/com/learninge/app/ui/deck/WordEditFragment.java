@@ -1,15 +1,17 @@
 package com.learninge.app.ui.deck;
 
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.NavBackStackEntry;
 import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
@@ -22,7 +24,6 @@ import com.learninge.app.domain.rules.WordInput;
 import com.learninge.app.ui.common.BaseFragment;
 import com.learninge.app.ui.common.ErrorMessages;
 
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -31,6 +32,17 @@ import java.util.Locale;
  * Thêm/sửa từ trong bộ của người dùng.
  */
 public class WordEditFragment extends BaseFragment {
+    private static final String STATE_PHONETIC_EDITED = "state_phonetic_edited";
+    private static final String STATE_LAST_AUTO_PHONETIC = "state_last_auto_phonetic";
+
+    private boolean isPhoneticManuallyEdited;
+    private boolean isApplyingSuggestedPhonetic;
+    private boolean isPopulatingForm;
+    private String lastAutoFilledPhonetic = "";
+    @Nullable
+    private FragmentWordEditBinding binding;
+    @Nullable
+    private WordEditViewModel viewModel;
 
     public WordEditFragment() {
         super(R.layout.fragment_word_edit);
@@ -38,19 +50,90 @@ public class WordEditFragment extends BaseFragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        FragmentWordEditBinding binding = FragmentWordEditBinding.bind(view);
-        padStatusBar(binding.headerWordEdit);
+        if (savedInstanceState != null) {
+            isPhoneticManuallyEdited = savedInstanceState.getBoolean(STATE_PHONETIC_EDITED, false);
+            lastAutoFilledPhonetic = savedInstanceState.getString(STATE_LAST_AUTO_PHONETIC, "");
+        }
+        FragmentWordEditBinding localBinding = FragmentWordEditBinding.bind(view);
+        binding = localBinding;
+        padStatusBar(localBinding.headerWordEdit);
         WordEditFragmentArgs args = WordEditFragmentArgs.fromBundle(requireArguments());
-        binding.toolbarWordEdit.setTitle(args.getWordId() == WordEditViewModel.NEW_WORD ? R.string.word_add_title
+        localBinding.toolbarWordEdit.setTitle(args.getWordId() == WordEditViewModel.NEW_WORD ? R.string.word_add_title
                 : R.string.word_edit_title);
-        binding.toolbarWordEdit.setNavigationOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
-        WordEditViewModel viewModel = new ViewModelProvider(this).get(WordEditViewModel.class);
-        viewModel.form().observe(getViewLifecycleOwner(), form -> fill(binding, form, savedInstanceState == null));
-        viewModel.saved().observe(getViewLifecycleOwner(), result -> onSaved(binding, result));
-        binding.btnSaveWord.setOnClickListener(v -> viewModel.save(args.getDeckId(), args.getWordId(),
-                new WordInput(textOf(binding.tilTerm), textOf(binding.tilReading), textOf(binding.tilMeaning),
-                        textOf(binding.tilExample), textOf(binding.tilTranslation))));
-        viewModel.load(args.getDeckId(), args.getWordId());
+        localBinding.toolbarWordEdit.setNavigationOnClickListener(
+                v -> NavHostFragment.findNavController(this).navigateUp());
+        WordEditViewModel localViewModel = new ViewModelProvider(this).get(WordEditViewModel.class);
+        viewModel = localViewModel;
+        localViewModel.form().observe(getViewLifecycleOwner(),
+                form -> fill(localBinding, form, savedInstanceState == null));
+        localViewModel.saved().observe(getViewLifecycleOwner(), result -> onSaved(localBinding, result));
+        localViewModel.suggestedPhonetic().observe(getViewLifecycleOwner(),
+                phonetic -> applySuggestedPhonetic(localBinding, phonetic));
+        localBinding.btnSaveWord.setOnClickListener(v -> localViewModel.save(args.getDeckId(), args.getWordId(),
+                new WordInput(textOf(localBinding.tilTerm), textOf(localBinding.tilReading),
+                        textOf(localBinding.tilMeaning), textOf(localBinding.tilExample),
+                        textOf(localBinding.tilTranslation))));
+        localViewModel.load(args.getDeckId(), args.getWordId());
+    }
+
+    @Override
+    public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
+        super.onViewStateRestored(savedInstanceState);
+        if (binding == null || viewModel == null) {
+            return;
+        }
+        binding.etTerm.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (!isPopulatingForm && viewModel != null) {
+                    viewModel.onTermChanged(s == null ? "" : s.toString());
+                }
+            }
+        });
+        binding.etReading.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (isApplyingSuggestedPhonetic || isPopulatingForm) {
+                    return;
+                }
+                String current = s == null ? "" : s.toString().trim();
+                if (current.isEmpty()) {
+                    isPhoneticManuallyEdited = false;
+                    lastAutoFilledPhonetic = "";
+                } else {
+                    isPhoneticManuallyEdited = !current.equals(lastAutoFilledPhonetic);
+                }
+            }
+        });
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_PHONETIC_EDITED, isPhoneticManuallyEdited);
+        outState.putString(STATE_LAST_AUTO_PHONETIC, lastAutoFilledPhonetic);
+    }
+
+    @Override
+    public void onDestroyView() {
+        binding = null;
+        super.onDestroyView();
     }
 
     private void fill(FragmentWordEditBinding binding, WordEditViewModel.Form form, boolean isFirstTime) {
@@ -61,11 +144,39 @@ public class WordEditFragment extends BaseFragment {
         binding.tilReading.setHint(readingLabel == null || readingLabel.isBlank()
                 ? getString(R.string.word_reading) : readingLabel);
         if (isFirstTime && form.word() != null) {
-            binding.etTerm.setText(form.word().term());
-            binding.etReading.setText(form.word().reading());
-            binding.etMeaning.setText(form.word().meaning());
-            binding.etExample.setText(form.word().example());
-            binding.etTranslation.setText(form.word().exampleTranslation());
+            isPopulatingForm = true;
+            try {
+                binding.etTerm.setText(form.word().term());
+                binding.etReading.setText(form.word().reading());
+                binding.etMeaning.setText(form.word().meaning());
+                binding.etExample.setText(form.word().example());
+                binding.etTranslation.setText(form.word().exampleTranslation());
+                String existingReading = form.word().reading();
+                isPhoneticManuallyEdited = existingReading != null && !existingReading.trim().isEmpty();
+            } finally {
+                isPopulatingForm = false;
+            }
+        }
+    }
+
+    private void applySuggestedPhonetic(FragmentWordEditBinding binding, @Nullable String suggested) {
+        String current = textOf(binding.tilReading).trim();
+        boolean canFill = current.isEmpty()
+                || (!isPhoneticManuallyEdited && current.equals(lastAutoFilledPhonetic));
+        if (!canFill) {
+            return;
+        }
+        String next = suggested == null ? "" : suggested.trim();
+        if (current.equals(next)) {
+            lastAutoFilledPhonetic = next;
+            return;
+        }
+        isApplyingSuggestedPhonetic = true;
+        try {
+            binding.etReading.setText(next);
+            lastAutoFilledPhonetic = next;
+        } finally {
+            isApplyingSuggestedPhonetic = false;
         }
     }
 

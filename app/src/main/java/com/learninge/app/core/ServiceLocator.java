@@ -31,6 +31,7 @@ import com.learninge.app.data.remote.ServerConfig;
 import com.learninge.app.data.remote.SyncRemote;
 import com.learninge.app.data.remote.TokenStore;
 import com.learninge.app.data.repo.AccountRepository;
+import com.learninge.app.data.repo.AssetPhoneticDataSource;
 import com.learninge.app.data.repo.ContentRepository;
 import com.learninge.app.data.repo.DeckRepository;
 import com.learninge.app.data.repo.ExamRepository;
@@ -71,6 +72,7 @@ public final class ServiceLocator {
     private final SyncRepository syncRepository;
     private final SyncManager syncManager;
     private final SyncScheduler syncScheduler;
+    private final AssetPhoneticDataSource assetPhonetics;
     private GrpcClient grpcClient;
 
     public ServiceLocator(Context context) {
@@ -84,6 +86,7 @@ public final class ServiceLocator {
         sessionStore = new SessionStore(context);
         // Chỉ mở tệp CSDL ở lần truy vấn đầu tiên, trên luồng nền.
         this.database = database;
+        assetPhonetics = new AssetPhoneticDataSource(this.context);
         languages = new LanguageRegistry(new LanguageDao(database));
         tokenStore = new TokenStore(context);
         networkMonitor = new NetworkMonitor(context);
@@ -171,6 +174,14 @@ public final class ServiceLocator {
     public DeckService deckService() {
         return new DeckService(new DeckDao(database), new WordDao(database), new SettingsDao(database),
                 new FavoriteDao(database), languages, sessionStore, clock());
+    }
+
+    public AssetPhoneticDataSource assetPhonetics() {
+        return assetPhonetics;
+    }
+
+    public DeckRepository deckRepository() {
+        return new DeckRepository(database, assetPhonetics);
     }
 
     public DeckEditor deckEditor() {
