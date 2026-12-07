@@ -4,7 +4,10 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 
+import androidx.annotation.Nullable;
+
 import com.learninge.app.data.db.DatabaseHelper;
+import com.learninge.app.data.db.DbContract.Decks;
 import com.learninge.app.data.db.DbContract.Sync;
 import com.learninge.app.data.db.DbContract.Words;
 import com.learninge.app.data.model.Word;
@@ -136,6 +139,33 @@ public final class WordDao {
                 new String[]{String.valueOf(deckId), searchTerm, String.valueOf(exceptId)})) {
             return cursor.moveToFirst();
         }
+    }
+
+    /**
+     * Tìm phiên âm (reading) của từ tiếng Anh trong bảng {@code words} cục bộ.
+     */
+    @Nullable
+    public String findEnglishReading(@Nullable String term) {
+        if (term == null || term.trim().isEmpty()) {
+            return null;
+        }
+        String sql = "SELECT w." + Words.READING
+                + " FROM " + Words.TABLE + " w"
+                + " INNER JOIN " + Decks.TABLE + " d ON d." + Decks.ID + " = w." + Words.DECK_ID
+                + " WHERE w." + Sync.DELETED + " = 0"
+                + " AND d." + Sync.DELETED + " = 0"
+                + " AND d." + Decks.LANGUAGE_CODE + " = 'en'"
+                + " AND LOWER(TRIM(w." + Words.TERM + ")) = LOWER(TRIM(?))"
+                + " AND w." + Words.READING + " IS NOT NULL"
+                + " AND TRIM(w." + Words.READING + ") != ''"
+                + " LIMIT 1";
+        try (Cursor cursor = database.getReadableDatabase().rawQuery(sql, new String[]{term.trim()})) {
+            if (cursor.moveToFirst()) {
+                String reading = cursor.getString(0);
+                return reading == null || reading.trim().isEmpty() ? null : reading.trim();
+            }
+        }
+        return null;
     }
 
     /**
