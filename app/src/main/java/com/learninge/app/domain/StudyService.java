@@ -99,7 +99,41 @@ public class StudyService {
     }
 
     /**
-     * Phiên của nút "Bắt đầu học": thẻ đến hạn rồi từ mới của bộ {@code deckId}, đúng số Trang chủ đã báo.
+     * Từ mới của phiên hôm nay: từ mới của bộ {@code deckId}, thiếu thì lấy tiếp các chủ đề sau nó
+     * ({@link DeckService#continueDecks}), đúng số Trang chủ đã báo. Gọi trên {@code dbRead}.
+     */
+    public Result<List<WordDetail>> todayNewWords(long deckId) {
+        try {
+            long userId = currentUserId();
+            Result<DeckSummary> deck = decks.getDeck(deckId);
+            if (!deck.isOk()) {
+                return Result.errorOf(deck);
+            }
+            Result<List<DeckSummary>> builtin = decks.listBuiltinDecks(null, null);
+            if (!builtin.isOk()) {
+                return Result.errorOf(builtin);
+            }
+            List<DeckSummary> sources = DeckService.continueDecks(deck.value, builtin.value, decks.userLevel());
+            int size = LeitnerScheduler.newSessionSize(decks.dailyGoal(),
+                    cards.countLearnedOn(userId, LocalDate.now(clock).toString()), DeckService.newWordsOf(sources));
+            List<WordItem> items = new ArrayList<>();
+            for (DeckSummary source : sources) {
+                int left = size - items.size();
+                if (left <= 0) {
+                    break;
+                }
+                long id = source.deck().id();
+                items.addAll(id == DeckService.FAVORITES ? words.listNewFavorites(userId, left)
+                        : words.listNew(userId, id, left));
+            }
+            return cardsOf(items);
+        } catch (SQLException failed) {
+            return Result.error(ErrorCode.DB, failed.getMessage());
+        }
+    }
+
+    /**
+     * Phiên của nút "Bắt đầu học": thẻ đến hạn rồi từ mới ({@link #todayNewWords}), đúng số Trang chủ đã báo.
      * {@link #NO_DECK} thì chỉ ôn. Gọi trên {@code dbRead}.
      */
     public Result<TodaySession> todaySession(long deckId) {
@@ -108,7 +142,7 @@ public class StudyService {
             return Result.errorOf(due);
         }
         Result<List<WordDetail>> fresh = deckId == NO_DECK ? Result.error(ErrorCode.NOTHING_TO_STUDY)
-                : newSession(deckId);
+                : todayNewWords(deckId);
         if (!fresh.isOk() && fresh.error != ErrorCode.NOTHING_TO_STUDY) {
             return Result.errorOf(fresh);
         }
@@ -125,6 +159,48 @@ public class StudyService {
         try {
             long userId = currentUserId();
             return cardsOf(words.listDue(userId, LocalDate.now(clock).toString(), MAX_REVIEW_CARDS));
+        } catch (SQLException failed) {
+            return Result.error(ErrorCode.DB, failed.getMessage());
+        }
+    }
+
+    /**
+     * Ôn riêng một bộ (sổ tay, bộ tự tạo, "Yêu thích"): thẻ đến hạn của bộ; chưa có thẻ nào đến hạn thì ôn thêm mọi
+     * thẻ đã học, hộp thấp trước. Tối đa 50. Gọi trên {@code dbRead}.
+     */
+    public Result<List<WordDetail>> deckReviewSession(long deckId) {
+        try {
+            long userId = currentUserId();
+            String today = LocalDate.now(clock).toString();
+            boolean isFavorites = deckId == DeckService.FAVORITES;
+            List<WordItem> due = isFavorites ? words.listDueFavorites(userId, today, MAX_REVIEW_CARDS)
+                    : words.listDueInDeck(userId, deckId, today, MAX_REVIEW_CARDS);
+            if (!due.isEmpty()) {
+                return cardsOf(due);
+            }
+            return cardsOf(isFavorites ? words.listLearnedFavorites(userId, MAX_REVIEW_CARDS)
+                    : words.listLearnedInDeck(userId, deckId, MAX_REVIEW_CARDS));
+        } catch (SQLException failed) {
+            return Result.error(ErrorCode.DB, failed.getMessage());
+        }
+    }
+
+    /**
+     * Đánh giá trong phiên ôn riêng một bộ. Thẻ chưa đến hạn mà vẫn nhớ thì giữ nguyên lịch, để ôn thêm không đẩy
+     * thẻ lên hộp cao sớm; quên thì về hộp 1 như thường. Gọi trên {@code dbWrite}.
+     */
+    public Result<Integer> rateExtraReview(long wordId, boolean remembered) {
+        try {
+            long userId = currentUserId();
+            if (remembered && userId != SessionStore.NO_USER) {
+                WordItem item = words.findById(userId, wordId);
+                String today = LocalDate.now(clock).toString();
+                if (item != null && item.box() != null && item.nextReviewDate() != null
+                        && item.nextReviewDate().compareTo(today) > 0) {
+                    return Result.ok(item.box());
+                }
+            }
+            return rate(wordId, remembered);
         } catch (SQLException failed) {
             return Result.error(ErrorCode.DB, failed.getMessage());
         }

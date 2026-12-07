@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.learninge.app.core.ErrorCode;
 import com.learninge.app.core.Result;
 import com.learninge.app.data.model.DeckSummary;
 import com.learninge.app.data.model.WordItem;
@@ -43,8 +44,14 @@ public class DeckDetailViewModel extends BaseViewModel {
     }
 
     void export(long deckId, Uri target) {
-        services.executors().io().execute(() ->
-                exported.postValue(services.importExportService().export(deckId, target)));
+        services.executors().io().execute(() -> {
+            try {
+                exported.postValue(services.importExportService().export(deckId, target));
+            } catch (RuntimeException failed) {
+                // Lỗi bất ngờ của trình quản lý tệp không được làm văng app: báo "Không thể xuất file".
+                exported.postValue(Result.error(ErrorCode.IO, failed.getMessage()));
+            }
+        });
     }
 
     void load(long deckId) {

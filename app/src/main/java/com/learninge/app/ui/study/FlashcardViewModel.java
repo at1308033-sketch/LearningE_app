@@ -82,10 +82,11 @@ public class FlashcardViewModel extends BaseViewModel {
                 error = today.error;
             } else {
                 Result<List<WordDetail>> found = source == StudySource.NEW ? study.newSession(deckId)
-                        : study.reviewSession();
+                        : source == StudySource.TODAY_NEW ? study.todayNewWords(deckId)
+                        : source == StudySource.DECK_REVIEW ? study.deckReviewSession(deckId) : study.reviewSession();
                 if (found.isOk()) {
                     cards = found.value;
-                    reviewCount = source == StudySource.REVIEW ? cards.size() : 0;
+                    reviewCount = isReviewSource() ? cards.size() : 0;
                 }
                 error = found.error;
             }
@@ -110,7 +111,10 @@ public class FlashcardViewModel extends BaseViewModel {
         }
         isSaving = true;
         services.executors().dbWrite().execute(() -> {
-            Result<Integer> saved = services.studyService().rate(current.card().item().word().id(), isRemembered);
+            long wordId = current.card().item().word().id();
+            Result<Integer> saved = source == StudySource.DECK_REVIEW
+                    ? services.studyService().rateExtraReview(wordId, isRemembered)
+                    : services.studyService().rate(wordId, isRemembered);
             services.executors().main().execute(() -> onRated(current, isRemembered, saved));
         });
     }
@@ -144,6 +148,10 @@ public class FlashcardViewModel extends BaseViewModel {
         }
     }
 
+    private boolean isReviewSource() {
+        return source == StudySource.REVIEW || source == StudySource.DECK_REVIEW;
+    }
+
     private void finish() {
         isSaving = true;
         isFinished = true;
@@ -155,8 +163,10 @@ public class FlashcardViewModel extends BaseViewModel {
             Result<SessionSummary> summary = source == StudySource.TODAY
                     ? study.finishTodaySession(deckId, reviewed, learned, remembered, forgotten, streakBefore,
                     boxesBefore)
-                    : study.finishSession(source == StudySource.NEW ? ActivityType.LEARN : ActivityType.REVIEW,
-                    deckId, remembered, forgotten, streakBefore, boxesBefore);
+                    // Ôn riêng một bộ ghi như ôn tập chung, không đổi bộ "Học tiếp" của Trang chủ.
+                    : isReviewSource() ? study.finishSession(ActivityType.REVIEW, StudyService.NO_DECK, remembered,
+                    forgotten, streakBefore, boxesBefore)
+                    : study.finishSession(ActivityType.LEARN, deckId, remembered, forgotten, streakBefore, boxesBefore);
             if (summary.isOk()) {
                 services.syncScheduler().onActivityFinished();
                 finished.postValue(summary.value);

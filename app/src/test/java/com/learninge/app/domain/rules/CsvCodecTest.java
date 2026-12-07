@@ -39,10 +39,48 @@ public class CsvCodecTest {
     }
 
     @Test
-    public void parse_wrongHeaderOrEmpty_fails() {
+    public void parse_emptyFile_fails() {
         assertThrows(FormatException.class, () -> CsvCodec.parse(""));
-        assertThrows(FormatException.class, () -> CsvCodec.parse("từ,nghĩa\na,b"));
-        assertThrows(FormatException.class, () -> CsvCodec.parse("reading,term,meaning,example,example_translation\n"));
+        assertThrows(FormatException.class, () -> CsvCodec.parse("﻿\n \n"));
+    }
+
+    @Test
+    public void parse_headerColumnsInAnyOrderOrVietnamese() throws Exception {
+        assertEquals(List.of("a", "", "b", "", ""), CsvCodec.parse("từ,nghĩa\na,b").get(0).cells());
+        assertEquals(List.of("cat", "/kæt/", "mèo", "", ""),
+                CsvCodec.parse("Meaning,Word,IPA\nmèo,cat,/kæt/").get(0).cells());
+        assertTrue(CsvCodec.parse("reading,term,meaning,example,example_translation\n").isEmpty());
+    }
+
+    @Test
+    public void parse_quizletTabsWithoutHeader() throws Exception {
+        List<Row> rows = CsvCodec.parse("apple\tquả táo\nrun out of\thết, cạn\n");
+        assertEquals(List.of("apple", "", "quả táo", "", ""), rows.get(0).cells());
+        assertEquals(List.of("run out of", "", "hết, cạn", "", ""), rows.get(1).cells());
+    }
+
+    @Test
+    public void parse_excelSemicolonsAndMissingTrailingCells() throws Exception {
+        List<Row> rows = CsvCodec.parse("term;reading;meaning;example;example_translation\ncat;;mèo\ndog\n");
+        assertEquals(List.of("cat", "", "mèo", "", ""), rows.get(0).cells());
+        assertEquals("thiếu cột nghĩa thì giữ nguyên để báo lỗi dòng", List.of("dog"), rows.get(1).cells());
+    }
+
+    @Test
+    public void parse_ankiPreambleHtmlAndTags() throws Exception {
+        List<Row> rows = CsvCodec.parse("#separator:tab\n#html:true\n#tags column:4\n"
+                + "<b>book</b>\tquyển&nbsp;sách<br>cuốn sách\tI read a book.\tvocab::A1\n");
+        assertEquals(1, rows.size());
+        assertEquals(4, rows.get(0).line());
+        assertEquals(List.of("book", "", "quyển sách cuốn sách", "I read a book.", ""), rows.get(0).cells());
+        assertEquals(List.of("cat", "", "mèo", "", ""),
+                CsvCodec.parse("#separator:tab\n#columns:Front\tTags\tBack\n#tags column:2\ncat\tA1\tmèo")
+                        .get(0).cells());
+    }
+
+    @Test
+    public void parse_singleColumnRowKeptForError() throws Exception {
+        assertEquals(List.of("lonely"), CsvCodec.parse("lonely\n").get(0).cells());
     }
 
     @Test

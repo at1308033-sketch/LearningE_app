@@ -1,5 +1,6 @@
 package com.learninge.app.ui.deck;
 
+import android.content.ActivityNotFoundException;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -14,6 +15,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.learninge.app.BuildConfig;
 import com.learninge.app.NavMainDirections;
 import com.learninge.app.R;
 import com.learninge.app.core.Result;
@@ -30,7 +32,9 @@ import java.util.List;
  */
 public class MyDecksFragment extends Fragment {
     // Một số trình quản lý tệp gắn CSV là text/plain hoặc application/vnd.ms-excel.
-    private static final String[] CSV_TYPES = {"text/*", "application/csv", "application/vnd.ms-excel"};
+    // Tệp .csv/.tsv/.txt của Quizlet, Anki, Excel; vài máy gắn kiểu chung application/octet-stream.
+    private static final String[] CSV_TYPES = {"text/*", "application/csv", "application/vnd.ms-excel",
+            "application/octet-stream"};
 
     private final ActivityResultLauncher<String[]> picker = registerForActivityResult(
             new ActivityResultContracts.OpenDocument(), this::openImport);
@@ -46,7 +50,15 @@ public class MyDecksFragment extends Fragment {
         DeckAdapter adapter = new DeckAdapter(deck ->
                 nav.navigate(NavMainDirections.actionGlobalDeckDetail(deck.deck().id())));
         binding.rvDecks.setAdapter(adapter);
-        binding.btnImportDeck.setOnClickListener(v -> picker.launch(CSV_TYPES));
+        // Người dùng thường không có sẵn tệp đúng dạng: nút nhập chỉ dành cho dev (BuildConfig.DEV_TOOLS).
+        binding.btnImportDeck.setVisibility(BuildConfig.DEV_TOOLS ? View.VISIBLE : View.GONE);
+        binding.btnImportDeck.setOnClickListener(v -> {
+            try {
+                picker.launch(CSV_TYPES);
+            } catch (ActivityNotFoundException noFileApp) {
+                Snackbar.make(view, R.string.error_no_file_app, Snackbar.LENGTH_LONG).show();
+            }
+        });
         binding.btnMyDecksHint.setOnClickListener(v ->
                 nav.navigate(NavMainDirections.actionGlobalDeckEdit().setDeckId(StudyService.NO_DECK)));
         binding.btnCreateDeck.setOnClickListener(v ->

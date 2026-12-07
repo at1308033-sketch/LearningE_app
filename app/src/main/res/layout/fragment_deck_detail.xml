@@ -71,6 +71,18 @@
                     app:iconGravity="textStart" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_deck_review"
+                    style="@style/Widget.LearningE.Button.White"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_2"
+                    android:layout_weight="1"
+                    android:paddingHorizontal="@dimen/space_2"
+                    android:text="@string/deck_review"
+                    app:icon="@drawable/ic_refresh"
+                    app:iconGravity="textStart" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_deck_quiz"
                     style="@style/Widget.LearningE.Button.White"
                     android:layout_width="0dp"
@@ -90,7 +102,8 @@
                     android:layout_marginStart="@dimen/space_2"
                     android:layout_weight="1"
                     android:paddingHorizontal="@dimen/space_2"
-                    android:text="@string/deck_export"
+                    android:contentDescription="@string/deck_export"
+                    android:text="@string/deck_export_short"
                     app:icon="@drawable/ic_download"
                     app:iconGravity="textStart" />
             </LinearLayout>

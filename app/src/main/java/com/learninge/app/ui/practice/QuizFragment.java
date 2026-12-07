@@ -98,6 +98,7 @@ public class QuizFragment extends BaseFragment {
 
         binding.tvQuizHint.setVisibility(state.hint() == null ? View.GONE : View.VISIBLE);
         binding.tvQuizHint.setText(state.hint());
+        binding.tvQuizHint.setContentDescription(state.hint());
 
         renderPrompt(binding, state, type);
 
@@ -124,10 +125,9 @@ public class QuizFragment extends BaseFragment {
         binding.tvQuizTerm.setVisibility(listen ? View.GONE : View.VISIBLE);
         binding.tvQuizTerm.setText(listen ? null : state.prompt());
 
-        boolean showReading = type == QuizQuestionType.MCQ_TERM_MEANING
-                && state.reading() != null && !state.reading().isBlank();
-        binding.tvQuizReading.setVisibility(showReading ? View.VISIBLE : View.GONE);
-        binding.tvQuizReading.setText(showReading ? state.reading() : null);
+        // Dòng gợi ý: phiên âm (Anh → Việt), nghĩa và độ dài từ (điền từ).
+        binding.tvQuizReading.setVisibility(state.clue() == null ? View.GONE : View.VISIBLE);
+        binding.tvQuizReading.setText(state.clue());
 
         boolean showSpeak = listen || type == QuizQuestionType.MCQ_TERM_MEANING;
         binding.btnQuizSpeak.setVisibility(showSpeak ? View.VISIBLE : View.GONE);

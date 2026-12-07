@@ -15,6 +15,7 @@ import com.learninge.app.data.model.Settings;
 import com.learninge.app.data.model.WordDetail;
 import com.learninge.app.data.model.WordItem;
 import com.learninge.app.domain.rules.LeitnerScheduler;
+import com.learninge.app.domain.rules.TopicStars;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -73,6 +74,46 @@ public class DeckService {
         return all.isOk() ? Result.ok(all.value.stream()
                 .filter(item -> item.deck().code() != null && item.deck().code().startsWith(TOPIC_PREFIX))
                 .collect(Collectors.toList())) : all;
+    }
+
+    /**
+     * Nguồn từ mới của phiên hôm nay: bộ đang học, rồi các chủ đề đứng sau nó đã mở khóa và còn từ mới. Nhờ vậy số
+     * từ mới Trang chủ báo chỉ phụ thuộc mục tiêu ngày, không nhảy theo số từ còn lại của chủ đề vừa mở. Bộ không phải
+     * chủ đề (bộ tự tạo, luyện thi) thì chỉ có chính nó.
+     *
+     * @param builtin mọi bộ có sẵn theo thứ tự hiển thị
+     */
+    public static List<DeckSummary> continueDecks(DeckSummary last, List<DeckSummary> builtin, String userLevel) {
+        List<DeckSummary> result = new ArrayList<>();
+        if (last == null) {
+            return result;
+        }
+        result.add(last);
+        if (!isTopic(last.deck())) {
+            return result;
+        }
+        boolean isAfterLast = false;
+        for (DeckSummary item : builtin) {
+            if (item.deck().id() == last.deck().id()) {
+                isAfterLast = true;
+            } else if (isAfterLast && isTopic(item.deck()) && item.newWords() > 0
+                    && TopicStars.isUnlocked(item.deck().level(), userLevel)) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    public static int newWordsOf(List<DeckSummary> sources) {
+        int total = 0;
+        for (DeckSummary item : sources) {
+            total += Math.max(0, item.newWords());
+        }
+        return total;
+    }
+
+    private static boolean isTopic(Deck deck) {
+        return deck.code() != null && deck.code().startsWith(TOPIC_PREFIX);
     }
 
     /**

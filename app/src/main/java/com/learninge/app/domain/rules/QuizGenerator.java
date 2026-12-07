@@ -240,8 +240,12 @@ public final class QuizGenerator {
             }
             case REORDER: {
                 String source = clean(word.example());
+                String translation = clean(word.exampleTranslation());
+                // Gợi ý không được chính là đáp án: câu ví dụ thì gợi ý bằng bản dịch,
+                // chỉ có bản dịch thì gợi ý bằng từ và nghĩa của nó.
+                String prompt = source != null && translation != null ? translation : termWithMeaning(word);
                 if (source == null) {
-                    source = clean(word.exampleTranslation());
+                    source = translation;
                 }
                 if (source == null) {
                     return null;
@@ -256,7 +260,7 @@ public final class QuizGenerator {
                 if (collapse(join(tokens)).equalsIgnoreCase(answer)) {
                     Collections.rotate(tokens, 1);
                 }
-                return new Question(type, word.wordId(), source, answer, List.of(), tokens);
+                return new Question(type, word.wordId(), prompt, answer, List.of(), tokens);
             }
             default:
                 return null;
@@ -278,6 +282,47 @@ public final class QuizGenerator {
         }
         // Không tạo được chỗ trống: trả null để chuyển sang dạng câu khác.
         return null;
+    }
+
+    private static String termWithMeaning(Candidate word) {
+        String term = clean(word.term());
+        String meaning = clean(word.meaning());
+        return meaning == null ? term : term + " – " + meaning;
+    }
+
+    /**
+     * Gợi ý độ dài cho câu điền từ: giữ chữ cái đầu của mỗi từ, các chữ còn lại thành "_", giữ dấu nối và khoảng
+     * cách giữa các từ. Ví dụ "football" → "f _ _ _ _ _ _ _".
+     */
+    public static String mask(String term) {
+        String text = clean(term);
+        if (text == null) {
+            return "";
+        }
+        text = collapse(text);
+        StringBuilder builder = new StringBuilder();
+        boolean isFirstLetter = true;
+        for (int i = 0; i < text.length(); ) {
+            int codePoint = text.codePointAt(i);
+            i += Character.charCount(codePoint);
+            if (Character.isWhitespace(codePoint)) {
+                builder.append("   ");
+                isFirstLetter = true;
+                continue;
+            }
+            if (builder.length() > 0 && builder.charAt(builder.length() - 1) != ' ') {
+                builder.append(' ');
+            }
+            if (Character.isLetterOrDigit(codePoint) && !isFirstLetter) {
+                builder.append('_');
+            } else {
+                builder.appendCodePoint(codePoint);
+            }
+            if (Character.isLetterOrDigit(codePoint)) {
+                isFirstLetter = false;
+            }
+        }
+        return builder.toString();
     }
 
     private enum QuestionValues {

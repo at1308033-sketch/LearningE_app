@@ -123,13 +123,14 @@ public class HomeFragment extends BaseFragment {
             openLearnTab();
             return;
         }
-        NavHostFragment.findNavController(this).navigate(NavMainDirections.actionGlobalFlashcard(StudySource.NEW)
-                .setDeckId(today.lastDeck().deck().id()));
+        NavHostFragment.findNavController(this).navigate(NavMainDirections
+                .actionGlobalFlashcard(StudySource.TODAY_NEW).setDeckId(today.lastDeck().deck().id()));
     }
 
-    // Chưa học bộ nào thì chưa biết học bộ nào: để người học chọn ở tab Học.
+    // Chưa học bộ nào thì chưa biết học bộ nào: để người học chọn ở tab Học. Bộ đang học hết từ mới thì phiên
+    // lấy tiếp các chủ đề sau nó, nên chỉ cần Trang chủ còn báo từ mới.
     private static boolean hasNewWordsToContinue(TodaySummary today) {
-        return today.newWords() > 0 && today.lastDeck() != null && today.lastDeck().newWords() > 0;
+        return today.newWords() > 0 && today.lastDeck() != null;
     }
 
     private void renderLastDeck(FragmentHomeBinding binding, DeckSummary deck) {
