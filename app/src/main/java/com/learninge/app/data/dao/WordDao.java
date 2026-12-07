@@ -74,6 +74,36 @@ public final class WordDao {
     }
 
     /**
+     * Thẻ đến hạn của một bộ, cùng thứ tự với {@link #listDue}.
+     */
+    public List<WordItem> listDueInDeck(long userId, long deckId, String today, int limit) {
+        return list("w.deck_id = CAST(?2 AS INTEGER) AND p.next_review_date <= ?3 "
+                        + "ORDER BY p.next_review_date, p.box, w.id LIMIT CAST(?4 AS INTEGER)",
+                String.valueOf(userId), String.valueOf(deckId), today, String.valueOf(limit));
+    }
+
+    public List<WordItem> listDueFavorites(long userId, String today, int limit) {
+        return list("f.word_id IS NOT NULL AND p.next_review_date <= ?2 "
+                        + "ORDER BY p.next_review_date, p.box, w.id LIMIT CAST(?3 AS INTEGER)",
+                String.valueOf(userId), today, String.valueOf(limit));
+    }
+
+    /**
+     * Mọi thẻ đã học của một bộ, hộp thấp (dễ quên) trước: để ôn thêm khi bộ chưa có thẻ đến hạn.
+     */
+    public List<WordItem> listLearnedInDeck(long userId, long deckId, int limit) {
+        return list("w.deck_id = CAST(?2 AS INTEGER) AND p.box IS NOT NULL "
+                        + "ORDER BY p.box, p.next_review_date, w.id LIMIT CAST(?3 AS INTEGER)",
+                String.valueOf(userId), String.valueOf(deckId), String.valueOf(limit));
+    }
+
+    public List<WordItem> listLearnedFavorites(long userId, int limit) {
+        return list("f.word_id IS NOT NULL AND p.box IS NOT NULL "
+                        + "ORDER BY p.box, p.next_review_date, w.id LIMIT CAST(?2 AS INTEGER)",
+                String.valueOf(userId), String.valueOf(limit));
+    }
+
+    /**
      * Thẻ đến hạn: ngày ôn sớm nhất trước, rồi hộp thấp trước.
      */
     public List<WordItem> listDue(long userId, String today, int limit) {

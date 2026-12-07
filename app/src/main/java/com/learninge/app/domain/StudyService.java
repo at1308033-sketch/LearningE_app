@@ -165,6 +165,48 @@ public class StudyService {
     }
 
     /**
+     * Ôn riêng một bộ (sổ tay, bộ tự tạo, "Yêu thích"): thẻ đến hạn của bộ; chưa có thẻ nào đến hạn thì ôn thêm mọi
+     * thẻ đã học, hộp thấp trước. Tối đa 50. Gọi trên {@code dbRead}.
+     */
+    public Result<List<WordDetail>> deckReviewSession(long deckId) {
+        try {
+            long userId = currentUserId();
+            String today = LocalDate.now(clock).toString();
+            boolean isFavorites = deckId == DeckService.FAVORITES;
+            List<WordItem> due = isFavorites ? words.listDueFavorites(userId, today, MAX_REVIEW_CARDS)
+                    : words.listDueInDeck(userId, deckId, today, MAX_REVIEW_CARDS);
+            if (!due.isEmpty()) {
+                return cardsOf(due);
+            }
+            return cardsOf(isFavorites ? words.listLearnedFavorites(userId, MAX_REVIEW_CARDS)
+                    : words.listLearnedInDeck(userId, deckId, MAX_REVIEW_CARDS));
+        } catch (SQLException failed) {
+            return Result.error(ErrorCode.DB, failed.getMessage());
+        }
+    }
+
+    /**
+     * Đánh giá trong phiên ôn riêng một bộ. Thẻ chưa đến hạn mà vẫn nhớ thì giữ nguyên lịch, để ôn thêm không đẩy
+     * thẻ lên hộp cao sớm; quên thì về hộp 1 như thường. Gọi trên {@code dbWrite}.
+     */
+    public Result<Integer> rateExtraReview(long wordId, boolean remembered) {
+        try {
+            long userId = currentUserId();
+            if (remembered && userId != SessionStore.NO_USER) {
+                WordItem item = words.findById(userId, wordId);
+                String today = LocalDate.now(clock).toString();
+                if (item != null && item.box() != null && item.nextReviewDate() != null
+                        && item.nextReviewDate().compareTo(today) > 0) {
+                    return Result.ok(item.box());
+                }
+            }
+            return rate(wordId, remembered);
+        } catch (SQLException failed) {
+            return Result.error(ErrorCode.DB, failed.getMessage());
+        }
+    }
+
+    /**
      * Số thẻ ở hộp 1..5, để so trước và sau phiên.
      */
     public List<Integer> boxCounts() {

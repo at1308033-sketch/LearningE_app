@@ -416,6 +416,10 @@
     <!-- Nhập/xuất (màn Xem trước import và Export) -->
     <string name="deck_import">Nhập CSV</string>
     <string name="deck_export">Xuất CSV</string>
+    <string name="deck_export_short">Xuất</string>
+    <string name="deck_review">Ôn</string>
+    <string name="deck_review_empty">Bộ này chưa có từ nào đã học để ôn</string>
+    <string name="error_no_file_app">Máy chưa có ứng dụng quản lý tệp để chọn tệp</string>
     <plurals name="deck_exported">
         <item quantity="other">Đã xuất %d từ</item>
     </plurals>

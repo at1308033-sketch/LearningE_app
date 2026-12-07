@@ -47,29 +47,55 @@ public final class SafFiles {
                     return Result.error(ErrorCode.FILE_TOO_LARGE);
                 }
             }
-            return Result.ok(StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(out.toByteArray()))
-                    .toString());
+            return Result.ok(decode(out.toByteArray()));
         } catch (CharacterCodingException notUtf8) {
             return Result.error(ErrorCode.FILE_FORMAT, "tệp không phải UTF-8");
-        } catch (IOException | SecurityException failed) {
+        } catch (IOException | RuntimeException failed) {
+            // Một số trình quản lý tệp ném lỗi runtime (quyền, URI hết hạn): báo lỗi thay vì làm văng app.
             return Result.error(ErrorCode.IO, failed.getMessage());
         }
+    }
+
+    // Excel "Unicode Text" và Quizlet trên Windows lưu UTF-16 có BOM; còn lại phải là UTF-8.
+    private static String decode(byte[] bytes) throws CharacterCodingException {
+        boolean isUtf16Le = bytes.length >= 2 && (bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xFE;
+        boolean isUtf16Be = bytes.length >= 2 && (bytes[0] & 0xFF) == 0xFE && (bytes[1] & 0xFF) == 0xFF;
+        if (isUtf16Le || isUtf16Be) {
+            return new String(bytes, 2, bytes.length - 2,
+                    isUtf16Le ? StandardCharsets.UTF_16LE : StandardCharsets.UTF_16BE);
+        }
+        return StandardCharsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT).decode(ByteBuffer.wrap(bytes)).toString();
     }
 
     /**
      * Ghi tệp vừa tạo; lỗi giữa chừng thì xóa để không còn tệp dở dang.
      */
     public Result<Void> writeText(Uri uri, String text) {
-        try (OutputStream out = resolver().openOutputStream(uri, "wt")) {
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        try {
+            return write(uri, "wt", bytes);
+        } catch (IllegalArgumentException | UnsupportedOperationException | IOException noTruncate) {
+            // Google Drive và vài trình quản lý tệp không hỗ trợ chế độ "wt"; tệp vừa tạo còn trống nên "w" đủ.
+            try {
+                return write(uri, "w", bytes);
+            } catch (IOException | RuntimeException failed) {
+                deleteQuietly(uri);
+                return Result.error(ErrorCode.IO, failed.getMessage());
+            }
+        } catch (RuntimeException failed) {
+            deleteQuietly(uri);
+            return Result.error(ErrorCode.IO, failed.getMessage());
+        }
+    }
+
+    private Result<Void> write(Uri uri, String mode, byte[] bytes) throws IOException {
+        try (OutputStream out = resolver().openOutputStream(uri, mode)) {
             if (out == null) {
                 return Result.error(ErrorCode.IO);
             }
-            out.write(text.getBytes(StandardCharsets.UTF_8));
+            out.write(bytes);
             return Result.ok(null);
-        } catch (IOException | SecurityException failed) {
-            deleteQuietly(uri);
-            return Result.error(ErrorCode.IO, failed.getMessage());
         }
     }
 
@@ -78,6 +104,8 @@ public final class SafFiles {
             if (cursor != null && cursor.moveToFirst() && !cursor.isNull(0)) {
                 return cursor.getString(0);
             }
+        } catch (RuntimeException noName) {
+            // Trình quản lý tệp không trả tên: dùng đoạn cuối của URI.
         }
         String last = uri.getLastPathSegment();
         return last == null ? "" : last;

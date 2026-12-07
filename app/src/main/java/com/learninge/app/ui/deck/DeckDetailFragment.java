@@ -1,5 +1,6 @@
 package com.learninge.app.ui.deck;
 
+import android.content.ActivityNotFoundException;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.MenuItem;
@@ -62,6 +63,8 @@ public class DeckDetailFragment extends BaseFragment {
         binding.rvDeckWords.setAdapter(adapter);
         binding.btnDeckLearn.setOnClickListener(v ->
                 nav.navigate(NavMainDirections.actionGlobalFlashcard(StudySource.NEW).setDeckId(deckId)));
+        binding.btnDeckReview.setOnClickListener(v ->
+                nav.navigate(NavMainDirections.actionGlobalFlashcard(StudySource.DECK_REVIEW).setDeckId(deckId)));
         binding.fabAddWord.setOnClickListener(v -> nav.navigate(NavMainDirections.actionGlobalWordEdit(deckId)));
         viewModel.state().observe(getViewLifecycleOwner(), result -> render(binding, adapter, viewModel, result));
         viewModel.deleted().observe(getViewLifecycleOwner(), result -> {
@@ -125,15 +128,25 @@ public class DeckDetailFragment extends BaseFragment {
         binding.tvDeckReadOnly.setVisibility(isEditable ? View.GONE : View.VISIBLE);
         binding.fabAddWord.setVisibility(isEditable ? View.VISIBLE : View.GONE);
         binding.btnDeckExport.setEnabled(summary.total() > 0);
-        binding.btnDeckExport.setOnClickListener(v ->
-                saver.launch(services().importExportService().exportName(deck.name())));
+        binding.btnDeckExport.setOnClickListener(v -> chooseExportFile(binding, deck.name()));
         binding.btnDeckLearn.setEnabled(summary.newWords() > 0);
+        // Có thẻ đã học là ôn được: chưa có thẻ đến hạn thì phiên ôn thêm mọi thẻ đã học của bộ.
+        binding.btnDeckReview.setEnabled(summary.total() > summary.newWords());
         binding.btnDeckQuiz.setEnabled(summary.total() >= 2);
         binding.btnDeckQuiz.setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(
                 NavMainDirections.actionGlobalQuiz(deckId, deck.name())));
         binding.esDeck.setVisibility(summary.total() == 0 ? View.VISIBLE : View.GONE);
         binding.esDeck.setTitle(isFavorites ? R.string.favorites_empty : R.string.word_list_empty);
         adapter.submitList(result.value.words());
+    }
+
+    // Máy không có ứng dụng chọn nơi lưu (trình quản lý tệp bị tắt) thì launch ném lỗi và làm văng app.
+    private void chooseExportFile(FragmentDeckDetailBinding binding, String deckName) {
+        try {
+            saver.launch(services().importExportService().exportName(deckName));
+        } catch (ActivityNotFoundException noFileApp) {
+            Snackbar.make(binding.getRoot(), R.string.error_no_file_app, Snackbar.LENGTH_LONG).show();
+        }
     }
 
     private void retry(FragmentDeckDetailBinding binding, DeckDetailViewModel viewModel) {

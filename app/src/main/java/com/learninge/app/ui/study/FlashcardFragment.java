@@ -92,7 +92,8 @@ public class FlashcardFragment extends BaseFragment {
         } else {
             binding.esFlashcard.setTitle(source == StudySource.NEW || source == StudySource.TODAY_NEW
                     ? R.string.study_no_new
-                    : source == StudySource.REVIEW ? R.string.study_no_due : R.string.home_nothing_due);
+                    : source == StudySource.REVIEW ? R.string.study_no_due
+                    : source == StudySource.DECK_REVIEW ? R.string.deck_review_empty : R.string.home_nothing_due);
         }
         binding.esFlashcard.setAction(R.string.common_back,
                 v -> NavHostFragment.findNavController(this).navigateUp());

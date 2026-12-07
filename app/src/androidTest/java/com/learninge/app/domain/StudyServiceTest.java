@@ -102,6 +102,28 @@ public class StudyServiceTest {
     }
 
     @Test
+    public void deckReviewSession_takesDueCardsOfDeckElseAllLearned() {
+        app.deck(2, "T02", null, "A1");
+        app.word(100, 2, "otherDeck");
+        app.progress(100, 1, TestApp.TODAY);
+        app.progress(10, 3, "2026-11-20");
+        app.progress(11, 1, "2026-11-12");
+        assertEquals("chưa có thẻ đến hạn: ôn mọi thẻ đã học, hộp thấp trước", List.of(11L, 10L),
+                ids(service.deckReviewSession(1).value));
+        app.progress(12, 2, TestApp.TODAY);
+        assertEquals(List.of(12L), ids(service.deckReviewSession(1).value));
+        assertEquals(ErrorCode.NOTHING_TO_STUDY, service.deckReviewSession(3).error);
+    }
+
+    @Test
+    public void rateExtraReview_keepsScheduleOfNotDueCardWhenRemembered() {
+        app.progress(10, 3, "2026-11-20");
+        assertEquals(3, (int) service.rateExtraReview(10, true).value);
+        assertEquals("2026-11-20", app.text("SELECT next_review_date FROM card_progress WHERE word_id = 10"));
+        assertEquals(1, (int) service.rateExtraReview(10, false).value);
+    }
+
+    @Test
     public void todaySession_withoutDeck_isOnlyDueCards() {
         app.progress(10, 1, TestApp.TODAY);
         TodaySession today = service.todaySession(StudyService.NO_DECK).value;
