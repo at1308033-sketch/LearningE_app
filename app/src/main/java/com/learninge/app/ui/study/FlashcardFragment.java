@@ -90,7 +90,8 @@ public class FlashcardFragment extends BaseFragment {
         if (error != ErrorCode.NOTHING_TO_STUDY) {
             binding.esFlashcard.setTitle(ErrorMessages.of(requireContext(), error));
         } else {
-            binding.esFlashcard.setTitle(source == StudySource.NEW ? R.string.study_no_new
+            binding.esFlashcard.setTitle(source == StudySource.NEW || source == StudySource.TODAY_NEW
+                    ? R.string.study_no_new
                     : source == StudySource.REVIEW ? R.string.study_no_due : R.string.home_nothing_due);
         }
         binding.esFlashcard.setAction(R.string.common_back,

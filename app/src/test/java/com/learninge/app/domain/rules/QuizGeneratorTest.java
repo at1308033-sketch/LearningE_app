@@ -277,7 +277,8 @@ public class QuizGeneratorTest {
             }
             reorders++;
             String answer = question.answer();
-            assertEquals(answer, QuizGenerator.collapse(question.prompt()));
+            assertEquals("gợi ý là bản dịch, không phải đáp án", "cau " + (question.wordId() - 1),
+                    question.prompt());
             String joined = String.join(" ", question.tokens());
             assertNotEquals("token phải được xáo: " + answer, answer, joined);
 
@@ -309,10 +310,19 @@ public class QuizGeneratorTest {
                 continue;
             }
             reorders++;
-            assertTrue(question.prompt().startsWith("con meo ngoi"));
-            assertEquals(QuizGenerator.collapse(question.prompt()), question.answer());
+            assertTrue(question.answer().startsWith("con meo ngoi"));
+            long index = question.wordId() - 1;
+            assertEquals("gợi ý là từ kèm nghĩa", "word" + index + " – nghia " + index, question.prompt());
         }
         assertTrue(reorders >= 2);
+    }
+
+    @Test
+    public void mask_keepsFirstLetterAndWordGaps() {
+        assertEquals("f _ _ _ _ _ _ _", QuizGenerator.mask("football"));
+        assertEquals("t _ _ _   p _ _ _", QuizGenerator.mask(" take  part "));
+        assertEquals("w _ _ _ - _ _", QuizGenerator.mask("warm-up"));
+        assertEquals("", QuizGenerator.mask("  "));
     }
 
     @Test

@@ -78,6 +78,30 @@ public class StudyServiceTest {
     }
 
     @Test
+    public void todaySession_whenDeckRunsOut_continuesWithNextUnlockedTopic() {
+        // T01 còn 2 từ mới; T02 (A1) đứng sau; T03 (B1) chưa mở khóa.
+        for (int i = 0; i < 10; i++) {
+            app.progress(10 + i, 2, "2026-11-20");
+        }
+        app.deck(2, "T02", null, "A1");
+        app.deck(3, "T03", null, "B1");
+        for (int i = 0; i < 12; i++) {
+            app.word(40 + i, 3, "locked" + i);
+            app.word(60 + i, 2, "next" + i);
+        }
+        TodaySummary home = app.services.progressService().today().value;
+        TodaySession session = service.todaySession(1).value;
+        assertEquals(10, home.newWords());
+        assertEquals(home.newWords(), session.fresh().size());
+        assertEquals(List.of(20L, 21L), ids(session.fresh()).subList(0, 2));
+        assertTrue(ids(session.fresh()).subList(2, 10).stream().allMatch(id -> id >= 60 && id < 72));
+        // Chủ đề vừa mở chỉ còn 1 từ: con số Trang chủ không đổi vì phần thiếu lấy từ T02.
+        service.rate(20, true);
+        assertEquals(9, app.services.progressService().today().value.newWords());
+        assertEquals(9, service.todayNewWords(1).value.size());
+    }
+
+    @Test
     public void todaySession_withoutDeck_isOnlyDueCards() {
         app.progress(10, 1, TestApp.TODAY);
         TodaySession today = service.todaySession(StudyService.NO_DECK).value;

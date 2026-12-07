@@ -25,6 +25,8 @@ import java.time.LocalDate;
  * Tiến độ học và chuỗi ngày. Mọi số tính trực tiếp từ dữ liệu trên máy.
  */
 public class ProgressService {
+    private static final int NO_DECK_YET = -1;
+
     private final ProgressRepository progress;
     private final CardProgressDao cards;
     private final DeckDao decks;
@@ -88,19 +90,21 @@ public class ProgressService {
             Long deckId = progress.findLastDeckId(userId);
             DeckSummary lastDeck = deckId == null ? null : decks.findSummary(userId, today.toString(), deckId);
             int learned = cards.countLearnedOn(userId, today.toString());
+            int available = lastDeck == null ? NO_DECK_YET : DeckService.newWordsOf(DeckService.continueDecks(lastDeck,
+                    decks.listBuiltin(userId, today.toString(), null, null), config.level()));
             return Result.ok(new TodaySummary(user.displayName(), progress.streakOf(userId).displayOn(today), learned,
                     config.dailyGoal(), cards.countDue(userId, today.toString()),
-                    plannedNewWords(config.dailyGoal(), learned, lastDeck), lastDeck));
+                    plannedNewWords(config.dailyGoal(), learned, available), lastDeck));
         } catch (SQLException failed) {
             return Result.error(ErrorCode.DB, failed.getMessage());
         }
     }
 
     // Chưa học bộ nào thì chưa biết sẽ học từ nào, nên số từ mới lấy theo mục tiêu còn lại.
-    private static int plannedNewWords(int goal, int learned, DeckSummary deck) {
+    private static int plannedNewWords(int goal, int learned, int available) {
         if (learned >= goal) {
             return 0;
         }
-        return deck == null ? goal - learned : LeitnerScheduler.newSessionSize(goal, learned, deck.newWords());
+        return available == NO_DECK_YET ? goal - learned : LeitnerScheduler.newSessionSize(goal, learned, available);
     }
 }

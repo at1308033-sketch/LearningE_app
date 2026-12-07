@@ -534,9 +534,14 @@
     <string name="quiz_feedback_wrong_prefix">Đáp án đúng là:</string>
     <string name="quiz_speak_hint">Nghe phát âm</string>
     <!-- Làm quiz: 5 dạng câu hỏi -->
+    <string name="quiz_type_term_meaning">Chọn nghĩa đúng của từ</string>
+    <string name="quiz_type_meaning_term">Chọn từ có nghĩa sau</string>
     <string name="quiz_type_listen">Nghe và chọn từ đúng</string>
     <string name="quiz_type_fill">Điền từ còn thiếu vào chỗ trống</string>
-    <string name="quiz_type_reorder">Sắp xếp các từ thành câu đúng</string>
+    <string name="quiz_type_reorder">Sắp xếp các từ thành câu có nghĩa sau</string>
+    <string name="quiz_type_reorder_word">Sắp xếp các từ thành câu ví dụ của từ sau</string>
+    <!-- %1$s nghĩa tiếng Việt, %2$s chữ cái đầu và gạch cho các chữ còn lại -->
+    <string name="quiz_fill_clue">Nghĩa: %1$s\n%2$s</string>
     <string name="quiz_fill_hint">Nhập từ còn thiếu</string>
     <string name="quiz_check">Kiểm tra</string>
     <string name="quiz_answer_area">Câu của bạn</string>

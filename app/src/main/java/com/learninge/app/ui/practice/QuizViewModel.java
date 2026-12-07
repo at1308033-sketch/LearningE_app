@@ -44,10 +44,11 @@ public class QuizViewModel extends BaseViewModel {
     /**
      * Trạng thái một câu đang hiển thị.
      *
-     * @param prompt văn bản gợi ý chính (đã chọn theo dạng câu)
-     * @param hint   nhãn dạng câu (nghe / điền từ / sắp xếp), null với trắc nghiệm
+     * @param prompt văn bản chính của câu hỏi (đã chọn theo dạng câu)
+     * @param clue   dòng gợi ý dưới văn bản chính (phiên âm, nghĩa, độ dài từ), null nếu không có
+     * @param hint   lời dặn của dạng câu, luôn có
      */
-    record State(QuizQuestionType type, String prompt, String term, String reading, String example,
+    record State(QuizQuestionType type, String prompt, String clue, String term, String reading, String example,
                  String exampleTranslation, List<String> options, List<String> tokens, String hint,
                  int index, int total, Integer selectedIndex, boolean answered, boolean correct,
                  String correctAnswer, String userAnswer) {
@@ -253,31 +254,50 @@ public class QuizViewModel extends BaseViewModel {
         String example = word == null ? null : word.example();
         String exampleTranslation = word == null ? null : word.exampleTranslation();
         String prompt;
-        String hint = null;
+        String clue = null;
+        int hint;
         switch (question.type()) {
             case MCQ_TERM_MEANING:
                 prompt = term;
+                clue = reading;
+                hint = R.string.quiz_type_term_meaning;
                 break;
             case MCQ_MEANING_TERM:
                 prompt = meaning;
+                hint = R.string.quiz_type_meaning_term;
                 break;
             case LISTEN:
                 prompt = null;
-                hint = getApplication().getString(R.string.quiz_type_listen);
+                hint = R.string.quiz_type_listen;
                 break;
             case FILL:
                 prompt = question.prompt();
-                hint = getApplication().getString(R.string.quiz_type_fill);
+                clue = fillClue(meaning, question.answer());
+                hint = R.string.quiz_type_fill;
                 break;
             case REORDER:
             default:
-                prompt = meaning;
-                hint = getApplication().getString(R.string.quiz_type_reorder);
+                // QuizGenerator đã chọn gợi ý khác đáp án: bản dịch của câu, hoặc từ kèm nghĩa khi chỉ có bản dịch.
+                prompt = question.prompt();
+                hint = isBlank(example) || isBlank(exampleTranslation) ? R.string.quiz_type_reorder_word
+                        : R.string.quiz_type_reorder;
                 break;
         }
-        return new State(question.type(), prompt, term, reading, example, exampleTranslation,
-                question.options(), question.tokens(), hint, current, questions.size(), selectedIndex,
+        return new State(question.type(), prompt, isBlank(clue) ? null : clue, term, reading, example,
+                exampleTranslation,
+                question.options(), question.tokens(), getApplication().getString(hint), current, questions.size(),
+                selectedIndex,
                 isAnswered, isCorrect, question.answer(), userAnswer);
+    }
+
+    // Nghĩa của từ cần điền và số chữ cái của nó, để người học không phải đoán mò.
+    private String fillClue(@Nullable String meaning, String answer) {
+        String mask = QuizGenerator.mask(answer);
+        return isBlank(meaning) ? mask : getApplication().getString(R.string.quiz_fill_clue, meaning.strip(), mask);
+    }
+
+    private static boolean isBlank(@Nullable String text) {
+        return text == null || text.isBlank();
     }
 
     @Override

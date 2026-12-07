@@ -82,7 +82,7 @@ public class FlashcardViewModel extends BaseViewModel {
                 error = today.error;
             } else {
                 Result<List<WordDetail>> found = source == StudySource.NEW ? study.newSession(deckId)
-                        : study.reviewSession();
+                        : source == StudySource.TODAY_NEW ? study.todayNewWords(deckId) : study.reviewSession();
                 if (found.isOk()) {
                     cards = found.value;
                     reviewCount = source == StudySource.REVIEW ? cards.size() : 0;
@@ -155,7 +155,7 @@ public class FlashcardViewModel extends BaseViewModel {
             Result<SessionSummary> summary = source == StudySource.TODAY
                     ? study.finishTodaySession(deckId, reviewed, learned, remembered, forgotten, streakBefore,
                     boxesBefore)
-                    : study.finishSession(source == StudySource.NEW ? ActivityType.LEARN : ActivityType.REVIEW,
+                    : study.finishSession(source == StudySource.REVIEW ? ActivityType.REVIEW : ActivityType.LEARN,
                     deckId, remembered, forgotten, streakBefore, boxesBefore);
             if (summary.isOk()) {
                 services.syncScheduler().onActivityFinished();

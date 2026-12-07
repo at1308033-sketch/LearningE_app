@@ -99,7 +99,41 @@ public class StudyService {
     }
 
     /**
-     * Phiên của nút "Bắt đầu học": thẻ đến hạn rồi từ mới của bộ {@code deckId}, đúng số Trang chủ đã báo.
+     * Từ mới của phiên hôm nay: từ mới của bộ {@code deckId}, thiếu thì lấy tiếp các chủ đề sau nó
+     * ({@link DeckService#continueDecks}), đúng số Trang chủ đã báo. Gọi trên {@code dbRead}.
+     */
+    public Result<List<WordDetail>> todayNewWords(long deckId) {
+        try {
+            long userId = currentUserId();
+            Result<DeckSummary> deck = decks.getDeck(deckId);
+            if (!deck.isOk()) {
+                return Result.errorOf(deck);
+            }
+            Result<List<DeckSummary>> builtin = decks.listBuiltinDecks(null, null);
+            if (!builtin.isOk()) {
+                return Result.errorOf(builtin);
+            }
+            List<DeckSummary> sources = DeckService.continueDecks(deck.value, builtin.value, decks.userLevel());
+            int size = LeitnerScheduler.newSessionSize(decks.dailyGoal(),
+                    cards.countLearnedOn(userId, LocalDate.now(clock).toString()), DeckService.newWordsOf(sources));
+            List<WordItem> items = new ArrayList<>();
+            for (DeckSummary source : sources) {
+                int left = size - items.size();
+                if (left <= 0) {
+                    break;
+                }
+                long id = source.deck().id();
+                items.addAll(id == DeckService.FAVORITES ? words.listNewFavorites(userId, left)
+                        : words.listNew(userId, id, left));
+            }
+            return cardsOf(items);
+        } catch (SQLException failed) {
+            return Result.error(ErrorCode.DB, failed.getMessage());
+        }
+    }
+
+    /**
+     * Phiên của nút "Bắt đầu học": thẻ đến hạn rồi từ mới ({@link #todayNewWords}), đúng số Trang chủ đã báo.
      * {@link #NO_DECK} thì chỉ ôn. Gọi trên {@code dbRead}.
      */
     public Result<TodaySession> todaySession(long deckId) {
@@ -108,7 +142,7 @@ public class StudyService {
             return Result.errorOf(due);
         }
         Result<List<WordDetail>> fresh = deckId == NO_DECK ? Result.error(ErrorCode.NOTHING_TO_STUDY)
-                : newSession(deckId);
+                : todayNewWords(deckId);
         if (!fresh.isOk() && fresh.error != ErrorCode.NOTHING_TO_STUDY) {
             return Result.errorOf(fresh);
         }
