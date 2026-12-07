@@ -32,7 +32,7 @@ Cấu hình đặt trong `local.properties` (hoặc `~/.gradle/gradle.properties
 | `learninge.grpcPort` | `50051` | Bản debug: cổng |
 | `learninge.grpcTls` | `false` | Bản debug: bật TLS nếu server có chứng chỉ |
 | `learninge.grpcLanHosts` | (trống) | Bản debug trên máy thật: IP LAN của máy chạy server, cách nhau bởi dấu phẩy. Chỉ host trong danh sách này (và emulator) mới được kết nối không mã hóa |
-| `learninge.releaseGrpcHost` | (bắt buộc) | Bản release: tên miền server — release luôn dùng TLS, build dừng nếu thiếu |
+| `learninge.releaseGrpcHost` | `api.vinhlinh-story.live` (trong `gradle.properties`) | Bản release: tên miền server — release luôn dùng TLS, build dừng nếu trống |
 | `learninge.releaseGrpcPort` | `443` | Bản release: cổng |
 
 Bản debug hiện địa chỉ server đang dùng ở màn Trạng thái đồng bộ (tab Tôi).
@@ -50,7 +50,6 @@ Bản debug hiện địa chỉ server đang dùng ở màn Trạng thái đồn
    learninge.releaseStorePassword=********
    learninge.releaseKeyAlias=learninge
    learninge.releaseKeyPassword=********
-   learninge.releaseGrpcHost=api.example.com
    ```
 3. **Tăng phiên bản** `versionCode` (+1 mỗi lần phát hành) và `versionName` trong `app/build.gradle.kts`.
 4. **Build, kiểm tra, cài thử:**
