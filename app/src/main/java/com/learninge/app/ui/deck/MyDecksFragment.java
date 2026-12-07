@@ -15,6 +15,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.snackbar.Snackbar;
+import com.learninge.app.BuildConfig;
 import com.learninge.app.NavMainDirections;
 import com.learninge.app.R;
 import com.learninge.app.core.Result;
@@ -49,6 +50,8 @@ public class MyDecksFragment extends Fragment {
         DeckAdapter adapter = new DeckAdapter(deck ->
                 nav.navigate(NavMainDirections.actionGlobalDeckDetail(deck.deck().id())));
         binding.rvDecks.setAdapter(adapter);
+        // Người dùng thường không có sẵn tệp đúng dạng: nút nhập chỉ dành cho dev (BuildConfig.DEV_TOOLS).
+        binding.btnImportDeck.setVisibility(BuildConfig.DEV_TOOLS ? View.VISIBLE : View.GONE);
         binding.btnImportDeck.setOnClickListener(v -> {
             try {
                 picker.launch(CSV_TYPES);

@@ -431,7 +431,7 @@
     <string name="import_error_title">Dòng lỗi</string>
     <string name="import_error_line">Dòng %1$d: %2$s</string>
     <string name="import_error_more">… và %1$d dòng khác</string>
-    <string name="import_error_columns">không đủ 5 cột</string>
+    <string name="import_error_columns">thiếu cột từ hoặc nghĩa</string>
     <string name="import_error_term">thiếu từ hoặc từ dài quá 50 ký tự</string>
     <string name="import_error_meaning">thiếu nghĩa hoặc nghĩa dài quá 200 ký tự</string>
     <string name="import_sample">5 dòng đầu</string>
