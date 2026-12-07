@@ -17,6 +17,7 @@ import com.learninge.app.data.model.Statistics.DayActivity;
 import com.learninge.app.databinding.FragmentProgressBinding;
 import com.learninge.app.databinding.ViewMilestoneBinding;
 import com.learninge.app.databinding.ViewProgressGameBinding;
+import com.learninge.app.domain.rules.ChestCounts;
 import com.learninge.app.domain.rules.FlameStage;
 import com.learninge.app.ui.common.BarChartView;
 import com.learninge.app.ui.common.BaseFragment;
@@ -88,7 +89,7 @@ public class ProgressFragment extends BaseFragment {
             item.ivMilestone.setImageResource(stage >= i ? R.drawable.px_flame_badge : R.drawable.px_flame_badge_off);
             item.tvMilestone.setText(getResources().getQuantityString(R.plurals.days, days, days));
         }
-        int cards = statistics.boxCounts().stream().mapToInt(Integer::intValue).sum();
+        int cards = ChestCounts.total(statistics.boxCounts());
         game.tvChestTotal.setText(getString(R.string.chests_total, cards));
         game.chests.showCounts(statistics.boxCounts());
         game.btnReview.setText(getString(R.string.chests_review, statistics.due()));

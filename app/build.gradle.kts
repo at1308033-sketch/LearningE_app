@@ -144,7 +144,9 @@ val verifyProtoLock by tasks.registering {
     inputs.dir(protoDir)
     doLast {
         val lockFile = File(protoDir, "proto.lock")
-        if (!lockFile.exists()) return@doLast
+        if (!lockFile.exists()) {
+            throw GradleException("Thiếu proto.lock; chạy tools/sync-proto.ps1 để đồng bộ từ LearningE_Server")
+        }
         val locked = lockFile.readLines()
             .filter { it.startsWith("sha256 ") }
             .associate { line -> line.split(" ").let { it[1] to it[2] } }

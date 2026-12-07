@@ -160,7 +160,7 @@
                             android:background="@drawable/bg_tile"
                             android:backgroundTint="@color/feat_learn_container"
                             android:gravity="center"
-                            android:text="A1"
+                            android:text="@string/me_level_a1"
                             android:textAppearance="@style/TextAppearance.LearningE.TitleM"
                             android:textColor="@color/feat_learn"
                             android:textStyle="bold" />
@@ -175,14 +175,14 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Mới bắt đầu"
+                                android:text="@string/setup_level_a1_title"
                                 android:textAppearance="@style/TextAppearance.LearningE.TitleM"
                                 android:textStyle="bold" />
 
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Từ và câu quen thuộc hằng ngày"
+                                android:text="@string/setup_level_a1_desc"
                                 android:textAppearance="@style/TextAppearance.LearningE.BodyM"
                                 android:textColor="@color/on_surface_variant" />
                         </LinearLayout>
@@ -223,7 +223,7 @@
                             android:background="@drawable/bg_tile"
                             android:backgroundTint="@color/feat_learn_container"
                             android:gravity="center"
-                            android:text="A2"
+                            android:text="@string/me_level_a2"
                             android:textAppearance="@style/TextAppearance.LearningE.TitleM"
                             android:textColor="@color/feat_learn"
                             android:textStyle="bold" />
@@ -238,14 +238,14 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Sơ cấp"
+                                android:text="@string/setup_level_a2_title"
                                 android:textAppearance="@style/TextAppearance.LearningE.TitleM"
                                 android:textStyle="bold" />
 
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Giao tiếp chủ đề quen thuộc"
+                                android:text="@string/setup_level_a2_desc"
                                 android:textAppearance="@style/TextAppearance.LearningE.BodyM"
                                 android:textColor="@color/on_surface_variant" />
                         </LinearLayout>
@@ -286,7 +286,7 @@
                             android:background="@drawable/bg_tile"
                             android:backgroundTint="@color/feat_learn_container"
                             android:gravity="center"
-                            android:text="B1"
+                            android:text="@string/me_level_b1"
                             android:textAppearance="@style/TextAppearance.LearningE.TitleM"
                             android:textColor="@color/feat_learn"
                             android:textStyle="bold" />
@@ -301,14 +301,14 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Trung cấp"
+                                android:text="@string/setup_level_b1_title"
                                 android:textAppearance="@style/TextAppearance.LearningE.TitleM"
                                 android:textStyle="bold" />
 
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Đọc hiểu, diễn đạt ý kiến"
+                                android:text="@string/setup_level_b1_desc"
                                 android:textAppearance="@style/TextAppearance.LearningE.BodyM"
                                 android:textColor="@color/on_surface_variant" />
                         </LinearLayout>
@@ -381,7 +381,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="5"
+                                android:text="@string/setup_goal_count_5"
                                 android:textAppearance="@style/TextAppearance.LearningE.Headline"
                                 android:textStyle="bold" />
 
@@ -389,7 +389,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/space_1"
-                                android:text="từ/ngày — thong thả"
+                                android:text="@string/setup_goal_label_5"
                                 android:textAppearance="@style/TextAppearance.LearningE.Caption"
                                 android:textColor="@color/on_surface_variant" />
                         </LinearLayout>
@@ -417,7 +417,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="10"
+                                android:text="@string/setup_goal_count_10"
                                 android:textAppearance="@style/TextAppearance.LearningE.Headline"
                                 android:textColor="@color/primary"
                                 android:textStyle="bold" />
@@ -426,7 +426,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/space_1"
-                                android:text="từ/ngày — vừa sức"
+                                android:text="@string/setup_goal_label_10"
                                 android:textAppearance="@style/TextAppearance.LearningE.Caption"
                                 android:textColor="@color/on_surface_variant" />
                         </LinearLayout>
@@ -463,7 +463,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="15"
+                                android:text="@string/setup_goal_count_15"
                                 android:textAppearance="@style/TextAppearance.LearningE.Headline"
                                 android:textStyle="bold" />
 
@@ -471,7 +471,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/space_1"
-                                android:text="từ/ngày — chăm chỉ"
+                                android:text="@string/setup_goal_label_15"
                                 android:textAppearance="@style/TextAppearance.LearningE.Caption"
                                 android:textColor="@color/on_surface_variant" />
                         </LinearLayout>
@@ -499,7 +499,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="20"
+                                android:text="@string/setup_goal_count_20"
                                 android:textAppearance="@style/TextAppearance.LearningE.Headline"
                                 android:textStyle="bold" />
 
@@ -507,7 +507,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/space_1"
-                                android:text="từ/ngày — tăng tốc"
+                                android:text="@string/setup_goal_label_20"
                                 android:textAppearance="@style/TextAppearance.LearningE.Caption"
                                 android:textColor="@color/on_surface_variant" />
                         </LinearLayout>
@@ -577,7 +577,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Giờ nhắc"
+                                android:text="@string/setup_reminder_time"
                                 android:textAppearance="@style/TextAppearance.LearningE.Caption"
                                 android:textColor="@color/on_surface_variant" />
 
@@ -585,7 +585,7 @@
                                 android:id="@+id/tv_reminder_time"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="20:00"
+                                android:text="@string/setup_reminder_initial_time"
                                 android:textAppearance="@style/TextAppearance.LearningE.Headline"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -595,7 +595,7 @@
                             style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Đổi giờ" />
+                            android:text="@string/setup_reminder_change_time" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -642,7 +642,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Cần quyền thông báo (Android 13+)"
+                                android:text="@string/setup_reminder_permission_note"
                                 android:textAppearance="@style/TextAppearance.LearningE.Caption"
                                 android:textColor="@color/on_surface_variant" />
                         </LinearLayout>

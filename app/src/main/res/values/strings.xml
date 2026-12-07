@@ -454,11 +454,13 @@
     <string name="about_app_name">LearningE</string>
     <string name="about_version">Phiên bản %1$s</string>
     <string name="about_team">Nhóm phát triển</string>
+    <string name="about_team_detail">• Phan Anh Tuấn — Nhóm trưởng\n• Nguyễn Đức Quang Vinh\n• Nguyễn Tấn Thành\n• Lê Văn Tấn Lực</string>
     <string name="about_data_source">Nguồn dữ liệu</string>
-    <string name="about_data_source_detail">Dữ liệu từ bộ từ điển mã nguồn mở: JMdict, CEDICT, Wiktionary</string>
+    <string name="about_data_source_detail">Dữ liệu tự soạn cho LearningE cùng nguồn mở JMdict, CEDICT, Wiktionary</string>
     <string name="about_libraries">Thư viện sử dụng</string>
+    <string name="about_libraries_detail">• Material Components 1.14.0\n• AndroidX Navigation 2.10.1\n• gRPC OkHttp 1.85.1\n• Protobuf JavaLite 4.36.2\n• AndroidX AppCompat 1.8.0</string>
     <string name="about_license">Giấy phép</string>
-    <string name="about_license_detail">MIT License — Copyright © 2024 LearningE Team</string>
+    <string name="about_license_detail">MIT License — Copyright © 2026 LearningE Team</string>
     <string name="me_change_password">Đổi mật khẩu</string>
     <string name="me_about">Giới thiệu</string>
 
@@ -476,16 +478,33 @@
     <string name="setup_level_a1">A1 — Mới bắt đầu</string>
     <string name="setup_level_a2">A2 — Cơ bản</string>
     <string name="setup_level_b1">B1 — Trung cấp</string>
+    <string name="setup_level_a1_title">Mới bắt đầu</string>
+    <string name="setup_level_a1_desc">Từ và câu quen thuộc hằng ngày</string>
+    <string name="setup_level_a2_title">Sơ cấp</string>
+    <string name="setup_level_a2_desc">Giao tiếp chủ đề quen thuộc</string>
+    <string name="setup_level_b1_title">Trung cấp</string>
+    <string name="setup_level_b1_desc">Đọc hiểu, diễn đạt ý kiến</string>
     <string name="setup_goal_title">Mục tiêu hàng ngày?</string>
     <string name="setup_goal_desc">Học đều đặn mỗi ngày hiệu quả hơn học dồn một lúc.</string>
     <string name="setup_goal_5">5 từ / ngày</string>
     <string name="setup_goal_10">10 từ / ngày</string>
     <string name="setup_goal_20">20 từ / ngày</string>
+    <string name="setup_goal_count_5">5</string>
+    <string name="setup_goal_label_5">từ/ngày — thong thả</string>
+    <string name="setup_goal_count_10">10</string>
+    <string name="setup_goal_label_10">từ/ngày — vừa sức</string>
+    <string name="setup_goal_count_15">15</string>
+    <string name="setup_goal_label_15">từ/ngày — chăm chỉ</string>
+    <string name="setup_goal_count_20">20</string>
+    <string name="setup_goal_label_20">từ/ngày — tăng tốc</string>
     <string name="setup_reminder_title">Nhắc học</string>
     <string name="setup_reminder_desc">Nhận thông báo nhắc bạn học đúng giờ.</string>
     <string name="setup_reminder_enable">Bật nhắc học hàng ngày</string>
     <string name="setup_reminder_time">Giờ nhắc</string>
     <string name="setup_reminder_default_time">08:00</string>
+    <string name="setup_reminder_initial_time">20:00</string>
+    <string name="setup_reminder_change_time">Đổi giờ</string>
+    <string name="setup_reminder_permission_note">Cần quyền thông báo (Android 13+)</string>
 
     <!-- Quên mật khẩu -->
     <string name="login_forgot_password">Quên mật khẩu?</string>
@@ -570,4 +589,6 @@
     <string name="me_delete_wrong_password">Mật khẩu hiện tại không đúng</string>
     <string name="me_delete_offline">Cần kết nối mạng để xóa tài khoản</string>
     <string name="me_profile_offline">Cần kết nối mạng để sửa hồ sơ</string>
+    <string name="home_zero">0</string>
+    <string name="quiz_history_score">%1$d%%</string>
 </resources>

@@ -59,6 +59,13 @@ public class SeedFilesTest {
                 assertFalse(code + " exam_tag", deck.examTag() == null);
             }
         }
+        Set<String> codes = decks().stream().map(SeedDeck::code).collect(Collectors.toSet());
+        for (int i = 1; i <= 15; i++) {
+            String code = String.format("T%02d", i);
+            assertTrue("thiếu chủ đề " + code, codes.contains(code));
+        }
+        assertTrue("thiếu J01", codes.contains("J01"));
+        assertTrue("thiếu J02", codes.contains("J02"));
     }
 
     @Test

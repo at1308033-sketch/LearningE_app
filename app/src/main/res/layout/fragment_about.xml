@@ -87,7 +87,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_2"
-                        android:text="• Nguyễn Văn A — Backend\n• Trần Thị B — Android\n• Lê Văn C — UI/UX\n• Phạm Thị D — QA"
+                        android:text="@string/about_team_detail"
                         android:textAppearance="@style/TextAppearance.LearningE.BodyM" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -143,7 +143,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_2"
-                        android:text="• Gson 2.10\n• Protobuf 3.25\n• gRPC 1.60\n• Material Design 3\n• AndroidX Navigation"
+                        android:text="@string/about_libraries_detail"
                         android:textAppearance="@style/TextAppearance.LearningE.BodyM" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

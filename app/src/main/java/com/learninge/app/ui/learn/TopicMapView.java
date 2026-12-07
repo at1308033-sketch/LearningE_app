@@ -53,7 +53,9 @@ public class TopicMapView extends NestedScrollView {
 
     private static final Map<String, Integer> BUILDINGS = Map.ofEntries(
             Map.entry("t01-family", R.drawable.px_building_t01),
+            Map.entry("t02-numbers", R.drawable.px_building_t02),
             Map.entry("t02-numbers-time", R.drawable.px_building_t02),
+            Map.entry("t03-colors", R.drawable.px_building_t03),
             Map.entry("t03-colors-shapes", R.drawable.px_building_t03),
             Map.entry("t04-body", R.drawable.px_building_t04),
             Map.entry("t05-food-drinks", R.drawable.px_building_t05),

@@ -110,7 +110,7 @@ public class QuizHistoryFragment extends BaseFragment {
             int fgRes = score >= 80 ? R.color.success : (score >= 50 ? R.color.feat_streak : R.color.error);
             int bgRes = score >= 80 ? R.color.success_container
                     : (score >= 50 ? R.color.feat_streak_container : R.color.error_container);
-            b.tvQuizHistScore.setText(score + "%");
+            b.tvQuizHistScore.setText(ctx.getString(R.string.quiz_history_score, score));
             b.tvQuizHistScore.setContentDescription(ctx.getString(R.string.quiz_history_score_desc, score));
             b.tvQuizHistScore.setTextColor(ContextCompat.getColor(ctx, fgRes));
             b.tvQuizHistScore.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, bgRes)));

@@ -70,7 +70,7 @@ CSDL `learninge.db` (phiên bản hiện tại trong `DatabaseHelper.DATABASE_VE
 
 Đổi lược đồ: tăng `DATABASE_VERSION` và viết bước nâng cấp trong `onUpgrade` — không xóa dữ liệu người dùng.
 
-**Nội dung có sẵn (seed):** `app/src/main/assets/seed/` gồm `languages.json`, `exams.json` và `decks/*.json` (T01–T12 chủ đề, X01–X03 bộ luyện thi). Đây là **bản chép** từ thư mục `content-data/` của LearningE_Server bằng `tools/sync-content.ps1`; mã băm ghi trong `app/seed.lock`. `SeedLoader` nạp vào CSDL khi mở app, chạy lại bao nhiêu lần cũng được (chỉ ghi mục có `version` mới hơn, sửa từ tại chỗ theo `uid` nên không mất tiến độ). Sau đó `ContentService` hỏi server có bộ/đề mới không.
+**Nội dung có sẵn (seed):** `app/src/main/assets/seed/` gồm `languages.json`, `exams.json` và `decks/*.json` (T01–T15 chủ đề, X01–X03 bộ luyện thi, J01–J02 tiếng Nhật). Đây là **bản chép** từ thư mục `content-data/` của LearningE_Server bằng `tools/sync-content.ps1`; mã băm ghi trong `app/seed.lock`. `SeedLoader` nạp vào CSDL khi mở app, chạy lại bao nhiêu lần cũng được (chỉ ghi mục có `version` mới hơn, sửa từ tại chỗ theo `uid` nên không mất tiến độ). Sau đó `ContentService` hỏi server có bộ/đề mới không.
 
 ## 5. Đồng bộ với server
 

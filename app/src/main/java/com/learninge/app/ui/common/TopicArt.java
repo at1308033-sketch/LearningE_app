@@ -18,7 +18,9 @@ public final class TopicArt {
 
     private static final Map<String, Art> TOPICS = Map.ofEntries(
             Map.entry("t01-family", new Art(R.drawable.ic_topic_t01_family, R.color.topic_tile_t01)),
+            Map.entry("t02-numbers", new Art(R.drawable.ic_topic_t02_numbers_time, R.color.topic_tile_t02)),
             Map.entry("t02-numbers-time", new Art(R.drawable.ic_topic_t02_numbers_time, R.color.topic_tile_t02)),
+            Map.entry("t03-colors", new Art(R.drawable.ic_topic_t03_colors_shapes, R.color.topic_tile_t03)),
             Map.entry("t03-colors-shapes", new Art(R.drawable.ic_topic_t03_colors_shapes, R.color.topic_tile_t03)),
             Map.entry("t04-body", new Art(R.drawable.ic_topic_t04_body, R.color.topic_tile_t04)),
             Map.entry("t05-food-drinks", new Art(R.drawable.ic_topic_t05_food_drinks, R.color.topic_tile_t05)),

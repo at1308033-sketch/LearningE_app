@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat;
 
 import com.learninge.app.R;
 import com.learninge.app.databinding.ViewChestBinding;
+import com.learninge.app.domain.rules.ChestCounts;
 import com.learninge.app.domain.rules.LeitnerScheduler;
 
 import java.util.List;
@@ -39,13 +40,15 @@ public final class ChestRowView extends LinearLayout {
      * Màn Tiến độ: số thẻ và khoảng ôn.
      */
     public void showCounts(List<Integer> counts) {
+        List<Integer> normalized = ChestCounts.normalize(counts);
         for (int i = 0; i < columns.length; i++) {
             int days = LeitnerScheduler.intervalDays(i + 1);
-            columns[i].tvChestCount.setText(String.valueOf(counts.get(i)));
+            int count = normalized.get(i);
+            columns[i].tvChestCount.setText(String.valueOf(count));
             columns[i].tvChestDelta.setVisibility(View.GONE);
             columns[i].tvChestInterval.setText(getResources().getQuantityString(R.plurals.days, days, days));
             columns[i].getRoot().setContentDescription(getResources().getString(R.string.chest_description, i + 1,
-                    counts.get(i), days));
+                    count, days));
         }
     }
 
@@ -53,10 +56,13 @@ public final class ChestRowView extends LinearLayout {
      * Màn Kết quả phiên: số thẻ sau phiên và chênh lệch so với trước phiên.
      */
     public void showChange(List<Integer> before, List<Integer> after) {
+        List<Integer> normalizedAfter = ChestCounts.normalize(after);
+        List<Integer> deltas = ChestCounts.deltas(before, normalizedAfter);
         for (int i = 0; i < columns.length; i++) {
-            int delta = after.get(i) - before.get(i);
-            String text = delta > 0 ? "+" + delta : String.valueOf(delta).replace('-', '−');
-            columns[i].tvChestCount.setText(String.valueOf(after.get(i)));
+            int delta = deltas.get(i);
+            int afterCount = normalizedAfter.get(i);
+            String text = ChestCounts.formatDelta(delta);
+            columns[i].tvChestCount.setText(String.valueOf(afterCount));
             columns[i].tvChestInterval.setVisibility(View.GONE);
             columns[i].tvChestDelta.setVisibility(View.VISIBLE);
             columns[i].tvChestDelta.setText(text);
@@ -65,7 +71,7 @@ public final class ChestRowView extends LinearLayout {
             columns[i].tvChestDelta.setTextColor(ContextCompat.getColor(getContext(),
                     delta > 0 ? R.color.success : R.color.on_surface_variant));
             columns[i].getRoot().setContentDescription(getResources().getString(R.string.chest_change, i + 1,
-                    after.get(i), text));
+                    afterCount, text));
         }
     }
 }

@@ -3,8 +3,8 @@ package com.learninge.app.data.dao;
 import android.database.Cursor;
 
 import com.learninge.app.data.db.DatabaseHelper;
+import com.learninge.app.domain.rules.ChestCounts;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,8 +13,6 @@ import java.util.Map;
  * Truy vấn tổng hợp cho màn Tiến độ.
  */
 public final class StatisticsDao {
-    private static final int BOX_COUNT = 5;
-
     private final DatabaseHelper database;
 
     public StatisticsDao(DatabaseHelper database) {
@@ -36,15 +34,14 @@ public final class StatisticsDao {
      * Số thẻ ở hộp 1..5.
      */
     public List<Integer> countByBox(long userId) {
-        Integer[] counts = new Integer[BOX_COUNT];
-        Arrays.fill(counts, 0);
+        Map<Integer, Integer> byBox = new HashMap<>();
         try (Cursor cursor = query("SELECT p.box, COUNT(*) FROM card_progress p "
                 + "JOIN words w ON w.id = p.word_id AND w.deleted = 0 WHERE p.user_id = ? GROUP BY p.box", userId)) {
             while (cursor.moveToNext()) {
-                counts[cursor.getInt(0) - 1] = cursor.getInt(1);
+                byBox.put(cursor.getInt(0), cursor.getInt(1));
             }
         }
-        return List.of(counts);
+        return ChestCounts.fromBoxMap(byBox);
     }
 
     /**

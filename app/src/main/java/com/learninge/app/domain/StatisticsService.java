@@ -11,6 +11,7 @@ import com.learninge.app.data.model.DeckSummary;
 import com.learninge.app.data.model.Statistics;
 import com.learninge.app.data.model.Statistics.DayActivity;
 import com.learninge.app.data.repo.ProgressRepository;
+import com.learninge.app.domain.rules.ChestCounts;
 import com.learninge.app.domain.rules.StreakCalculator.Streak;
 
 import java.time.Clock;
@@ -24,7 +25,6 @@ import java.util.Map;
  */
 public class StatisticsService {
     private static final int WEEK_DAYS = 7;
-    private static final int TOP_BOX = 5;
 
     private final StatisticsDao statistics;
     private final CardProgressDao cards;
@@ -54,11 +54,11 @@ public class StatisticsService {
             }
             Streak streak = progress.streakOf(userId);
             List<Integer> boxes = statistics.countByBox(userId);
-            int started = boxes.stream().mapToInt(Integer::intValue).sum();
-            int mastered = boxes.get(TOP_BOX - 1);
+            int mastered = ChestCounts.mastered(boxes);
+            int learning = ChestCounts.learning(boxes);
             long weekStart = firstDay.atStartOfDay(clock.getZone()).toInstant().toEpochMilli();
             return Result.ok(new Statistics(streak.displayOn(today), streak.longest, statistics.countWords(userId),
-                    mastered, started - mastered, cards.countDue(userId, today.toString()),
+                    mastered, learning, cards.countDue(userId, today.toString()),
                     statistics.averageQuizScore(userId, weekStart), boxes, week(userId, firstDay), topics.value));
         } catch (SQLException failed) {
             return Result.error(ErrorCode.DB, failed.getMessage());
