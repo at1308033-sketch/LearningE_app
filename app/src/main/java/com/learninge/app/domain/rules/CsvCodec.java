@@ -28,6 +28,7 @@ public final class CsvCodec {
     // Cột có tên nhưng app không dùng (uid của trang admin, từ loại, thẻ Anki): bỏ qua, không làm hỏng tiêu đề.
     private static final int IGNORED = -1;
     private static final Map<String, Integer> COLUMN_NAMES = columnNames();
+    private static final String FORMULA_START = "=+-@\t\r";
     private static final Pattern HTML_TAG = Pattern.compile(
             "</?(br|div|p|span|b|i|u|strong|em|font|sup|sub|ruby|rt|rb|ul|ol|li|a|img)\\b[^>]*>",
             Pattern.CASE_INSENSITIVE);
@@ -238,7 +239,14 @@ public final class CsvCodec {
 
     // Ô có thẻ HTML rõ ràng (tệp Anki xuất kèm HTML) thì bỏ thẻ; còn lại chỉ cắt khoảng trắng hai đầu.
     private static String clean(String cell) {
-        return HTML_TAG.matcher(cell).find() ? stripHtml(cell) : cell.strip();
+        return withoutFormulaGuard(HTML_TAG.matcher(cell).find() ? stripHtml(cell) : cell.strip());
+    }
+
+    // Admin xuất ô bắt đầu bằng = + - @ (hoặc tab, CR) kèm dấu ' đứng đầu để Excel không coi là công thức; khi nhập
+    // lại thì bỏ đúng một dấu ' đó. Ô như 'cause (sau ' không phải ký tự công thức) giữ nguyên.
+    private static String withoutFormulaGuard(String cell) {
+        return cell.length() > 1 && cell.charAt(0) == '\'' && FORMULA_START.indexOf(cell.charAt(1)) >= 0
+                ? cell.substring(1) : cell;
     }
 
     private static Map<String, Integer> columnNames() {

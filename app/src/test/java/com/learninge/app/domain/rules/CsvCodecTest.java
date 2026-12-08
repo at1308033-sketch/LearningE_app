@@ -87,6 +87,19 @@ public class CsvCodecTest {
     }
 
     @Test
+    public void parse_adminFormulaGuardPrefixIsRemovedOnce() throws Exception {
+        List<Row> rows = CsvCodec.parse("term,meaning\n"
+                + "'-ing,'=sum\n"
+                + "'+1,'@home\n"
+                + "''-x,'cause\n"
+                + "\"'\tx\",'\n");
+        assertEquals(List.of("-ing", "", "=sum", "", ""), rows.get(0).cells());
+        assertEquals(List.of("+1", "", "@home", "", ""), rows.get(1).cells());
+        assertEquals(List.of("''-x", "", "'cause", "", ""), rows.get(2).cells());
+        assertEquals(List.of("\tx", "", "'", "", ""), rows.get(3).cells());
+    }
+
+    @Test
     public void parse_singleColumnRowKeptForError() throws Exception {
         assertEquals(List.of("lonely"), CsvCodec.parse("lonely\n").get(0).cells());
     }
