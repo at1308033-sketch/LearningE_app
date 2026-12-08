@@ -1,7 +1,7 @@
 {
   "deck": {
     "code": "J02",
-    "version": 1,
+    "version": 2,
     "name": "Tiếng Nhật — Gia đình & đời sống",
     "name_en": "Japanese: family & daily life",
     "description": "20 từ tiếng Nhật sơ cấp về gia đình và sinh hoạt hằng ngày",
@@ -31,7 +31,7 @@
     {"uid": "J02-0016", "term": "今日", "reading": "きょう (kyou)", "pos": "danh từ", "meaning": "hôm nay", "example": "今日は暑いです。", "example_translation": "Hôm nay trời nóng."},
     {"uid": "J02-0017", "term": "明日", "reading": "あした (ashita)", "pos": "danh từ", "meaning": "ngày mai", "example": "明日、テストがあります。", "example_translation": "Ngày mai có bài kiểm tra."},
     {"uid": "J02-0018", "term": "食べる", "reading": "たべる (taberu)", "pos": "động từ", "meaning": "ăn", "example": "毎朝パンを食べます。", "example_translation": "Sáng nào tôi cũng ăn bánh mì."},
-    {"uid": "J02-0019", "term": "飲む", "reading": "のむ (nomu)", "pos": "động từ", "meaning": "uống", "example": "お茶を飲みませんか。", "example_translation": "Bạn uống trà không?"},
+    {"uid": "J02-0019", "term": "飲む", "reading": "のむ (nomu)", "pos": "động từ", "meaning": "uống", "example": "お茶を飲みませんか。", "example_translation": "Bạn có muốn uống trà không?"},
     {"uid": "J02-0020", "term": "行く", "reading": "いく (iku)", "pos": "động từ", "meaning": "đi", "example": "週末、海に行きます。", "example_translation": "Cuối tuần tôi đi biển."}
   ]
 }

@@ -1,5 +1,6 @@
 package com.learninge.app.domain.rules;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -24,7 +25,10 @@ public final class CsvCodec {
     private static final int MEANING = 2;
     private static final int EXAMPLE = 3;
     private static final int TRANSLATION = 4;
+    // Cột có tên nhưng app không dùng (uid của trang admin, từ loại, thẻ Anki): bỏ qua, không làm hỏng tiêu đề.
+    private static final int IGNORED = -1;
     private static final Map<String, Integer> COLUMN_NAMES = columnNames();
+    private static final String FORMULA_START = "=+-@\t\r";
     private static final Pattern HTML_TAG = Pattern.compile(
             "</?(br|div|p|span|b|i|u|strong|em|font|sup|sub|ruby|rt|rb|ul|ol|li|a|img)\\b[^>]*>",
             Pattern.CASE_INSENSITIVE);
@@ -108,7 +112,8 @@ public final class CsvCodec {
         boolean hasTerm = false;
         boolean hasMeaning = false;
         for (int i = 0; i < cells.size(); i++) {
-            String name = cells.get(i).strip().toLowerCase(Locale.ROOT).replace(' ', '_');
+            String name = Normalizer.normalize(cells.get(i).strip(), Normalizer.Form.NFC).toLowerCase(Locale.ROOT)
+                    .replace(' ', '_');
             if (name.isEmpty()) {
                 columns[i] = -1;
                 continue;
@@ -234,7 +239,14 @@ public final class CsvCodec {
 
     // Ô có thẻ HTML rõ ràng (tệp Anki xuất kèm HTML) thì bỏ thẻ; còn lại chỉ cắt khoảng trắng hai đầu.
     private static String clean(String cell) {
-        return HTML_TAG.matcher(cell).find() ? stripHtml(cell) : cell.strip();
+        return withoutFormulaGuard(HTML_TAG.matcher(cell).find() ? stripHtml(cell) : cell.strip());
+    }
+
+    // Admin xuất ô bắt đầu bằng = + - @ (hoặc tab, CR) kèm dấu ' đứng đầu để Excel không coi là công thức; khi nhập
+    // lại thì bỏ đúng một dấu ' đó. Ô như 'cause (sau ' không phải ký tự công thức) giữ nguyên.
+    private static String withoutFormulaGuard(String cell) {
+        return cell.length() > 1 && cell.charAt(0) == '\'' && FORMULA_START.indexOf(cell.charAt(1)) >= 0
+                ? cell.substring(1) : cell;
     }
 
     private static Map<String, Integer> columnNames() {
@@ -257,6 +269,9 @@ public final class CsvCodec {
         for (String name : List.of("example_translation", "translation", "sentence_translation", "dịch_ví_dụ",
                 "nghĩa_ví_dụ", "dịch_câu", "example_meaning")) {
             names.put(name, TRANSLATION);
+        }
+        for (String name : List.of("uid", "id", "pos", "part_of_speech", "từ_loại", "tags", "tag")) {
+            names.put(name, IGNORED);
         }
         return names;
     }

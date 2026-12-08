@@ -79,6 +79,27 @@ public class CsvCodecTest {
     }
 
     @Test
+    public void parse_adminExportWithUidColumn() throws Exception {
+        List<Row> rows = CsvCodec.parse("﻿term,reading,meaning,example,example_translation,uid\n"
+                + "cat,/kæt/,con mèo,,,T05-0001\n");
+        assertEquals(1, rows.size());
+        assertEquals(List.of("cat", "/kæt/", "con mèo", "", ""), rows.get(0).cells());
+    }
+
+    @Test
+    public void parse_adminFormulaGuardPrefixIsRemovedOnce() throws Exception {
+        List<Row> rows = CsvCodec.parse("term,meaning\n"
+                + "'-ing,'=sum\n"
+                + "'+1,'@home\n"
+                + "''-x,'cause\n"
+                + "\"'\tx\",'\n");
+        assertEquals(List.of("-ing", "", "=sum", "", ""), rows.get(0).cells());
+        assertEquals(List.of("+1", "", "@home", "", ""), rows.get(1).cells());
+        assertEquals(List.of("''-x", "", "'cause", "", ""), rows.get(2).cells());
+        assertEquals(List.of("\tx", "", "'", "", ""), rows.get(3).cells());
+    }
+
+    @Test
     public void parse_singleColumnRowKeptForError() throws Exception {
         assertEquals(List.of("lonely"), CsvCodec.parse("lonely\n").get(0).cells());
     }
