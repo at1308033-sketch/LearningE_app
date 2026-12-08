@@ -1,7 +1,7 @@
 {
   "deck": {
     "code": "T15",
-    "version": 1,
+    "version": 2,
     "name": "Sức khỏe",
     "name_en": "Health",
     "description": "Từ vựng B1 về triệu chứng, khám bệnh và lối sống lành mạnh",
@@ -31,7 +31,7 @@
     {"uid": "T15-0016", "term": "sleep", "reading": "/sliːp/", "pos": "danh từ", "meaning": "giấc ngủ", "example": "Adults need seven to eight hours of sleep.", "example_translation": "Người lớn cần ngủ bảy đến tám tiếng."},
     {"uid": "T15-0017", "term": "vaccine", "reading": "/vækˈsiːn/", "pos": "danh từ", "meaning": "vắc-xin", "example": "The flu vaccine is available every autumn.", "example_translation": "Vắc-xin cúm có sẵn vào mỗi mùa thu."},
     {"uid": "T15-0018", "term": "prevent", "reading": "/prɪˈvent/", "pos": "động từ", "meaning": "ngăn ngừa, phòng tránh", "example": "Washing hands helps prevent many infections.", "example_translation": "Rửa tay giúp phòng ngừa nhiều bệnh truyền nhiễm."},
-    {"uid": "T15-0019", "term": "examine", "reading": "/ɪɡˈzæmɪn/", "pos": "động từ", "meaning": "khám, kiểm tra", "example": "The nurse will examine your blood pressure.", "example_translation": "Y tá sẽ kiểm tra huyết áp cho bạn."},
+    {"uid": "T15-0019", "term": "examine", "reading": "/ɪɡˈzæmɪn/", "pos": "động từ", "meaning": "khám, kiểm tra", "example": "The doctor will examine you in a few minutes.", "example_translation": "Bác sĩ sẽ khám cho bạn trong vài phút nữa."},
     {"uid": "T15-0020", "term": "healthy", "reading": "/ˈhelθi/", "pos": "tính từ", "meaning": "khỏe mạnh, lành mạnh", "example": "Cooking at home is a healthy habit.", "example_translation": "Nấu ăn ở nhà là một thói quen lành mạnh."}
   ]
 }

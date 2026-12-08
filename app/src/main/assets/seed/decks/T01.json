@@ -1,7 +1,7 @@
 {
   "deck": {
     "code": "T01",
-    "version": 2,
+    "version": 3,
     "name": "Gia đình",
     "name_en": "Family",
     "description": "Từ vựng về các thành viên trong gia đình",
@@ -30,8 +30,8 @@
     {"uid": "T01-0015", "term": "baby", "reading": "/ˈbeɪbi/", "pos": "danh từ", "meaning": "em bé", "example": "The baby is sleeping now.", "example_translation": "Em bé đang ngủ."},
     {"uid": "T01-0016", "term": "nephew", "reading": "/ˈnefjuː/", "pos": "danh từ", "meaning": "cháu trai (con anh chị em)", "example": "My nephew starts school next year.", "example_translation": "Cháu trai tôi vào lớp một năm sau."},
     {"uid": "T01-0017", "term": "niece", "reading": "/niːs/", "pos": "danh từ", "meaning": "cháu gái (con anh chị em)", "example": "My niece loves ice cream.", "example_translation": "Cháu gái tôi thích kem."},
-    {"uid": "T01-0018", "term": "grandchild", "reading": "/ˈɡræntʃaɪld/", "pos": "danh từ", "meaning": "cháu (con của con)", "example": "She has three grandchildren.", "example_translation": "Bà ấy có ba đứa cháu."},
-    {"uid": "T01-0019", "term": "relative", "reading": "/ˈrelətɪv/", "pos": "danh từ", "meaning": "họ hàng", "example": "We visit our relatives during Tet.", "example_translation": "Chúng tôi thăm họ hàng dịp Tết."},
+    {"uid": "T01-0018", "term": "grandchild", "reading": "/ˈɡræntʃaɪld/", "pos": "danh từ", "meaning": "cháu (con của con)", "example": "She is their only grandchild.", "example_translation": "Cô ấy là đứa cháu duy nhất của họ."},
+    {"uid": "T01-0019", "term": "relative", "reading": "/ˈrelətɪv/", "pos": "danh từ", "meaning": "họ hàng", "example": "My aunt is my favorite relative.", "example_translation": "Cô tôi là người họ hàng tôi quý nhất."},
     {"uid": "T01-0020", "term": "family", "reading": "/ˈfæməli/", "pos": "danh từ", "meaning": "gia đình", "example": "Family is the most important thing.", "example_translation": "Gia đình là điều quan trọng nhất."}
   ]
 }
