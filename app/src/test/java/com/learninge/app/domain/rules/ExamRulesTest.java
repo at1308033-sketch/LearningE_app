@@ -4,6 +4,9 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 
+import java.util.Arrays;
+import java.util.List;
+
 public class ExamRulesTest {
 
     @Test
@@ -20,6 +23,23 @@ public class ExamRulesTest {
         assertEquals(1, ExamRules.remainingMillis(0, 900, 899_999));
         assertEquals(0, ExamRules.remainingMillis(0, 900, 900_000));
         assertEquals(0, ExamRules.remainingMillis(0, 900, 5_000_000));
+    }
+
+    @Test
+    public void resumeIndex_newAttempt_startsAtFirstQuestion() {
+        assertEquals(0, ExamRules.resumeIndex(Arrays.asList(null, null, null)));
+        assertEquals(0, ExamRules.resumeIndex(List.of()));
+    }
+
+    @Test
+    public void resumeIndex_opensFirstUnansweredQuestion() {
+        assertEquals(2, ExamRules.resumeIndex(Arrays.asList(1, 0, null, 3, null)));
+        assertEquals(0, ExamRules.resumeIndex(Arrays.asList(null, 0, 2)));
+    }
+
+    @Test
+    public void resumeIndex_allAnswered_opensLastQuestionToSubmit() {
+        assertEquals(2, ExamRules.resumeIndex(Arrays.asList(1, 0, 2)));
     }
 
     @Test
