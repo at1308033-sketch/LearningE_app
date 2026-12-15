@@ -5,6 +5,7 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.VisibleForTesting;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
@@ -17,13 +18,15 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class NetworkMonitor {
     private final MutableLiveData<Boolean> online = new MutableLiveData<>();
     private final List<Runnable> onAvailable = new CopyOnWriteArrayList<>();
+    private final ConnectivityManager manager;
+    private final ConnectivityManager.NetworkCallback callback;
     private volatile boolean isOnline;
 
     public NetworkMonitor(Context context) {
-        ConnectivityManager manager = context.getSystemService(ConnectivityManager.class);
+        manager = context.getSystemService(ConnectivityManager.class);
         isOnline = manager.getActiveNetwork() != null;
         online.postValue(isOnline);
-        manager.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
+        callback = new ConnectivityManager.NetworkCallback() {
             @Override
             public void onAvailable(@NonNull Network network) {
                 publish(true);
@@ -33,7 +36,16 @@ public final class NetworkMonitor {
             public void onLost(@NonNull Network network) {
                 publish(false);
             }
-        });
+        };
+        manager.registerDefaultNetworkCallback(callback);
+    }
+
+    /**
+     * Thôi theo dõi. App giữ một bộ suốt đời tiến trình nên chỉ test cần gọi.
+     */
+    @VisibleForTesting
+    public void close() {
+        manager.unregisterNetworkCallback(callback);
     }
 
     public LiveData<Boolean> online() {

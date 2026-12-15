@@ -208,11 +208,12 @@ public class AuthService {
     }
 
     /**
-     * Email của tài khoản còn dữ liệu trên máy, để điền sẵn ở màn đăng nhập; null nếu không có.
+     * Email của tài khoản còn dữ liệu trên máy, để điền sẵn ở màn đăng nhập; null nếu không có hoặc là khách
+     * (email của khách chỉ dùng nội bộ).
      */
     public String lastEmail() {
         User last = accounts.findLast();
-        return last == null ? null : last.email();
+        return last == null || AccountRepository.GUEST_EMAIL.equals(last.email()) ? null : last.email();
     }
 
     /**

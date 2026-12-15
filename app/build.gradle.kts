@@ -27,9 +27,6 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Công cụ cho dev (nút Nhập CSV ở Bộ của tôi): tắt với người dùng, bật bằng learninge.devTools=true
-        // trong local.properties.
-        buildConfigField("boolean", "DEV_TOOLS", setting("learninge.devTools", "false"))
     }
 
     signingConfigs {

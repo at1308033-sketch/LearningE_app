@@ -119,6 +119,7 @@ public class MeFragment extends BaseFragment {
         binding.chipMeLevelB1.setOnClickListener(v -> changeLevel("B1"));
         binding.chipMeGoal5.setOnClickListener(v -> changeGoal(5));
         binding.chipMeGoal10.setOnClickListener(v -> changeGoal(10));
+        binding.chipMeGoal15.setOnClickListener(v -> changeGoal(15));
         binding.chipMeGoal20.setOnClickListener(v -> changeGoal(20));
         binding.switchMeReminder.setOnCheckedChangeListener((button, checked) -> {
             if (renderingReminder || !settingsLoaded) {
@@ -358,6 +359,7 @@ public class MeFragment extends BaseFragment {
         binding.chipMeLevelB1.setEnabled(enabled);
         binding.chipMeGoal5.setEnabled(enabled);
         binding.chipMeGoal10.setEnabled(enabled);
+        binding.chipMeGoal15.setEnabled(enabled);
         binding.chipMeGoal20.setEnabled(enabled);
         binding.switchMeReminder.setEnabled(enabled);
         binding.rowMeReminderTime.setEnabled(enabled);
@@ -366,6 +368,7 @@ public class MeFragment extends BaseFragment {
         binding.chipMeLevelB1.setAlpha(alpha);
         binding.chipMeGoal5.setAlpha(alpha);
         binding.chipMeGoal10.setAlpha(alpha);
+        binding.chipMeGoal15.setAlpha(alpha);
         binding.chipMeGoal20.setAlpha(alpha);
         binding.switchMeReminder.setAlpha(alpha);
         binding.rowMeReminderTime.setAlpha(alpha);
@@ -380,6 +383,7 @@ public class MeFragment extends BaseFragment {
     private void renderGoal() {
         binding.chipMeGoal5.setChecked(dailyGoal == 5);
         binding.chipMeGoal10.setChecked(dailyGoal == 10);
+        binding.chipMeGoal15.setChecked(dailyGoal == 15);
         binding.chipMeGoal20.setChecked(dailyGoal == 20);
     }
 

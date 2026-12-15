@@ -1,6 +1,7 @@
 package com.learninge.app.domain;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -50,5 +51,13 @@ public class AuthSessionsTest {
     public void revoke_otherErrors_areReported() {
         error = ErrorCode.NETWORK_OFFLINE;
         assertEquals(ErrorCode.NETWORK_OFFLINE, service.revokeSession(9).error);
+    }
+
+    @Test
+    public void lastEmail_isAccountEmailButNeverGuestEmail() {
+        assertEquals("u1@learninge.test", service.lastEmail());
+        app.sql("DELETE FROM users");
+        service.enterGuestMode();
+        assertNull(service.lastEmail());
     }
 }
