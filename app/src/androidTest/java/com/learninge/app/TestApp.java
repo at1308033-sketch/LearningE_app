@@ -36,6 +36,8 @@ public final class TestApp {
     public void close() {
         services.sessionStore().signOut();
         services.database().close();
+        // Android chỉ cho mỗi tiến trình khoảng 100 bộ theo dõi mạng, mà mỗi test tạo một bộ Service.
+        services.networkMonitor().close();
     }
 
     public void user(long id) {

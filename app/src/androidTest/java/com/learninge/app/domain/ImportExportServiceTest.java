@@ -105,8 +105,15 @@ public class ImportExportServiceTest {
     }
 
     @Test
-    public void preview_wrongHeaderOrEncoding_isFormatError() throws Exception {
-        assertEquals(ErrorCode.FILE_FORMAT, service.preview("f.csv", "a,b\n").error);
+    public void preview_withoutHeader_readsFirstLineAsWord() {
+        ImportPreview preview = service.preview("f.csv", "cat,con mèo\n").value;
+        assertEquals("cat", preview.words().get(0).term());
+        assertEquals("con mèo", preview.words().get(0).meaning());
+    }
+
+    @Test
+    public void preview_emptyFileOrWrongEncoding_isFormatError() throws Exception {
+        assertEquals(ErrorCode.FILE_FORMAT, service.preview("f.csv", "\n\n").error);
         File file = file("bad.csv");
         Files.write(file.toPath(), new byte[]{(byte) 0xC3, (byte) 0x28});
         assertEquals(ErrorCode.FILE_FORMAT, service.preview(Uri.fromFile(file)).error);
