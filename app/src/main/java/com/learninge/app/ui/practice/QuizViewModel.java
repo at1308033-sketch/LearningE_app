@@ -47,11 +47,12 @@ public class QuizViewModel extends BaseViewModel {
      * @param prompt văn bản chính của câu hỏi (đã chọn theo dạng câu)
      * @param clue   dòng gợi ý dưới văn bản chính (phiên âm, nghĩa, độ dài từ), null nếu không có
      * @param hint   lời dặn của dạng câu, luôn có
+     * @param ttsLocale giọng đọc của từ, null nếu không rõ ngôn ngữ
      */
     record State(QuizQuestionType type, String prompt, String clue, String term, String reading, String example,
                  String exampleTranslation, List<String> options, List<String> tokens, String hint,
                  int index, int total, Integer selectedIndex, boolean answered, boolean correct,
-                 String correctAnswer, String userAnswer) {
+                 String correctAnswer, String userAnswer, String ttsLocale) {
     }
 
     record Finished(long attemptId, int correct, int total, String deckName) {
@@ -63,6 +64,7 @@ public class QuizViewModel extends BaseViewModel {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final List<QuizAnswerInput> recordedAnswers = new ArrayList<>();
     private final Map<Long, QuizGenerator.Candidate> candidates = new HashMap<>();
+    private Map<Long, String> ttsLocales = Map.of();
 
     private List<QuizGenerator.Question> questions;
     private int current;
@@ -113,6 +115,7 @@ public class QuizViewModel extends BaseViewModel {
             String deckKey = String.valueOf(deckId);
             List<QuizGenerator.Candidate> pool = new ArrayList<>(result.value.size());
             candidates.clear();
+            ttsLocales = services.deckService().ttsLocales(result.value);
             for (WordItem item : result.value) {
                 QuizGenerator.Candidate candidate = new QuizGenerator.Candidate(
                         item.word().id(), item.word().term(), item.word().reading(), item.word().meaning(),
@@ -287,7 +290,7 @@ public class QuizViewModel extends BaseViewModel {
                 exampleTranslation,
                 question.options(), question.tokens(), getApplication().getString(hint), current, questions.size(),
                 selectedIndex,
-                isAnswered, isCorrect, question.answer(), userAnswer);
+                isAnswered, isCorrect, question.answer(), userAnswer, ttsLocales.get(question.wordId()));
     }
 
     // Nghĩa của từ cần điền và số chữ cái của nó, để người học không phải đoán mò.

@@ -575,6 +575,7 @@
     <string name="me_goal_label">Mục tiêu ngày</string>
     <string name="me_goal_5">5 từ</string>
     <string name="me_goal_10">10 từ</string>
+    <string name="me_goal_15">15 từ</string>
     <string name="me_goal_20">20 từ</string>
     <string name="me_reminder_label">Nhắc học</string>
     <string name="me_reminder_hint">Nhận thông báo nhắc học mỗi ngày</string>
