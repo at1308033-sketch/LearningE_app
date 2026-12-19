@@ -143,8 +143,8 @@ public class AuthRemote {
         return result.isOk() ? Result.ok(null) : Result.errorOf(result);
     }
 
-    /** ChangePassword: đổi mật khẩu, trả token mới. */
-    public Result<Void> changePassword(String current, String newPassword) {
+    /** ChangePassword: đổi mật khẩu. Server thu hồi mọi token cũ, kể cả của máy này, và trả token mới. */
+    public Result<RemoteToken> changePassword(String current, String newPassword) {
         ChangePasswordRequest request = ChangePasswordRequest.newBuilder()
                 .setCurrentPassword(current)
                 .setNewPassword(newPassword)
@@ -153,7 +153,8 @@ public class AuthRemote {
         Result<ChangePasswordResponse> result = client.call(Rpc.CHANGE_PASSWORD,
                 AuthServiceGrpc::newBlockingStub, stub -> stub.changePassword(request));
         if (!result.isOk()) return Result.errorOf(result);
-        return Result.ok(null);
+        if (result.value.getToken().isEmpty()) return Result.error(ErrorCode.BAD_RESPONSE);
+        return Result.ok(new RemoteToken(result.value.getToken(), result.value.getExpiresAtMs()));
     }
 
     /** GetResetQuestion: lấy câu hỏi bảo mật theo email. */
