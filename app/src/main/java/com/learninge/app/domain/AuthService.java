@@ -11,6 +11,7 @@ import com.learninge.app.data.model.User;
 import com.learninge.app.data.remote.AuthRemote;
 import com.learninge.app.data.remote.RemoteProfile;
 import com.learninge.app.data.remote.RemoteSession;
+import com.learninge.app.data.remote.RemoteToken;
 import com.learninge.app.data.remote.TokenStore;
 import com.learninge.app.data.remote.VerificationEmail;
 import com.learninge.app.data.repo.AccountRepository;
@@ -296,7 +297,13 @@ public class AuthService {
             return Result.error(ErrorCode.VALIDATION, "CURRENT_PASSWORD");
         if (!AccountRules.isPassword(newPassword))
             return Result.error(ErrorCode.VALIDATION, AccountRules.Field.PASSWORD.name());
-        return remote.get().changePassword(current, newPassword);
+        Result<RemoteToken> result = remote.get().changePassword(current, newPassword);
+        if (!result.isOk()) {
+            return Result.errorOf(result);
+        }
+        // Token cũ đã bị thu hồi: không lưu token mới thì lần gọi server kế tiếp sẽ đăng xuất người dùng.
+        tokens.save(result.value.token(), result.value.expiresAtMillis());
+        return Result.ok(null);
     }
 
     /** GetResetQuestion: lấy câu hỏi bảo mật theo email (màn quên mật khẩu). */
@@ -321,11 +328,12 @@ public class AuthService {
     }
 
     /**
-     * Email của tài khoản còn dữ liệu trên máy, để điền sẵn ở màn đăng nhập; null nếu không có.
+     * Email của tài khoản còn dữ liệu trên máy, để điền sẵn ở màn đăng nhập; null nếu không có hoặc là khách
+     * (email của khách chỉ dùng nội bộ).
      */
     public String lastEmail() {
         User last = accounts.findLast();
-        return last == null ? null : last.email();
+        return last == null || AccountRepository.GUEST_EMAIL.equals(last.email()) ? null : last.email();
     }
 
     /**

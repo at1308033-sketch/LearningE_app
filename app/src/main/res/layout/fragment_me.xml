@@ -258,11 +258,11 @@
                         android:textAppearance="@style/TextAppearance.LearningE.Caption"
                         android:textColor="@color/on_surface_variant" />
 
-                    <LinearLayout
+                    <com.google.android.material.chip.ChipGroup
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_2"
-                        android:orientation="horizontal">
+                        app:chipSpacingHorizontal="@dimen/space_2">
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip_me_goal_5"
@@ -277,19 +277,25 @@
                             style="@style/Widget.LearningE.FilterChip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_2"
                             android:checkable="true"
                             android:text="@string/me_goal_10" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chip_me_goal_15"
+                            style="@style/Widget.LearningE.FilterChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checkable="true"
+                            android:text="@string/me_goal_15" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip_me_goal_20"
                             style="@style/Widget.LearningE.FilterChip"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_2"
                             android:checkable="true"
                             android:text="@string/me_goal_20" />
-                    </LinearLayout>
+                    </com.google.android.material.chip.ChipGroup>
 
                     <LinearLayout
                         android:layout_width="match_parent"

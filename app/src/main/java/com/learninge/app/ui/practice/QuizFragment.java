@@ -56,6 +56,7 @@ public class QuizFragment extends BaseFragment {
         QuizFragmentArgs args = QuizFragmentArgs.fromBundle(requireArguments());
         QuizViewModel viewModel = new ViewModelProvider(this).get(QuizViewModel.class);
         tts = new TtsHelper(requireContext(), this);
+        padStatusBar(binding.headerQuiz);
 
         binding.btnQuizClose.setOnClickListener(v -> confirmExit());
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
@@ -131,18 +132,18 @@ public class QuizFragment extends BaseFragment {
 
         boolean showSpeak = listen || type == QuizQuestionType.MCQ_TERM_MEANING;
         binding.btnQuizSpeak.setVisibility(showSpeak ? View.VISIBLE : View.GONE);
-        binding.btnQuizSpeak.setOnClickListener(v -> speak(state.term()));
+        binding.btnQuizSpeak.setOnClickListener(v -> speak(state));
 
         // Nghe chọn từ: tự phát âm một lần cho mỗi câu, không phát lại sau khi đã trả lời.
         if (listen && !state.answered() && lastSpokenIndex != state.index()) {
             lastSpokenIndex = state.index();
-            speak(state.term());
+            speak(state);
         }
     }
 
-    private void speak(String term) {
-        if (term != null && !term.isBlank()) {
-            tts.speak(term, "en", () -> { });
+    private void speak(QuizViewModel.State state) {
+        if (state.ttsLocale() != null && state.term() != null && !state.term().isBlank()) {
+            tts.speak(state.term(), state.ttsLocale(), () -> { });
         }
     }
 

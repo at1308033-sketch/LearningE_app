@@ -10,6 +10,7 @@ import com.learninge.app.core.ErrorCode;
 import com.learninge.app.core.Result;
 import com.learninge.app.data.model.ExamQuestion;
 import com.learninge.app.data.model.ExamSession;
+import com.learninge.app.domain.rules.ExamRules;
 import com.learninge.app.ui.common.BaseViewModel;
 
 import java.util.ArrayList;
@@ -20,7 +21,14 @@ import java.util.List;
  */
 public class ExamViewModel extends BaseViewModel {
 
-    record State(ExamSession session, int index, ErrorCode error) {
+    /**
+     * @param isRestored lượt làm dở vừa được mở lại và đã có câu chọn hoặc đánh dấu
+     */
+    record State(ExamSession session, int index, ErrorCode error, boolean isRestored) {
+
+        State(ExamSession session, int index, ErrorCode error) {
+            this(session, index, error, false);
+        }
 
         ExamQuestion question() {
             return session.questions().get(index);
@@ -57,8 +65,10 @@ public class ExamViewModel extends BaseViewModel {
             Result<ExamSession> session = services.examService().startOrResume(testCode);
             if (session.error == ErrorCode.TIME_UP) {
                 onTimeUp(session);
+            } else if (session.value == null) {
+                state.postValue(new State(null, 0, session.error));
             } else {
-                state.postValue(new State(session.value, 0, session.error));
+                state.postValue(opened(session.value));
             }
         });
     }
@@ -108,6 +118,16 @@ public class ExamViewModel extends BaseViewModel {
                 state.postValue(new State(current.session(), current.index(), result.error));
             }
         });
+    }
+
+    // Làm tiếp thì mở câu đầu tiên chưa làm, không quay về câu 1 như lượt mới.
+    private static State opened(ExamSession session) {
+        List<Integer> selected = new ArrayList<>();
+        for (ExamQuestion question : session.questions()) {
+            selected.add(question.selectedIndex());
+        }
+        boolean isRestored = session.answered() > 0 || session.flagged() > 0;
+        return new State(session, ExamRules.resumeIndex(selected), null, isRestored);
     }
 
     // Hiện lựa chọn ngay rồi mới ghi xuống CSDL.

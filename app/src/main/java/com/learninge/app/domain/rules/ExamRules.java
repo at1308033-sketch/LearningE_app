@@ -1,5 +1,7 @@
 package com.learninge.app.domain.rules;
 
+import java.util.List;
+
 /**
  * Tính giờ và chấm điểm thi thử. Java thuần.
  */
@@ -13,6 +15,20 @@ public final class ExamRules {
      */
     public static int score(int correct, int total) {
         return total == 0 ? 0 : (int) Math.round(correct * 100.0 / total);
+    }
+
+    /**
+     * Câu mở ra khi làm tiếp: câu đầu tiên chưa chọn; làm hết rồi thì câu cuối để nộp.
+     *
+     * @param selected đáp án đã chọn theo thứ tự câu, null = chưa chọn
+     */
+    public static int resumeIndex(List<Integer> selected) {
+        for (int i = 0; i < selected.size(); i++) {
+            if (selected.get(i) == null) {
+                return i;
+            }
+        }
+        return Math.max(0, selected.size() - 1);
     }
 
     /**

@@ -11,6 +11,7 @@ import com.learninge.app.data.dao.SettingsDao;
 import com.learninge.app.data.dao.WordDao;
 import com.learninge.app.data.model.Deck;
 import com.learninge.app.data.model.DeckSummary;
+import com.learninge.app.data.model.Language;
 import com.learninge.app.data.model.Settings;
 import com.learninge.app.data.model.WordDetail;
 import com.learninge.app.data.model.WordItem;
@@ -20,7 +21,9 @@ import com.learninge.app.domain.rules.TopicStars;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -231,6 +234,28 @@ public class DeckService {
         } catch (SQLException failed) {
             return Result.error(ErrorCode.DB, failed.getMessage());
         }
+    }
+
+    /**
+     * Giọng đọc của từng từ (id từ → mã giọng), theo ngôn ngữ của bộ chứa từ đó vì "Yêu thích" trộn nhiều bộ.
+     * Từ thiếu ngôn ngữ thì không có trong kết quả. Gọi trên {@code dbRead}.
+     */
+    public Map<Long, String> ttsLocales(List<WordItem> items) {
+        Map<Long, String> byDeck = new HashMap<>();
+        Map<Long, String> result = new HashMap<>();
+        for (WordItem item : items) {
+            String locale = byDeck.computeIfAbsent(item.word().deckId(), this::ttsLocaleOf);
+            if (locale != null) {
+                result.put(item.word().id(), locale);
+            }
+        }
+        return result;
+    }
+
+    private String ttsLocaleOf(long deckId) {
+        Result<DeckSummary> deck = getDeck(deckId);
+        Language language = deck.isOk() ? languages.get(deck.value.deck().languageCode()) : null;
+        return language == null ? null : language.ttsLocale();
     }
 
     /**

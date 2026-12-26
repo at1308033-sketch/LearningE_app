@@ -35,6 +35,7 @@ public class ExamFragment extends BaseFragment {
     private static final long LAST_ANNOUNCE_SECONDS = 60;
 
     private CountDownTimer timer;
+    private boolean hasShownRestore;
 
     public ExamFragment() {
         super(R.layout.fragment_exam);
@@ -43,6 +44,8 @@ public class ExamFragment extends BaseFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         FragmentExamBinding binding = FragmentExamBinding.bind(view);
+        // Xoay màn hình thì không báo lại.
+        hasShownRestore = hasShownRestore || savedInstanceState != null;
         padStatusBar(binding.headerExam);
         ExamViewModel viewModel = new ViewModelProvider(this).get(ExamViewModel.class);
         binding.btnExamClose.setOnClickListener(v -> confirmExit());
@@ -85,6 +88,11 @@ public class ExamFragment extends BaseFragment {
             startTimer(binding, viewModel);
         }
         ExamSession session = state.session();
+        if (state.isRestored() && !hasShownRestore) {
+            hasShownRestore = true;
+            Snackbar.make(binding.getRoot(), getString(R.string.exam_restored, session.answered(), session.flagged()),
+                    Snackbar.LENGTH_LONG).show();
+        }
         ExamQuestion question = state.question();
         int total = session.questions().size();
         binding.tvExamTitle.setText(session.attempt().test().title());
