@@ -39,7 +39,7 @@ final class GrpcErrorMapper {
                         ErrorCode.INVALID_SECURITY_ANSWER);
             case PERMISSION_DENIED:
                 return oneOf(reason, ErrorCode.SERVER_UNAVAILABLE, ErrorCode.INVALID_CREDENTIALS,
-                        ErrorCode.ACCOUNT_DELETED, ErrorCode.GOOGLE_TOKEN_INVALID);
+                        ErrorCode.ACCOUNT_DELETED, ErrorCode.GOOGLE_TOKEN_INVALID, ErrorCode.TURNSTILE_FAILED);
             case ALREADY_EXISTS:
                 return oneOf(reason, ErrorCode.DUPLICATE, ErrorCode.EMAIL_TAKEN, ErrorCode.NICKNAME_TAKEN);
             case RESOURCE_EXHAUSTED:

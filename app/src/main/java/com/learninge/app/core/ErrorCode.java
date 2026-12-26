@@ -46,5 +46,9 @@ public enum ErrorCode {
     VERIFICATION_CODE_EXPIRED,
     GOOGLE_TOKEN_INVALID,
     /** Máy chủ chưa cấu hình đăng nhập Google. */
-    GOOGLE_SIGN_IN_DISABLED
+    GOOGLE_SIGN_IN_DISABLED,
+
+    // Chống bot khi đăng ký
+    /** Token Cloudflare Turnstile thiếu, hết hạn hoặc bị từ chối: cần lấy token mới. */
+    TURNSTILE_FAILED
 }

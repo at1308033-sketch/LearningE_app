@@ -89,6 +89,13 @@ public class GrpcErrorMapperTest {
                 map(Status.FAILED_PRECONDITION, "error-code", "GOOGLE_TOKEN_INVALID"));
     }
 
+    @Test
+    public void turnstileFailed() {
+        assertEquals(ErrorCode.TURNSTILE_FAILED, map(Status.PERMISSION_DENIED, "error-code", "TURNSTILE_FAILED"));
+        // Mã chỉ được nhận đúng với mã gRPC của nó.
+        assertEquals(ErrorCode.VALIDATION, map(Status.INVALID_ARGUMENT, "error-code", "TURNSTILE_FAILED"));
+    }
+
     private static ErrorCode map(Status status, String... trailers) {
         return GrpcErrorMapper.toResult(failure(status, trailers)).error;
     }

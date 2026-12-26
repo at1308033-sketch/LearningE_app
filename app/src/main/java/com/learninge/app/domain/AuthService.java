@@ -52,14 +52,15 @@ public class AuthService {
     }
 
     /**
-     * {@code detail} của lỗi VALIDATION là các trường sai, vd "EMAIL,PASSWORD".
+     * {@code detail} của lỗi VALIDATION là các trường sai, vd "EMAIL,PASSWORD". {@code turnstileToken} là token
+     * Cloudflare Turnstile (rỗng khi không bật); máy chủ từ chối thì trả TURNSTILE_FAILED.
      */
-    public Result<User> register(RegisterForm form) {
+    public Result<User> register(RegisterForm form, String turnstileToken) {
         Set<AccountRules.Field> errors = AccountRules.checkRegister(form);
         if (!errors.isEmpty()) {
             return invalid(errors);
         }
-        Result<User> user = complete(remote.get().register(form));
+        Result<User> user = complete(remote.get().register(form, turnstileToken));
         if (user.isOk() && session.needsEmailVerification()) {
             // Máy chủ đã gửi mã khi đăng ký.
             session.setResendAvailableAt(

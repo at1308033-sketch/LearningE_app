@@ -31,6 +31,7 @@ message RegisterRequest {
   int32 security_question_id = 5;   // 1..5
   string security_answer = 6;
   string device_name = 7;           // "" = không có
+  string turnstile_token = 8;       // token Cloudflare Turnstile; server có TURNSTILE_SECRET thì bắt buộc
 }
 message LoginRequest {
   string email = 1;

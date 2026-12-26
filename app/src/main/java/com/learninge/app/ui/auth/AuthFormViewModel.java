@@ -22,6 +22,8 @@ public class AuthFormViewModel extends BaseViewModel {
     private final MutableLiveData<String> lastEmail = new MutableLiveData<>();
     private final MutableLiveData<Integer> switchWarning = new MutableLiveData<>();
     private final MutableLiveData<AuthFormState> state = new MutableLiveData<>(AuthFormState.IDLE);
+    /** Token Cloudflare Turnstile đang có ở màn Đăng ký; null = chưa có hoặc đã dùng. */
+    private final MutableLiveData<String> turnstileToken = new MutableLiveData<>();
     /** Lần đăng nhập đang chờ người dùng đồng ý mất thay đổi chưa đồng bộ; null = không chờ. */
     private Supplier<Result<User>> pendingSwitch;
 
@@ -107,8 +109,27 @@ public class AuthFormViewModel extends BaseViewModel {
         }
     }
 
-    void register(RegisterForm form) {
-        submit(() -> services.authService().register(form));
+    LiveData<String> turnstileToken() {
+        return turnstileToken;
+    }
+
+    /** Widget cấp token mới, hoặc {@code null} khi token cũ hết hiệu lực. */
+    void setTurnstileToken(String token) {
+        turnstileToken.setValue(token);
+    }
+
+    /**
+     * {@code isTurnstileEnabled}: bản build bật Turnstile, khi đó gửi kèm token hiện có.
+     */
+    void register(RegisterForm form, boolean isTurnstileEnabled) {
+        if (isLoading()) {
+            return;
+        }
+        String token = TurnstileRules.tokenToSend(isTurnstileEnabled, turnstileToken.getValue());
+        submit(() -> services.authService().register(form, token));
+        // Token chỉ dùng được một lần: gửi đi là bỏ, lỗi thì màn hình reset widget để lấy token mới. Bỏ sau
+        // submit để màn hình đã thấy trạng thái đang gửi.
+        turnstileToken.setValue(null);
     }
 
     private void submit(Supplier<Result<User>> request) {

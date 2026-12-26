@@ -62,6 +62,10 @@ android {
             // Web OAuth client ID của máy chủ (aud của ID token Google). Rỗng thì ẩn nút "Đăng nhập với Google".
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID",
                 "\"${setting("learninge.googleWebClientId", "")}\"")
+            // Cloudflare Turnstile ở màn Đăng ký: site key của widget và tên miền (vd learninge.example.com) đã khai
+            // báo trong danh sách hostname của widget. Thiếu một trong hai thì không hiện widget.
+            buildConfigField("String", "TURNSTILE_SITE_KEY", "\"${setting("learninge.turnstileSiteKey", "")}\"")
+            buildConfigField("String", "TURNSTILE_HOST", "\"${setting("learninge.turnstileHost", "")}\"")
         }
         release {
             signingConfig = signingConfigs.getByName("release")
@@ -74,6 +78,8 @@ android {
             buildConfigField("String", "GRPC_LAN_HOSTS", "\"\"")
             buildConfigField("String", "GOOGLE_WEB_CLIENT_ID",
                 "\"${setting("learninge.googleWebClientId", "")}\"")
+            buildConfigField("String", "TURNSTILE_SITE_KEY", "\"${setting("learninge.turnstileSiteKey", "")}\"")
+            buildConfigField("String", "TURNSTILE_HOST", "\"${setting("learninge.turnstileHost", "")}\"")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

@@ -70,6 +70,8 @@ public final class ErrorMessages {
                 return R.string.error_google_token_invalid;
             case GOOGLE_SIGN_IN_DISABLED:
                 return R.string.error_google_sign_in_disabled;
+            case TURNSTILE_FAILED:
+                return R.string.error_turnstile_failed;
             default:
                 return R.string.error_generic;
         }

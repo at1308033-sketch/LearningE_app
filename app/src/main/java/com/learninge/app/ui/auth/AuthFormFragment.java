@@ -93,9 +93,16 @@ abstract class AuthFormFragment extends BaseFragment {
         field.setError(hasError ? getString(message) : null);
     }
 
+    /**
+     * Màn hình có điều kiện riêng để bấm gửi (vd Đăng ký chờ token Turnstile). Mặc định luôn được.
+     */
+    boolean canSubmit() {
+        return true;
+    }
+
     void renderForm(AuthFormState state, MaterialButton submit, @StringRes int label, FeedbackBannerView banner) {
         stopLockTimer();
-        submit.setEnabled(!state.isLoading());
+        submit.setEnabled(!state.isLoading() && canSubmit());
         boolean canRetry = isNetworkError(state.error());
         submit.setText(state.isLoading() ? R.string.common_sending : canRetry ? R.string.common_retry : label);
         submit.setIconResource(canRetry ? R.drawable.ic_refresh : 0);
@@ -145,7 +152,7 @@ abstract class AuthFormFragment extends BaseFragment {
 
             @Override
             public void onFinish() {
-                submit.setEnabled(true);
+                submit.setEnabled(canSubmit());
                 submit.setText(label);
             }
         }.start();

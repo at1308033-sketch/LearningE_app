@@ -17,3 +17,8 @@
 -keep class androidx.credentials.playservices.** {
   *;
 }
+
+# Trang Turnstile gọi các hàm @JavascriptInterface của cầu nối bằng tên.
+-keepclassmembers class com.learninge.app.ui.auth.TurnstileView$Bridge {
+  @android.webkit.JavascriptInterface <methods>;
+}

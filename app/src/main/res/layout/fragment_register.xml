@@ -251,6 +251,42 @@
                         android:maxLength="50" />
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <!-- Cloudflare Turnstile chống bot (ẩn khi bản build chưa có site key và tên miền) -->
+                <LinearLayout
+                    android:id="@+id/ll_turnstile"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_3"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tv_turnstile_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="@dimen/space_2"
+                        android:accessibilityLiveRegion="polite"
+                        android:text="@string/turnstile_waiting"
+                        android:textAppearance="@style/TextAppearance.LearningE.Caption"
+                        android:textColor="@color/on_surface_variant" />
+
+                    <com.learninge.app.ui.auth.TurnstileView
+                        android:id="@+id/turnstile_register"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="65dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_turnstile_retry"
+                        style="@style/Widget.LearningE.Button.Text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:text="@string/turnstile_retry"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_refresh" />
+                </LinearLayout>
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_register"
                     style="@style/Widget.LearningE.Button.Large"

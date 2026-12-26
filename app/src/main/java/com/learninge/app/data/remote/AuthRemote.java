@@ -47,9 +47,9 @@ public class AuthRemote {
     }
 
     /**
-     * RPC Register.
+     * RPC Register. {@code turnstileToken} là token Cloudflare Turnstile, rỗng khi bản build không bật Turnstile.
      */
-    public Result<RemoteSession> register(RegisterForm form) {
+    public Result<RemoteSession> register(RegisterForm form, String turnstileToken) {
         RegisterRequest request = RegisterRequest.newBuilder()
                 .setEmail(AccountRules.normalizeEmail(form.email()))
                 .setNickname(form.nickname())
@@ -58,6 +58,7 @@ public class AuthRemote {
                 .setSecurityQuestionId(form.questionId())
                 .setSecurityAnswer(form.answer().strip())
                 .setDeviceName(deviceName)
+                .setTurnstileToken(turnstileToken == null ? "" : turnstileToken)
                 .build();
         return toSession(client.call(Rpc.REGISTER, AuthServiceGrpc::newBlockingStub, stub -> stub.register(request)));
     }

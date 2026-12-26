@@ -625,6 +625,13 @@
     <string name="error_invalid_verification_code">Mã xác thực không đúng</string>
     <string name="error_verification_code_expired">Mã đã hết hạn. Bấm Gửi lại mã để nhận mã mới.</string>
 
+    <!-- Chống bot khi đăng ký (Cloudflare Turnstile) -->
+    <string name="turnstile_waiting">Đang xác minh, đợi một chút rồi bấm Đăng ký</string>
+    <string name="turnstile_done">Đã xác minh</string>
+    <string name="turnstile_failed">Xác minh không thành công hoặc đã hết hạn</string>
+    <string name="turnstile_retry">Thử lại</string>
+    <string name="error_turnstile_failed">Không xác minh được bạn là người thật, hãy thử lại</string>
+
     <!-- Xóa tài khoản chỉ có Google -->
     <string name="me_delete_google_message">Toàn bộ dữ liệu học trên máy và trên máy chủ sẽ bị xóa vĩnh viễn. Chọn lại tài khoản Google của bạn để xác nhận.</string>
     <string name="me_delete_google_confirm">Xác nhận bằng Google</string>
