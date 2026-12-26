@@ -11,3 +11,9 @@
 # Tham số điều hướng kiểu enum được nạp theo tên lớp ghi trong nav_main.xml.
 -keepnames enum com.learninge.app.ui.study.StudySource
 -keepnames enum com.learninge.app.data.model.ActivityType
+
+# Credential Manager nạp lớp Play Services bằng phản chiếu (theo hướng dẫn của Credential Manager).
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** {
+  *;
+}

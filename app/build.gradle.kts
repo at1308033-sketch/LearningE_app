@@ -59,6 +59,9 @@ android {
             buildConfigField("int", "GRPC_PORT", setting("learninge.grpcPort", "50051"))
             buildConfigField("boolean", "GRPC_TLS", setting("learninge.grpcTls", "false"))
             buildConfigField("String", "GRPC_LAN_HOSTS", "\"${setting("learninge.grpcLanHosts", "")}\"")
+            // Web OAuth client ID của máy chủ (aud của ID token Google). Rỗng thì ẩn nút "Đăng nhập với Google".
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID",
+                "\"${setting("learninge.googleWebClientId", "")}\"")
         }
         release {
             signingConfig = signingConfigs.getByName("release")
@@ -69,6 +72,8 @@ android {
             // Bản release luôn dùng TLS, không có cách tắt.
             buildConfigField("boolean", "GRPC_TLS", "true")
             buildConfigField("String", "GRPC_LAN_HOSTS", "\"\"")
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID",
+                "\"${setting("learninge.googleWebClientId", "")}\"")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -101,6 +106,10 @@ dependencies {
     implementation(libs.androidx.navigation.ui)
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.gridlayout)
+    // Đăng nhập với Google qua Credential Manager.
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
 
     implementation(libs.grpc.okhttp)
     implementation(libs.grpc.protobuf.lite)
