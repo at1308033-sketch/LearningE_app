@@ -9,6 +9,7 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.learninge.app.R;
 import com.learninge.app.core.ErrorCode;
 import com.learninge.app.databinding.FragmentRegisterBinding;
@@ -39,6 +40,22 @@ public class RegisterFragment extends AuthFormFragment {
         services().networkMonitor().online().observe(getViewLifecycleOwner(), viewModel::onNetworkChanged);
         binding.toolbarRegister.setNavigationOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
         binding.btnRegister.setOnClickListener(v -> viewModel.register(form(binding, questions)));
+        setUpGoogleButton(binding.btnGoogle, binding.llGoogleDivider, viewModel);
+        viewModel.switchWarning().observe(getViewLifecycleOwner(), lost -> confirmSwitch(viewModel, lost));
+    }
+
+    // Đăng nhập Google từ màn Đăng ký cũng hỏi trước khi mất thay đổi chưa đồng bộ của tài khoản khác.
+    private void confirmSwitch(AuthFormViewModel viewModel, Integer lost) {
+        if (lost == null) {
+            return;
+        }
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.login_switch_title)
+                .setMessage(getResources().getQuantityString(R.plurals.login_switch_message, lost, lost))
+                .setNegativeButton(R.string.login_switch_stay, (dialog, which) -> viewModel.cancelSwitch())
+                .setPositiveButton(R.string.login_switch_continue, (dialog, which) -> viewModel.continueSwitch())
+                .setCancelable(false)
+                .show();
     }
 
     private static RegisterForm form(FragmentRegisterBinding binding, String[] questions) {
@@ -49,13 +66,19 @@ public class RegisterFragment extends AuthFormFragment {
     }
 
     private void render(FragmentRegisterBinding binding, AuthFormState state) {
+        if (state.isDone() && state.needsVerification()) {
+            // Máy chủ đã gửi mã khi đăng ký: nhập mã trước, xong mới tới màn Thiết lập.
+            openVerifyEmail(true);
+            return;
+        }
         if (state.isDone()) {
-            // Sau đăng ký → màn Thiết lập lần đầu, không vào MainActivity trực tiếp
+            // Sau đăng ký (kể cả bằng Google) → màn Thiết lập lần đầu, không vào MainActivity trực tiếp
             NavHostFragment.findNavController(this)
                     .navigate(RegisterFragmentDirections.actionRegisterToSetup());
             return;
         }
         renderForm(state, binding.btnRegister, R.string.register_submit, binding.bannerRegister);
+        binding.btnGoogle.setEnabled(!state.isLoading());
         setFieldsEnabled(!state.isLoading(), binding.tilDisplayName, binding.tilEmail, binding.tilNickname,
                 binding.tilPassword, binding.tilConfirm, binding.tilQuestion, binding.tilAnswer);
         Set<Field> errors = state.fieldErrors();
