@@ -1,16 +1,11 @@
 package com.learninge.app.data.db;
 
-import android.content.ContentValues;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
-
-import com.learninge.app.data.db.DbContract.ContentVersion;
-import com.learninge.app.data.db.DbContract.Decks;
-import com.learninge.app.data.db.DbContract.ExamQuestions;
-import com.learninge.app.data.db.DbContract.ExamTests;
-import com.learninge.app.data.db.DbContract.Languages;
-import com.learninge.app.data.db.DbContract.Sync;
-import com.learninge.app.data.db.DbContract.Words;
+import com.learninge.app.data.entity.ContentVersionEntity;
+import com.learninge.app.data.entity.DeckEntity;
+import com.learninge.app.data.entity.ExamQuestionEntity;
+import com.learninge.app.data.entity.ExamTestEntity;
+import com.learninge.app.data.entity.LanguageEntity;
+import com.learninge.app.data.entity.WordEntity;
 import com.learninge.app.data.io.SeedContent.SeedDeck;
 import com.learninge.app.data.io.SeedContent.SeedExam;
 import com.learninge.app.data.io.SeedContent.SeedLanguage;
@@ -27,166 +22,158 @@ import java.util.List;
  * giao dịch.
  */
 public final class ContentWriter {
-    private final SQLiteDatabase db;
+    private final AppDatabase database;
     private final Clock clock;
 
-    public ContentWriter(SQLiteDatabase db, Clock clock) {
-        this.db = db;
+    public ContentWriter(AppDatabase database, Clock clock) {
+        this.database = database;
         this.clock = clock;
     }
 
     public void putLanguage(SeedLanguage language) {
-        ContentValues values = new ContentValues();
-        values.put(Languages.CODE, language.code());
-        values.put(Languages.NAME_VI, language.nameVi());
-        values.put(Languages.TTS_LOCALE, language.ttsLocale());
-        values.put(Languages.READING_LABEL, language.readingLabel());
-        values.put(Languages.SORT_ORDER, language.sortOrder());
-        updateOrInsert(Languages.TABLE, values, Languages.CODE, language.code());
+        LanguageEntity row = new LanguageEntity();
+        row.code = language.code();
+        row.nameVi = language.nameVi();
+        row.ttsLocale = language.ttsLocale();
+        row.readingLabel = language.readingLabel();
+        row.sortOrder = language.sortOrder();
+        database.languageDao().save(row);
     }
 
     public void putDeck(SeedDeck deck) {
         long now = clock.millis();
-        ContentValues values = new ContentValues();
-        values.put(Sync.UUID, deck.code());
-        values.put(Decks.CODE, deck.code());
-        values.put(Decks.NAME, deck.name());
-        values.put(Decks.NAME_NORM, TextNormalizer.normalize(deck.name()));
-        values.put(Decks.DESCRIPTION, deck.description());
-        values.put(Decks.LANGUAGE_CODE, deck.language());
-        values.put(Decks.LEVEL, deck.level());
-        values.put(Decks.ICON, deck.icon());
-        values.put(Decks.EXAM_TAG, deck.examTag());
-        values.put(Decks.SORT_ORDER, deck.sortOrder());
-        values.put(Decks.CREATED_AT, now);
-        values.put(Sync.UPDATED_AT, now);
-        values.put(Sync.DELETED, deck.isRetired() ? 1 : 0);
-        values.put(Sync.DIRTY, 0);
-        long deckId = updateOrInsert(Decks.TABLE, values, Sync.UUID, deck.code());
+        // Sửa trên dòng cũ để giữ id, khóa ngoại không đứt.
+        DeckEntity found = database.deckDao().findByUuid(deck.code());
+        DeckEntity row = found != null ? found : new DeckEntity();
+        row.uuid = deck.code();
+        row.code = deck.code();
+        row.name = deck.name();
+        row.nameNorm = TextNormalizer.normalize(deck.name());
+        row.description = deck.description();
+        row.languageCode = deck.language();
+        row.level = deck.level();
+        row.icon = deck.icon();
+        row.examTag = deck.examTag();
+        row.sortOrder = deck.sortOrder();
+        row.createdAt = now;
+        row.updatedAt = now;
+        row.deleted = deck.isRetired();
+        row.dirty = false;
+        if (found == null) {
+            row.id = database.deckDao().insert(row);
+        } else {
+            database.deckDao().update(row);
+        }
 
         // Từ bị bỏ khỏi file thì chỉ đánh dấu xóa vì tiến độ học còn trỏ tới.
-        ContentValues hidden = new ContentValues();
-        hidden.put(Sync.DELETED, 1);
-        db.update(Words.TABLE, hidden, Words.DECK_ID + " = ?", new String[]{String.valueOf(deckId)});
+        database.wordDao().hideByDeck(row.id);
         int order = 0;
         for (SeedWord word : deck.words()) {
             // Bộ ngừng dùng thì ẩn luôn từ để không còn tới hạn ôn, vẫn giữ tiến độ phòng khi mở lại.
-            putWord(deckId, deck.language(), ++order, word, deck.isRetired(), now);
+            putWord(row.id, deck.language(), ++order, word, deck.isRetired(), now);
         }
         installed("deck:" + deck.code(), deck.version());
     }
 
     private void putWord(long deckId, String language, int order, SeedWord word, boolean isHidden, long now) {
-        ContentValues values = new ContentValues();
-        values.put(Sync.UUID, word.uid());
-        values.put(Words.DECK_ID, deckId);
-        values.put(Words.TERM, word.term());
-        values.put(Words.READING, word.reading());
-        values.put(Words.PART_OF_SPEECH, word.partOfSpeech());
-        values.put(Words.MEANING_VI, word.meaning());
-        values.put(Words.EXAMPLE, word.example());
-        values.put(Words.EXAMPLE_TRANSLATION, word.exampleTranslation());
-        values.put(Words.SEARCH_TERM, TextNormalizer.searchKey(word.term(), language));
-        values.put(Words.SEARCH_READING, word.reading() == null ? null : TextNormalizer.stripMarks(word.reading()));
-        values.put(Words.SEARCH_MEANING, TextNormalizer.stripMarks(word.meaning()));
-        values.put(Words.SORT_ORDER, order);
-        values.put(Words.CREATED_AT, now);
-        values.put(Sync.UPDATED_AT, now);
-        values.put(Sync.DELETED, isHidden ? 1 : 0);
-        values.put(Sync.DIRTY, 0);
-        updateOrInsert(Words.TABLE, values, Sync.UUID, word.uid());
+        WordEntity found = database.wordDao().findByUuid(word.uid());
+        WordEntity row = found != null ? found : new WordEntity();
+        row.uuid = word.uid();
+        row.deckId = deckId;
+        row.term = word.term();
+        row.reading = word.reading();
+        row.partOfSpeech = word.partOfSpeech();
+        row.meaningVi = word.meaning();
+        row.example = word.example();
+        row.exampleTranslation = word.exampleTranslation();
+        row.searchTerm = TextNormalizer.searchKey(word.term(), language);
+        row.searchReading = word.reading() == null ? null : TextNormalizer.stripMarks(word.reading());
+        row.searchMeaning = TextNormalizer.stripMarks(word.meaning());
+        row.sortOrder = order;
+        row.createdAt = now;
+        row.updatedAt = now;
+        row.deleted = isHidden;
+        row.dirty = false;
+        if (found == null) {
+            database.wordDao().insert(row);
+        } else {
+            database.wordDao().update(row);
+        }
     }
 
     public void putExam(SeedExam exam) {
-        ContentValues values = new ContentValues();
-        values.put(ExamTests.CODE, exam.code());
-        values.put(ExamTests.EXAM_TAG, exam.examTag());
-        values.put(ExamTests.TITLE, exam.title());
-        values.put(ExamTests.PART_LABEL, exam.partLabel());
-        values.put(ExamTests.QUESTION_COUNT, exam.questions().size());
-        values.put(ExamTests.DURATION_SEC, exam.durationSec());
-        values.put(ExamTests.DESCRIPTION, exam.description());
-        values.put(ExamTests.SORT_ORDER, exam.sortOrder());
-        values.put(ExamTests.RETIRED, exam.isRetired() ? 1 : 0);
-        long testId = updateOrInsert(ExamTests.TABLE, values, ExamTests.CODE, exam.code());
-        List<String> numbers = new ArrayList<>();
-        for (SeedQuestion question : exam.questions()) {
-            putQuestion(testId, question);
-            numbers.add(String.valueOf(question.number()));
+        ExamTestEntity found = database.examDao().findTestRow(exam.code());
+        ExamTestEntity row = found != null ? found : new ExamTestEntity();
+        row.code = exam.code();
+        row.examTag = exam.examTag();
+        row.title = exam.title();
+        row.partLabel = exam.partLabel();
+        row.questionCount = exam.questions().size();
+        row.durationSec = exam.durationSec();
+        row.description = exam.description();
+        row.sortOrder = exam.sortOrder();
+        row.retired = exam.isRetired();
+        if (found == null) {
+            row.id = database.examDao().insert(row);
+        } else {
+            database.examDao().update(row);
         }
-        // Bỏ theo số câu thật, không theo số lượng: số câu có thể không liên tục. numbers chỉ gồm số nguyên.
-        db.delete(ExamQuestions.TABLE, ExamQuestions.TEST_ID + " = ? AND " + ExamQuestions.NUMBER + " NOT IN ("
-                + String.join(",", numbers) + ")", new String[]{String.valueOf(testId)});
+        List<Integer> numbers = new ArrayList<>();
+        for (SeedQuestion question : exam.questions()) {
+            putQuestion(row.id, question);
+            numbers.add(question.number());
+        }
+        // Bỏ theo số câu thật, không theo số lượng: số câu có thể không liên tục.
+        database.examDao().deleteQuestionsExcept(row.id, numbers);
         installed("exam:" + exam.code(), exam.version());
     }
 
     private void putQuestion(long testId, SeedQuestion question) {
-        ContentValues values = new ContentValues();
-        values.put(ExamQuestions.TEST_ID, testId);
-        values.put(ExamQuestions.NUMBER, question.number());
-        values.put(ExamQuestions.PASSAGE, question.passage());
-        values.put(ExamQuestions.QUESTION, question.question());
-        values.put(ExamQuestions.OPTIONS_JSON, question.optionsJson());
-        values.put(ExamQuestions.CORRECT_INDEX, question.correctIndex());
-        values.put(ExamQuestions.EXPLANATION, question.explanation());
-        values.put(ExamQuestions.WORD_ID, question.wordUid() != null ? wordIdByUid(question.wordUid())
-                : wordId(question.deckCode(), question.term()));
-        String[] key = {String.valueOf(testId), String.valueOf(question.number())};
-        int updated = db.update(ExamQuestions.TABLE, values,
-                ExamQuestions.TEST_ID + " = ? AND " + ExamQuestions.NUMBER + " = ?", key);
-        if (updated == 0) {
-            db.insertOrThrow(ExamQuestions.TABLE, null, values);
+        ExamQuestionEntity row = new ExamQuestionEntity();
+        row.testId = testId;
+        row.number = question.number();
+        row.passage = question.passage();
+        row.question = question.question();
+        row.optionsJson = question.optionsJson();
+        row.correctIndex = question.correctIndex();
+        row.explanation = question.explanation();
+        row.wordId = wordIdOf(question);
+        Long id = database.examDao().findQuestionId(testId, question.number());
+        if (id == null) {
+            database.examDao().insert(row);
+        } else {
+            row.id = id;
+            database.examDao().update(row);
         }
     }
 
-    private Long wordIdByUid(String uid) {
-        try (Cursor cursor = db.query(Words.TABLE, new String[]{Words.ID}, Sync.UUID + " = ?", new String[]{uid}, null,
-                null, null)) {
-            return cursor.moveToFirst() ? Long.valueOf(cursor.getLong(0)) : null;
+    private Long wordIdOf(SeedQuestion question) {
+        if (question.wordUid() != null) {
+            WordEntity word = database.wordDao().findByUuid(question.wordUid());
+            return word == null ? null : Long.valueOf(word.id);
         }
-    }
-
-    private Long wordId(String deckCode, String term) {
-        if (deckCode == null || term == null) {
+        if (question.deckCode() == null || question.term() == null) {
             return null;
         }
-        try (Cursor cursor = db.rawQuery("SELECT w.id FROM words w JOIN decks d ON d.id = w.deck_id "
-                        + "WHERE d.code = ? AND w.search_term = ? AND w.deleted = 0",
-                new String[]{deckCode, TextNormalizer.stripMarks(term)})) {
-            return cursor.moveToFirst() ? Long.valueOf(cursor.getLong(0)) : null;
-        }
+        return database.wordDao().findIdInBuiltin(question.deckCode(), TextNormalizer.stripMarks(question.term()));
     }
 
     /**
      * true nếu mục chưa cài hoặc bản đã cài cũ hơn.
      */
     public boolean isNewer(String key, long version) {
-        try (Cursor cursor = db.query(ContentVersion.TABLE, new String[]{ContentVersion.VERSION},
-                ContentVersion.ITEM_KEY + " = ?", new String[]{key}, null, null, null)) {
-            return !cursor.moveToFirst() || cursor.getLong(0) < version;
-        }
+        Long installed = database.contentDao().findVersion(key);
+        return installed == null || installed < version;
     }
 
     /**
      * Ghi lại phiên bản đã cài.
      */
     public void installed(String key, long version) {
-        ContentValues values = new ContentValues();
-        values.put(ContentVersion.ITEM_KEY, key);
-        values.put(ContentVersion.VERSION, version);
-        values.put(ContentVersion.INSTALLED_AT, clock.millis());
-        db.replaceOrThrow(ContentVersion.TABLE, null, values);
-    }
-
-    // Không UPSERT (SQLite của Android 10): UPDATE, 0 dòng thì INSERT; giữ nguyên id để khóa ngoại không đứt.
-    private long updateOrInsert(String table, ContentValues values, String keyColumn, String key) {
-        String[] args = {key};
-        if (db.update(table, values, keyColumn + " = ?", args) == 0) {
-            return db.insertOrThrow(table, null, values);
-        }
-        try (Cursor cursor = db.query(table, new String[]{"rowid"}, keyColumn + " = ?", args, null, null, null)) {
-            cursor.moveToFirst();
-            return cursor.getLong(0);
-        }
+        ContentVersionEntity row = new ContentVersionEntity();
+        row.itemKey = key;
+        row.version = version;
+        row.installedAt = clock.millis();
+        database.contentDao().saveVersion(row);
     }
 }

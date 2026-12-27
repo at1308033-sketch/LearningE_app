@@ -78,7 +78,12 @@ public class SyncManager {
      * Nếu lượt nền đang chạy thì chờ và dùng lại kết quả của lượt đó thay vì chạy chồng.
      */
     public Result<Void> syncNow() {
-        return gate.runExclusive(this::runPass);
+        try {
+            return gate.runExclusive(this::runPass);
+        } finally {
+            // Không báo xong thì màn Trạng thái đồng bộ kẹt ở "đang đồng bộ".
+            status.postValue(SyncStatus.IDLE);
+        }
     }
 
     /**

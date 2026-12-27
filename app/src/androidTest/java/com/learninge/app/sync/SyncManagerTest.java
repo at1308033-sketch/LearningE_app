@@ -79,6 +79,17 @@ public class SyncManagerTest {
     }
 
     @Test
+    public void pull_recordThisVersionDoesNotKnow_skipsOnlyThatRecord() {
+        SyncRecord unknown = new SyncRecord(SyncType.STUDY_LOG, "s-new", 5, false, 8, new HashMap<>(Map.of(
+                "activity_type", "PODCAST", "study_date", "2026-11-10", "created_at", 5L)));
+        new SyncRepository(app.services.database()).applyPull(1, page(List.of(unknown, card("w-11", 5, 1)), 9, false),
+                new ArrayList<>());
+        assertEquals(0, app.number("SELECT COUNT(*) FROM study_log"));
+        assertEquals(5, app.number("SELECT box FROM card_progress"));
+        assertEquals(9, app.number("SELECT pull_cursor FROM sync_state"));
+    }
+
+    @Test
     public void push_stale_takesServerVersion() {
         app.services.studyService().rate(11, true);
         remote.reply = sent -> new PushResult(PushResult.Status.STALE, 9, card("w-11", 1, sent.updatedAt() + 5), null);

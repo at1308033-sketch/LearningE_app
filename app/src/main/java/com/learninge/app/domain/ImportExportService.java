@@ -156,18 +156,13 @@ public class ImportExportService {
         }
         int imported = 0;
         int total = preview.words().size();
-        int nextMilestone = 25;
-        for (int index = 0; index < total; index++) {
-            WordInput word = preview.words().get(index);
-            if (words.insertIfAbsent(deckId, word, language, now)) {
-                imported++;
-            }
-            if (progress != null) {
-                int percent = (index + 1) * 100 / total;
-                while (nextMilestone <= 75 && percent >= nextMilestone) {
-                    progress.accept(nextMilestone);
-                    nextMilestone += 25;
-                }
+        // Bốn lô, mỗi lô xong báo tiến độ một lần.
+        for (int quarter = 1, from = 0; quarter <= 4; quarter++) {
+            int to = (total * quarter + 3) / 4;
+            imported += words.insertAllIfAbsent(deckId, preview.words().subList(from, to), language, now);
+            from = to;
+            if (progress != null && quarter < 4) {
+                progress.accept(quarter * 25);
             }
         }
         return Result.ok(new ImportResult(deckId, imported, preview.total() - imported));

@@ -2,8 +2,8 @@ package com.learninge.app;
 
 import android.content.Context;
 import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 
+import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.learninge.app.core.ServiceLocator;
@@ -19,14 +19,14 @@ public final class TestApp {
     public static final String TODAY = "2026-11-10";
 
     public final ServiceLocator services;
-    public final SQLiteDatabase db;
+    public final SupportSQLiteDatabase db;
 
     public TestApp() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         ZoneId zone = ZoneId.of("Asia/Ho_Chi_Minh");
         Clock clock = Clock.fixed(Instant.parse("2026-11-10T03:00:00Z"), zone);
         services = ServiceLocator.inMemory(context, clock);
-        db = services.database().getWritableDatabase();
+        db = services.database().getOpenHelper().getWritableDatabase();
         sql("INSERT INTO languages VALUES ('en', 'Tiếng Anh', 'en-US', 'Phiên âm (IPA)', 1)");
         sql("INSERT INTO languages VALUES ('ja', 'Tiếng Nhật', 'ja-JP', 'Cách đọc (kana/romaji)', 2)");
         user(1);
@@ -59,8 +59,8 @@ public final class TestApp {
 
     public void word(long id, long deckId, String term) {
         sql("INSERT INTO words (id, uuid, deck_id, term, reading, meaning_vi, search_term, sort_order, created_at, "
-                + "updated_at, dirty) VALUES (" + id + ", 'w-" + id + "', " + deckId + ", '" + term + "', '/x/', 'nghĩa "
-                + term + "', '" + term + "', " + id + ", 0, 0, 0)");
+                + "updated_at, dirty) VALUES (" + id + ", 'w-" + id + "', " + deckId + ", '" + term + "', '/x/', "
+                + "'nghĩa " + term + "', '" + term + "', " + id + ", 0, 0, 0)");
     }
 
     public void progress(long wordId, int box, String nextReview) {
@@ -74,13 +74,13 @@ public final class TestApp {
     }
 
     public int number(String query) {
-        try (Cursor cursor = db.rawQuery(query, null)) {
+        try (Cursor cursor = db.query(query)) {
             return cursor.moveToFirst() ? cursor.getInt(0) : -1;
         }
     }
 
     public String text(String query) {
-        try (Cursor cursor = db.rawQuery(query, null)) {
+        try (Cursor cursor = db.query(query)) {
             return cursor.moveToFirst() ? cursor.getString(0) : null;
         }
     }

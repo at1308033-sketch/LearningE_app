@@ -1,15 +1,12 @@
 package com.learninge.app.data.db;
 
-import android.content.ContentValues;
 import android.content.Context;
 import android.content.res.AssetManager;
-import android.database.Cursor;
 import android.database.SQLException;
-import android.database.sqlite.SQLiteDatabase;
 
 import com.learninge.app.core.ErrorCode;
 import com.learninge.app.core.Result;
-import com.learninge.app.data.db.DbContract.SeedMeta;
+import com.learninge.app.data.entity.SeedMetaEntity;
 import com.learninge.app.data.io.SeedContent.SeedDeck;
 import com.learninge.app.data.io.SeedContent.SeedExam;
 import com.learninge.app.data.io.SeedContent.SeedLanguage;
@@ -22,6 +19,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -33,74 +31,74 @@ public final class SeedLoader {
     private static final String META_STAMP = "seed_stamp";
 
     private final AssetManager assets;
-    private final SQLiteDatabase db;
+    private final AppDatabase database;
     private final ContentWriter writer;
 
-    public SeedLoader(Context context, SQLiteDatabase db, Clock clock) {
-        this(context.getAssets(), db, clock);
+    public SeedLoader(Context context, AppDatabase database, Clock clock) {
+        this(context.getAssets(), database, clock);
     }
 
-    SeedLoader(AssetManager assets, SQLiteDatabase db, Clock clock) {
+    SeedLoader(AssetManager assets, AppDatabase database, Clock clock) {
         this.assets = assets;
-        this.db = db;
-        writer = new ContentWriter(db, clock);
+        this.database = database;
+        writer = new ContentWriter(database, clock);
     }
 
     /**
      * @param stamp đổi mỗi khi APK được cài lại; giống lần trước thì không cần đọc file.
      */
     public Result<Void> loadIfNeeded(String stamp) {
-        if (stamp.equals(meta(META_STAMP))) {
+        if (stamp.equals(database.contentDao().findMeta(META_STAMP))) {
             return Result.ok(null);
         }
-        db.beginTransaction();
         try {
-            loadAll();
-            putMeta(META_STAMP, stamp);
-            db.setTransactionSuccessful();
+            // Đọc hết tệp trước, giao dịch chỉ gồm phần ghi.
+            Content content = readAll();
+            database.runInTransaction(() -> {
+                write(content);
+                putMeta(META_STAMP, stamp);
+            });
             return Result.ok(null);
         } catch (JSONException | IOException broken) {
             return Result.error(ErrorCode.FILE_FORMAT, broken.getMessage());
         } catch (SQLException failed) {
             return Result.error(ErrorCode.DB, failed.getMessage());
-        } finally {
-            db.endTransaction();
         }
     }
 
-    private void loadAll() throws JSONException, IOException {
-        List<String> files = List.of(assets.list(ROOT));
-        for (SeedLanguage language : SeedParser.languages(read(ROOT + "/languages.json"))) {
-            writer.putLanguage(language);
+    private record Content(List<SeedLanguage> languages, List<SeedDeck> decks, List<SeedExam> exams) {
+    }
+
+    private Content readAll() throws JSONException, IOException {
+        List<SeedDeck> decks = new ArrayList<>();
+        String[] files = assets.list(ROOT + "/decks");
+        for (String file : files == null ? new String[0] : files) {
+            decks.add(SeedParser.deck(read(ROOT + "/decks/" + file)));
         }
-        String[] decks = assets.list(ROOT + "/decks");
-        for (String file : decks == null ? new String[0] : decks) {
-            SeedDeck deck = SeedParser.deck(read(ROOT + "/decks/" + file));
+        boolean hasExams = List.of(assets.list(ROOT)).contains("exams.json");
+        return new Content(SeedParser.languages(read(ROOT + "/languages.json")), decks,
+                hasExams ? SeedParser.exams(read(ROOT + "/exams.json")) : List.of());
+    }
+
+    private void write(Content content) {
+        content.languages().forEach(writer::putLanguage);
+        for (SeedDeck deck : content.decks()) {
             if (writer.isNewer("deck:" + deck.code(), deck.version())) {
                 writer.putDeck(deck);
             }
         }
-        if (files.contains("exams.json")) {
-            for (SeedExam exam : SeedParser.exams(read(ROOT + "/exams.json"))) {
-                if (writer.isNewer("exam:" + exam.code(), exam.version())) {
-                    writer.putExam(exam);
-                }
+        for (SeedExam exam : content.exams()) {
+            if (writer.isNewer("exam:" + exam.code(), exam.version())) {
+                writer.putExam(exam);
             }
         }
     }
 
-    private String meta(String key) {
-        try (Cursor cursor = db.query(SeedMeta.TABLE, new String[]{SeedMeta.VALUE}, SeedMeta.KEY + " = ?",
-                new String[]{key}, null, null, null)) {
-            return cursor.moveToFirst() ? cursor.getString(0) : null;
-        }
-    }
-
     private void putMeta(String key, String value) {
-        ContentValues values = new ContentValues();
-        values.put(SeedMeta.KEY, key);
-        values.put(SeedMeta.VALUE, value);
-        db.replaceOrThrow(SeedMeta.TABLE, null, values);
+        SeedMetaEntity meta = new SeedMetaEntity();
+        meta.key = key;
+        meta.value = value;
+        database.contentDao().saveMeta(meta);
     }
 
     private String read(String path) throws IOException {

@@ -1,10 +1,7 @@
 package com.learninge.app.data.repo;
 
-import android.database.Cursor;
-
+import com.learninge.app.data.db.AppDatabase;
 import com.learninge.app.data.db.ContentWriter;
-import com.learninge.app.data.db.DatabaseHelper;
-import com.learninge.app.data.db.Tx;
 import com.learninge.app.data.io.SeedContent.SeedDeck;
 import com.learninge.app.data.io.SeedContent.SeedExam;
 import com.learninge.app.data.io.SeedContent.SeedLanguage;
@@ -18,36 +15,33 @@ import java.util.List;
 public final class ContentRepository {
     private static final String GLOBAL = "global";
 
-    private final DatabaseHelper database;
+    private final AppDatabase database;
     private final Clock clock;
 
-    public ContentRepository(DatabaseHelper database, Clock clock) {
+    public ContentRepository(AppDatabase database, Clock clock) {
         this.database = database;
         this.clock = clock;
     }
 
     public long installedVersion() {
-        try (Cursor cursor = database.getReadableDatabase().rawQuery(
-                "SELECT version FROM content_version WHERE item_key = ?", new String[]{GLOBAL})) {
-            return cursor.moveToFirst() ? cursor.getLong(0) : 0;
-        }
+        Long version = database.contentDao().findVersion(GLOBAL);
+        return version == null ? 0 : version;
     }
 
     public boolean isNewer(String key, int version) {
-        return new ContentWriter(database.getReadableDatabase(), clock).isNewer(key, version);
+        return new ContentWriter(database, clock).isNewer(key, version);
     }
 
     /**
      * Tất cả hoặc không gì cả: lỗi giữa chừng thì giữ nguyên nội dung cũ.
      */
     public void install(long version, List<SeedLanguage> languages, List<SeedDeck> decks, List<SeedExam> exams) {
-        Tx.run(database, () -> {
-            ContentWriter writer = new ContentWriter(database.getWritableDatabase(), clock);
+        database.runInTransaction(() -> {
+            ContentWriter writer = new ContentWriter(database, clock);
             languages.forEach(writer::putLanguage);
             decks.forEach(writer::putDeck);
             exams.forEach(writer::putExam);
             writer.installed(GLOBAL, version);
-            return null;
         });
     }
 }

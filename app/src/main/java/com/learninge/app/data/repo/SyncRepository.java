@@ -1,10 +1,7 @@
 package com.learninge.app.data.repo;
 
-import android.database.sqlite.SQLiteDatabase;
-
 import com.learninge.app.data.dao.SyncStateDao;
-import com.learninge.app.data.db.DatabaseHelper;
-import com.learninge.app.data.db.Tx;
+import com.learninge.app.data.db.AppDatabase;
 import com.learninge.app.data.model.SyncRecord;
 import com.learninge.app.data.model.SyncState;
 import com.learninge.app.data.remote.PullPage;
@@ -17,17 +14,17 @@ import java.util.List;
  * Các giao dịch của một lượt đồng bộ. Phương thức ghi gọi trên {@code dbWrite}.
  */
 public final class SyncRepository {
-    private final DatabaseHelper database;
+    private final AppDatabase database;
     private final SyncOutbox outbox;
     private final SyncInbox inbox;
     private final SyncStateDao state;
     private final ProgressRepository progress;
 
-    public SyncRepository(DatabaseHelper database) {
+    public SyncRepository(AppDatabase database) {
         this.database = database;
         outbox = new SyncOutbox(database);
         inbox = new SyncInbox(database);
-        state = new SyncStateDao(database);
+        state = database.syncStateDao();
         progress = new ProgressRepository(database);
     }
 
@@ -47,10 +44,8 @@ public final class SyncRepository {
      * Ghi kết quả một lô đã đẩy; trả mã lỗi của bản ghi bị từ chối đầu tiên, null nếu không có.
      */
     public String applyPush(long userId, List<SyncRecord> sent, List<PushResult> results) {
-        String rejected = null;
-        SQLiteDatabase db = database.getWritableDatabase();
-        db.beginTransaction();
-        try {
+        return database.runInTransaction(() -> {
+            String rejected = null;
             for (int i = 0; i < sent.size(); i++) {
                 PushResult result = results.get(i);
                 if (result.status() == PushResult.Status.REJECTED && rejected == null) {
@@ -62,11 +57,8 @@ public final class SyncRepository {
                     inbox.apply(userId, result.current(), result.status() == PushResult.Status.STALE);
                 }
             }
-            db.setTransactionSuccessful();
-        } finally {
-            db.endTransaction();
-        }
-        return rejected;
+            return rejected;
+        });
     }
 
     /**
@@ -75,9 +67,7 @@ public final class SyncRepository {
      * @param waiting bản ghi của các trang trước còn thiếu cha; bản nào vẫn thiếu thì ở lại danh sách
      */
     public void applyPull(long userId, PullPage page, List<SyncRecord> waiting) {
-        SQLiteDatabase db = database.getWritableDatabase();
-        db.beginTransaction();
-        try {
+        database.runInTransaction(() -> {
             List<SyncRecord> records = new ArrayList<>(page.records());
             records.addAll(waiting);
             waiting.clear();
@@ -88,10 +78,7 @@ public final class SyncRepository {
             }
             waiting.addAll(records);
             state.saveCursor(userId, page.nextCursor());
-            db.setTransactionSuccessful();
-        } finally {
-            db.endTransaction();
-        }
+        });
     }
 
     /**
@@ -107,7 +94,7 @@ public final class SyncRepository {
         }
         // Mốc 0: chưa kéo gì, dữ liệu trên máy hoặc đang chờ đẩy sẵn, hoặc chưa từng lên máy chủ.
         boolean isRestart = current.cursor() > 0;
-        return Tx.run(database, () -> {
+        return database.runInTransaction(() -> {
             state.saveEpoch(userId, epoch);
             if (isRestart) {
                 state.saveCursor(userId, 0);

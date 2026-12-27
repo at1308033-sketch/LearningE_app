@@ -13,7 +13,7 @@ App chạy **offline-first**: mọi dữ liệu nằm trong SQLite trên máy, d
 - Lê Văn Tấn Lực
 
 ## Công nghệ
-Java 17 · Android SDK 36 (min 29 — Android 10) · Material 3, ViewBinding, Navigation + Safe Args · SQLite (`SQLiteOpenHelper`, không ORM) · gRPC (`grpc-okhttp` + protobuf-lite) · JUnit, Espresso · Gradle 9.3 / AGP 9.1 · CI GitHub Actions.
+Java 17 · Android SDK 36 (min 29 — Android 10) · Material 3, ViewBinding, Navigation + Safe Args · Room (SQLite) · WorkManager · gRPC (`grpc-okhttp` + protobuf-lite) · JUnit, Espresso · Gradle 9.3 / AGP 9.1 · CI GitHub Actions.
 
 ## Chạy nhanh
 Mở thư mục trong Android Studio (Gradle JDK = JBR đi kèm), chờ Sync rồi Run `app` trên emulator Android 10+. Hoặc dòng lệnh:
@@ -34,7 +34,7 @@ app/src/main/assets/seed/              nội dung học có sẵn (JSON) — b�
 app/src/debug/assets/seed/             dữ liệu mẫu chỉ có ở bản debug
 app/src/main/proto/                    hợp đồng gRPC — bản chép từ server, không sửa tay
 app/src/test/                          unit test JVM (chủ yếu domain/rules)
-app/src/androidTest/                   test trên thiết bị (SQLite thật)
+app/src/androidTest/                   test trên thiết bị (CSDL Room thật)
 tools/                                 script đồng bộ seed và proto từ LearningE_Server
 docs/                                  ARCHITECTURE, DEPLOYMENT, SETUP-AUTH, design/ (SVG gốc của icon/minh họa, giấy phép font), diagrams/ (sơ đồ UML dạng draw.io + PNG)
 ```

@@ -1,16 +1,27 @@
 package com.learninge.app.data.repo;
 
-import android.content.ContentValues;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteConstraintException;
 
-import com.learninge.app.data.db.DatabaseHelper;
+import com.learninge.app.data.dao.ExamDao;
+import com.learninge.app.data.db.AppDatabase;
+import com.learninge.app.data.entity.CardProgressEntity;
+import com.learninge.app.data.entity.DeckEntity;
+import com.learninge.app.data.entity.ExamAttemptEntity;
+import com.learninge.app.data.entity.ExamTestEntity;
+import com.learninge.app.data.entity.FavoriteEntity;
+import com.learninge.app.data.entity.QuizAttemptEntity;
+import com.learninge.app.data.entity.SettingsEntity;
+import com.learninge.app.data.entity.StudyLogEntity;
+import com.learninge.app.data.entity.SyncedEntity;
+import com.learninge.app.data.entity.WordEntity;
+import com.learninge.app.data.entity.XpEventEntity;
 import com.learninge.app.data.model.SyncRecord;
 import com.learninge.app.data.model.SyncType;
 import com.learninge.app.domain.rules.TextNormalizer;
 
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.function.LongSupplier;
 
 /**
  * Ghi bản ghi của server vào máy. Nơi gọi mở giao dịch.
@@ -19,9 +30,9 @@ public final class SyncInbox {
     // Ngày tính XP theo giờ Việt Nam.
     private static final ZoneId VIETNAM = ZoneId.of("Asia/Ho_Chi_Minh");
 
-    private final DatabaseHelper database;
+    private final AppDatabase database;
 
-    public SyncInbox(DatabaseHelper database) {
+    public SyncInbox(AppDatabase database) {
         this.database = database;
     }
 
@@ -44,82 +55,87 @@ public final class SyncInbox {
     }
 
     private boolean applySettings(long userId, SyncRecord record, boolean isForced) {
-        if (!isForced && isLocalNewer("user_settings", "user_id = ?", record, String.valueOf(userId))) {
-            return true;
+        SettingsEntity local = database.settingsDao().findRow(userId);
+        boolean isLocalNewer = local != null && local.dirty && local.updatedAt > record.updatedAt();
+        if (isForced || !isLocalNewer) {
+            database.settingsDao().applyRemote(userId, record.text("level"), (int) record.number("daily_goal"),
+                    record.updatedAt());
         }
-        ContentValues values = new ContentValues();
-        values.put("level", record.text("level"));
-        values.put("daily_goal", record.number("daily_goal"));
-        values.put("updated_at", record.updatedAt());
-        values.put("dirty", 0);
-        db().update("user_settings", values, "user_id = ?", new String[]{String.valueOf(userId)});
         return true;
     }
 
     private boolean applyDeck(long userId, SyncRecord record, boolean isForced) {
-        if (!isForced && isLocalNewer("decks", "uuid = ?", record, record.key())) {
+        DeckEntity found = database.deckDao().findByUuid(record.key());
+        if (!isForced && isLocalNewer(found, record)) {
             return true;
         }
-        ContentValues values = common(record);
         String name = record.isDeleted() ? record.text("name") : freeDeckName(userId, record);
+        DeckEntity deck = found != null ? found : new DeckEntity();
+        deck.uuid = record.key();
+        putSync(deck, record);
         // Hai máy tạo hai bộ trùng tên thì giữ cả hai, bộ kéo về sau được đổi tên và đẩy lại.
-        boolean isRenamed = !name.equals(record.text("name"));
-        values.put("dirty", isRenamed ? 1 : 0);
-        values.put("owner_user_id", userId);
-        values.put("name", name);
-        values.put("name_norm", TextNormalizer.normalize(name));
-        values.put("description", record.text("description"));
-        values.put("language_code", record.text("language_code"));
-        values.put("icon", record.text("icon"));
-        values.put("is_default", record.number("is_default"));
-        values.put("sort_order", record.number("sort_order"));
-        values.put("created_at", record.number("created_at"));
-        values.put("deleted", record.isDeleted() ? 1 : 0);
-        updateOrInsert("decks", values, record.key());
+        deck.dirty = !name.equals(record.text("name"));
+        deck.ownerUserId = userId;
+        deck.name = name;
+        deck.nameNorm = TextNormalizer.normalize(name);
+        deck.description = record.text("description");
+        deck.languageCode = record.text("language_code");
+        deck.icon = record.text("icon");
+        deck.isDefault = record.number("is_default") == 1;
+        deck.sortOrder = (int) record.number("sort_order");
+        deck.createdAt = record.number("created_at");
+        deck.deleted = record.isDeleted();
+        if (found == null) {
+            database.deckDao().insert(deck);
+        } else {
+            database.deckDao().update(deck);
+        }
         return true;
     }
 
     private String freeDeckName(long userId, SyncRecord record) {
         String base = record.text("name");
         String name = base;
-        for (int n = 2; isDeckNameTaken(userId, name, record.key()); n++) {
-            name = base + " (" + n + ")";
+        int n = 2;
+        while (database.deckDao().existsNameExcept(userId, TextNormalizer.normalize(name), record.key())) {
+            name = base + " (" + n++ + ")";
         }
         return name;
     }
 
-    private boolean isDeckNameTaken(long userId, String name, String exceptUuid) {
-        return exists("SELECT 1 FROM decks WHERE owner_user_id = ? AND name_norm = ? AND deleted = 0 AND uuid <> ?",
-                String.valueOf(userId), TextNormalizer.normalize(name), exceptUuid);
-    }
-
     private boolean applyWord(SyncRecord record, boolean isForced) {
-        Long deckId = id("decks", record.text("deck_uuid"));
-        if (deckId == null) {
+        DeckEntity deck = database.deckDao().findByUuid(record.text("deck_uuid"));
+        if (deck == null) {
             return false;
         }
-        if (!isForced && isLocalNewer("words", "uuid = ?", record, record.key())) {
+        WordEntity found = database.wordDao().findByUuid(record.key());
+        if (!isForced && isLocalNewer(found, record)) {
             return true;
         }
-        String language = string("SELECT language_code FROM decks WHERE id = ?", String.valueOf(deckId));
-        String searchTerm = TextNormalizer.searchKey(record.text("term"), language);
-        boolean isLoser = !record.isDeleted() && !winsDuplicate(deckId, searchTerm, record);
-        ContentValues values = common(record);
-        values.put("dirty", isLoser ? 1 : 0);
-        values.put("deck_id", deckId);
-        values.put("term", record.text("term"));
-        values.put("reading", record.text("reading"));
-        values.put("part_of_speech", record.text("part_of_speech"));
-        values.put("meaning_vi", record.text("meaning_vi"));
-        values.put("example", record.text("example"));
-        values.put("example_translation", record.text("example_translation"));
-        values.put("search_term", searchTerm);
-        values.put("search_reading", record.has("reading") ? TextNormalizer.stripMarks(record.text("reading")) : null);
-        values.put("search_meaning", TextNormalizer.stripMarks(record.text("meaning_vi")));
-        values.put("sort_order", record.number("sort_order"));
-        values.put("created_at", record.number("created_at"));
-        values.put("deleted", record.isDeleted() || isLoser ? 1 : 0);
-        updateOrInsert("words", values, record.key());
+        String searchTerm = TextNormalizer.searchKey(record.text("term"), deck.languageCode);
+        boolean isLoser = !record.isDeleted() && !winsDuplicate(deck.id, searchTerm, record);
+        WordEntity word = found != null ? found : new WordEntity();
+        word.uuid = record.key();
+        putSync(word, record);
+        word.dirty = isLoser;
+        word.deckId = deck.id;
+        word.term = record.text("term");
+        word.reading = record.text("reading");
+        word.partOfSpeech = record.text("part_of_speech");
+        word.meaningVi = record.text("meaning_vi");
+        word.example = record.text("example");
+        word.exampleTranslation = record.text("example_translation");
+        word.searchTerm = searchTerm;
+        word.searchReading = record.has("reading") ? TextNormalizer.stripMarks(record.text("reading")) : null;
+        word.searchMeaning = TextNormalizer.stripMarks(record.text("meaning_vi"));
+        word.sortOrder = (int) record.number("sort_order");
+        word.createdAt = record.number("created_at");
+        word.deleted = record.isDeleted() || isLoser;
+        if (found == null) {
+            database.wordDao().insert(word);
+        } else {
+            database.wordDao().update(word);
+        }
         return true;
     }
 
@@ -127,184 +143,169 @@ public final class SyncInbox {
      * Hai máy thêm cùng một từ vào cùng bộ thì giữ bản sửa sau, bản kia thành tombstone và được đẩy lại.
      */
     private boolean winsDuplicate(long deckId, String searchTerm, SyncRecord record) {
-        try (Cursor cursor = db().rawQuery("SELECT id, updated_at FROM words WHERE deck_id = ? AND search_term = ? "
-                + "AND deleted = 0 AND uuid <> ?", new String[]{String.valueOf(deckId), searchTerm, record.key()})) {
-            if (!cursor.moveToFirst()) {
-                return true;
-            }
-            if (cursor.getLong(1) > record.updatedAt()) {
-                return false;
-            }
-            db().execSQL("UPDATE words SET deleted = 1, dirty = 1, updated_at = ? WHERE id = ?",
-                    new Object[]{record.updatedAt(), cursor.getLong(0)});
+        WordEntity other = database.wordDao().findDuplicate(deckId, searchTerm, record.key());
+        if (other == null) {
             return true;
         }
+        if (other.updatedAt > record.updatedAt()) {
+            return false;
+        }
+        database.wordDao().markDeleted(other.id, record.updatedAt());
+        return true;
     }
 
     private boolean applyCard(long userId, SyncRecord record, boolean isForced) {
-        Long wordId = id("words", record.key());
-        if (wordId == null) {
+        WordEntity word = database.wordDao().findByUuid(record.key());
+        if (word == null) {
             return false;
         }
-        String[] key = {String.valueOf(userId), String.valueOf(wordId)};
-        if (!isForced && isLocalNewer("card_progress", "user_id = ? AND word_id = ?", record, key)) {
+        CardProgressEntity found = database.cardProgressDao().find(userId, word.id);
+        if (!isForced && isLocalNewer(found, record)) {
             return true;
         }
-        ContentValues values = new ContentValues();
-        values.put("box", record.number("box"));
-        values.put("next_review_date", record.text("next_review_date"));
-        values.put("first_learned_date", record.text("first_learned_date"));
-        values.put("last_reviewed_at", record.number("last_reviewed_at"));
-        values.put("review_count", record.number("review_count"));
-        values.put("lapse_count", record.number("lapse_count"));
-        putSync(values, record);
-        if (db().update("card_progress", values, "user_id = ? AND word_id = ?", key) == 0) {
-            values.put("user_id", userId);
-            values.put("word_id", wordId);
-            db().insertOrThrow("card_progress", null, values);
+        CardProgressEntity card = found != null ? found : new CardProgressEntity();
+        card.userId = userId;
+        card.wordId = word.id;
+        card.box = (int) record.number("box");
+        card.nextReviewDate = record.text("next_review_date");
+        card.firstLearnedDate = record.text("first_learned_date");
+        card.lastReviewedAt = record.number("last_reviewed_at");
+        card.reviewCount = (int) record.number("review_count");
+        card.lapseCount = (int) record.number("lapse_count");
+        putSync(card, record);
+        if (found == null) {
+            database.cardProgressDao().insert(card);
+        } else {
+            database.cardProgressDao().update(card);
         }
         return true;
     }
 
     private boolean applyFavorite(long userId, SyncRecord record, boolean isForced) {
-        Long wordId = id("words", record.key());
-        if (wordId == null) {
+        WordEntity word = database.wordDao().findByUuid(record.key());
+        if (word == null) {
             return false;
         }
-        String[] key = {String.valueOf(userId), String.valueOf(wordId)};
-        if (!isForced && isLocalNewer("favorites", "user_id = ? AND word_id = ?", record, key)) {
+        FavoriteEntity found = database.favoriteDao().find(userId, word.id);
+        if (!isForced && isLocalNewer(found, record)) {
             return true;
         }
-        ContentValues values = new ContentValues();
-        values.put("created_at", record.number("created_at"));
-        values.put("deleted", record.isDeleted() ? 1 : 0);
-        putSync(values, record);
-        if (db().update("favorites", values, "user_id = ? AND word_id = ?", key) == 0) {
-            values.put("user_id", userId);
-            values.put("word_id", wordId);
-            db().insertOrThrow("favorites", null, values);
+        FavoriteEntity favorite = found != null ? found : new FavoriteEntity();
+        favorite.userId = userId;
+        favorite.wordId = word.id;
+        favorite.createdAt = record.number("created_at");
+        favorite.deleted = record.isDeleted();
+        putSync(favorite, record);
+        if (found == null) {
+            database.favoriteDao().insert(favorite);
+        } else {
+            database.favoriteDao().update(favorite);
         }
         return true;
     }
 
+    // Bốn loại dưới chỉ thêm: đã có uuid thì giữ bản trên máy, và khỏi đẩy vì máy chủ đã có.
+
     private boolean applyStudyLog(long userId, SyncRecord record) {
-        ContentValues values = common(record);
-        values.put("user_id", userId);
-        values.put("activity_type", record.text("activity_type"));
-        values.put("ref_uuid", record.text("ref_uuid"));
-        values.put("study_date", record.text("study_date"));
-        values.put("created_at", record.number("created_at"));
-        insertIfAbsent("study_log", values);
+        StudyLogEntity log = new StudyLogEntity();
+        log.uuid = record.key();
+        putSync(log, record);
+        log.userId = userId;
+        log.activityType = record.text("activity_type");
+        log.refUuid = record.text("ref_uuid");
+        log.studyDate = record.text("study_date");
+        log.createdAt = record.number("created_at");
+        if (!isInserted(() -> database.studyLogDao().insertIfAbsent(log))) {
+            database.syncOutboxDao().markKnownStudyLog(record.key(), record.serverSeq());
+        }
         return true;
     }
 
     private boolean applyQuiz(long userId, SyncRecord record) {
-        ContentValues values = common(record);
-        values.put("user_id", userId);
-        values.put("source_type", record.text("source_type"));
-        values.put("deck_id", record.has("deck_ref") ? id("decks", record.text("deck_ref")) : null);
-        values.put("score", record.number("score"));
-        values.put("correct_count", record.number("correct_count"));
-        values.put("total_count", record.number("total_count"));
-        values.put("duration_sec", record.number("duration_sec"));
-        values.put("created_at", record.number("created_at"));
-        insertIfAbsent("quiz_attempts", values);
+        DeckEntity deck = record.has("deck_ref") ? database.deckDao().findByUuid(record.text("deck_ref")) : null;
+        QuizAttemptEntity attempt = new QuizAttemptEntity();
+        attempt.uuid = record.key();
+        putSync(attempt, record);
+        attempt.userId = userId;
+        attempt.sourceType = record.text("source_type");
+        attempt.deckId = deck == null ? null : deck.id;
+        attempt.score = (int) record.number("score");
+        attempt.correctCount = (int) record.number("correct_count");
+        attempt.totalCount = (int) record.number("total_count");
+        attempt.durationSec = (int) record.number("duration_sec");
+        attempt.createdAt = record.number("created_at");
+        if (!isInserted(() -> database.quizAttemptDao().insertIfAbsent(attempt))) {
+            database.syncOutboxDao().markKnownQuizAttempt(record.key(), record.serverSeq());
+        }
         return true;
     }
 
     private boolean applyExam(long userId, SyncRecord record) {
-        String testId = string("SELECT id FROM exam_tests WHERE code = ?", record.text("test_code"));
-        if (testId == null) {
+        ExamTestEntity test = database.examDao().findTestRow(record.text("test_code"));
+        if (test == null) {
             return false;
         }
-        ContentValues values = common(record);
-        values.put("user_id", userId);
-        values.put("test_id", testId);
-        values.put("status", "SUBMITTED");
-        values.put("score", record.number("score"));
-        values.put("correct_count", record.number("correct_count"));
-        values.put("total_count", record.number("total_count"));
-        values.put("duration_sec", record.number("duration_sec"));
-        values.put("started_at", record.number("started_at"));
-        values.put("submitted_at", record.number("submitted_at"));
-        insertIfAbsent("exam_attempts", values);
+        ExamAttemptEntity attempt = new ExamAttemptEntity();
+        attempt.uuid = record.key();
+        attempt.updatedAt = record.updatedAt();
+        attempt.serverSeq = record.serverSeq();
+        attempt.userId = userId;
+        attempt.testId = test.id;
+        attempt.status = ExamDao.SUBMITTED;
+        attempt.score = (int) record.number("score");
+        attempt.correctCount = (int) record.number("correct_count");
+        attempt.totalCount = (int) record.number("total_count");
+        attempt.durationSec = (int) record.number("duration_sec");
+        attempt.startedAt = record.number("started_at");
+        attempt.submittedAt = record.number("submitted_at");
+        if (!isInserted(() -> database.examDao().insertIfAbsent(attempt))) {
+            database.syncOutboxDao().markKnownExamAttempt(record.key(), record.serverSeq());
+        }
         return true;
     }
 
     private boolean applyXp(long userId, SyncRecord record) {
-        ContentValues values = common(record);
-        values.put("user_id", userId);
-        values.put("source_type", record.text("source_type"));
-        values.put("ref_uuid", record.text("ref_uuid"));
-        values.put("correct_count", record.number("correct_count"));
-        values.put("wrong_count", record.number("wrong_count"));
-        values.put("total_count", record.number("total_count"));
-        values.put("xp_local", record.number("xp_awarded"));
-        values.put("occurred_at", record.number("occurred_at"));
-        values.put("local_date", Instant.ofEpochMilli(record.number("occurred_at")).atZone(VIETNAM).toLocalDate()
-                .toString());
-        insertIfAbsent("xp_events", values);
+        XpEventEntity event = new XpEventEntity();
+        event.uuid = record.key();
+        putSync(event, record);
+        event.userId = userId;
+        event.sourceType = record.text("source_type");
+        event.refUuid = record.text("ref_uuid");
+        event.correctCount = (int) record.number("correct_count");
+        event.wrongCount = (int) record.number("wrong_count");
+        event.totalCount = (int) record.number("total_count");
+        event.xpLocal = (int) record.number("xp_awarded");
+        event.occurredAt = record.number("occurred_at");
+        event.localDate = Instant.ofEpochMilli(event.occurredAt).atZone(VIETNAM).toLocalDate().toString();
+        if (!isInserted(() -> database.xpDao().insertIfAbsent(event))) {
+            database.syncOutboxDao().markKnownXpEvent(record.key(), record.serverSeq());
+        }
         if (record.has("xp_awarded")) {
             // Số XP server tính thay cho ước tính trên máy.
-            ContentValues awarded = new ContentValues();
-            awarded.put("xp_awarded", record.number("xp_awarded"));
-            db().update("xp_events", awarded, "uuid = ?", new String[]{record.key()});
+            database.xpDao().saveAwarded(record.key(), (int) record.number("xp_awarded"));
         }
         return true;
     }
 
-    private boolean isLocalNewer(String table, String where, SyncRecord record, String... args) {
-        try (Cursor cursor = db().query(table, new String[]{"updated_at"}, where + " AND dirty = 1", args, null, null,
-                null)) {
-            return cursor.moveToFirst() && cursor.getLong(0) > record.updatedAt();
+    /**
+     * false nếu đã có uuid, hoặc bản ghi không hợp lệ với phiên bản app này (vd loại hoạt động mới): bỏ qua riêng bản
+     * đó thay vì làm hỏng cả lượt đồng bộ.
+     */
+    private static boolean isInserted(LongSupplier insert) {
+        try {
+            return insert.getAsLong() != -1;
+        } catch (SQLiteConstraintException invalid) {
+            return false;
         }
     }
 
-    private static ContentValues common(SyncRecord record) {
-        ContentValues values = new ContentValues();
-        values.put("uuid", record.key());
-        putSync(values, record);
-        return values;
+    private static boolean isLocalNewer(SyncedEntity local, SyncRecord record) {
+        return local != null && local.dirty && local.updatedAt > record.updatedAt();
     }
 
-    private static void putSync(ContentValues values, SyncRecord record) {
-        values.put("updated_at", record.updatedAt());
-        values.put("dirty", 0);
-        values.put("server_seq", record.serverSeq());
-    }
-
-    private void updateOrInsert(String table, ContentValues values, String uuid) {
-        if (db().update(table, values, "uuid = ?", new String[]{uuid}) == 0) {
-            db().insertOrThrow(table, null, values);
-        }
-    }
-
-    // Bản ghi chỉ-thêm: đã có uuid thì giữ bản trên máy, và khỏi đẩy vì máy chủ đã có.
-    private void insertIfAbsent(String table, ContentValues values) {
-        if (db().insertWithOnConflict(table, null, values, SQLiteDatabase.CONFLICT_IGNORE) == -1) {
-            ContentValues known = new ContentValues();
-            known.put("dirty", 0);
-            known.put("server_seq", values.getAsLong("server_seq"));
-            db().update(table, known, "uuid = ?", new String[]{values.getAsString("uuid")});
-        }
-    }
-
-    private Long id(String table, String uuid) {
-        String found = string("SELECT id FROM " + table + " WHERE uuid = ?", uuid);
-        return found == null ? null : Long.valueOf(found);
-    }
-
-    private boolean exists(String sql, String... args) {
-        return string(sql, args) != null;
-    }
-
-    private String string(String sql, String... args) {
-        try (Cursor cursor = db().rawQuery(sql, args)) {
-            return cursor.moveToFirst() ? cursor.getString(0) : null;
-        }
-    }
-
-    private SQLiteDatabase db() {
-        return database.getWritableDatabase();
+    private static void putSync(SyncedEntity row, SyncRecord record) {
+        row.updatedAt = record.updatedAt();
+        row.dirty = false;
+        row.serverSeq = record.serverSeq();
     }
 }

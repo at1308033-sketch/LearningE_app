@@ -1,85 +1,47 @@
 package com.learninge.app.data.dao;
 
-import android.database.Cursor;
+import androidx.room.Dao;
+import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
+import androidx.room.Query;
 
-import com.learninge.app.data.db.DatabaseHelper;
+import com.learninge.app.data.entity.QuizAnswerEntity;
+import com.learninge.app.data.entity.QuizAttemptEntity;
 import com.learninge.app.data.model.QuizAttemptSummary;
 import com.learninge.app.data.model.QuizWrongAnswer;
 import com.learninge.app.domain.DeckService;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Truy vấn lịch sử lượt quiz và câu trả lời sai ({@code quiz_attempts}, {@code quiz_answers}).
+ * Lượt quiz và câu trả lời ({@code quiz_attempts}, {@code quiz_answers}).
  */
-public final class QuizAttemptDao {
-    private static final String SELECT_SUMMARY =
-            "SELECT a.id, a.deck_id, d.name, a.source_type, a.score, a.correct_count, a.total_count, "
-                    + "a.duration_sec, a.created_at FROM quiz_attempts a "
-                    + "LEFT JOIN decks d ON d.id = a.deck_id ";
+@Dao
+public interface QuizAttemptDao {
+    String SELECT_SUMMARY = "SELECT a.id, COALESCE(a.deck_id, -1) AS deckId, "
+            + "CASE WHEN a.deck_id = " + DeckService.FAVORITES + " THEN '" + DeckService.FAVORITES_NAME + "' "
+            + "WHEN TRIM(COALESCE(d.name, '')) = '' THEN 'Quiz' ELSE d.name END AS deckName, "
+            + "a.source_type AS sourceType, a.score, a.correct_count AS correctCount, a.total_count AS totalCount, "
+            + "a.duration_sec AS durationSec, a.created_at AS createdAt FROM quiz_attempts a "
+            + "LEFT JOIN decks d ON d.id = a.deck_id ";
 
-    private final DatabaseHelper database;
+    @Query(SELECT_SUMMARY + "WHERE a.user_id = :userId ORDER BY a.created_at DESC, a.id DESC")
+    List<QuizAttemptSummary> listByUser(long userId);
 
-    public QuizAttemptDao(DatabaseHelper database) {
-        this.database = database;
-    }
+    @Query(SELECT_SUMMARY + "WHERE a.id = :attemptId AND a.user_id = :userId")
+    QuizAttemptSummary findById(long attemptId, long userId);
 
-    public List<QuizAttemptSummary> listByUser(long userId) {
-        List<QuizAttemptSummary> result = new ArrayList<>();
-        try (Cursor cursor = database.getReadableDatabase().rawQuery(
-                SELECT_SUMMARY + "WHERE a.user_id = ? ORDER BY a.created_at DESC, a.id DESC",
-                new String[]{String.valueOf(userId)})) {
-            while (cursor.moveToNext()) {
-                result.add(readSummary(cursor));
-            }
-        }
-        return result;
-    }
+    @Query("SELECT COALESCE(word_id, -1) AS wordId, prompt, user_answer AS userAnswer, "
+            + "correct_answer AS correctAnswer FROM quiz_answers WHERE attempt_id = :attemptId AND is_correct = 0 "
+            + "ORDER BY id")
+    List<QuizWrongAnswer> listWrongAnswers(long attemptId);
 
-    public QuizAttemptSummary findById(long attemptId, long userId) {
-        try (Cursor cursor = database.getReadableDatabase().rawQuery(
-                SELECT_SUMMARY + "WHERE a.id = ? AND a.user_id = ?",
-                new String[]{String.valueOf(attemptId), String.valueOf(userId)})) {
-            return cursor.moveToFirst() ? readSummary(cursor) : null;
-        }
-    }
+    @Insert
+    long insert(QuizAttemptEntity attempt);
 
-    public List<QuizWrongAnswer> listWrongAnswers(long attemptId) {
-        List<QuizWrongAnswer> result = new ArrayList<>();
-        try (Cursor cursor = database.getReadableDatabase().rawQuery(
-                "SELECT word_id, prompt, user_answer, correct_answer FROM quiz_answers "
-                        + "WHERE attempt_id = ? AND is_correct = 0 ORDER BY id ASC",
-                new String[]{String.valueOf(attemptId)})) {
-            while (cursor.moveToNext()) {
-                long wordId = cursor.isNull(0) ? -1L : cursor.getLong(0);
-                result.add(new QuizWrongAnswer(wordId, cursor.getString(1),
-                        cursor.getString(2), cursor.getString(3)));
-            }
-        }
-        return result;
-    }
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    long insertIfAbsent(QuizAttemptEntity attempt);
 
-    private static QuizAttemptSummary readSummary(Cursor cursor) {
-        long deckId = cursor.isNull(1) ? -1L : cursor.getLong(1);
-        String rawName = cursor.isNull(2) ? null : cursor.getString(2);
-        String deckName;
-        if (deckId == DeckService.FAVORITES) {
-            deckName = DeckService.FAVORITES_NAME;
-        } else if (rawName == null || rawName.isBlank()) {
-            deckName = "Quiz";
-        } else {
-            deckName = rawName;
-        }
-        return new QuizAttemptSummary(
-                cursor.getLong(0),
-                deckId,
-                deckName,
-                cursor.getString(3),
-                cursor.getInt(4),
-                cursor.getInt(5),
-                cursor.getInt(6),
-                cursor.getInt(7),
-                cursor.getLong(8));
-    }
+    @Insert
+    void insertAnswers(List<QuizAnswerEntity> answers);
 }

@@ -9,7 +9,7 @@ import android.database.Cursor;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import com.learninge.app.TestApp;
-import com.learninge.app.data.db.DatabaseHelper;
+import com.learninge.app.data.db.AppDatabase;
 import com.learninge.app.data.model.XpSource;
 import com.learninge.app.data.repo.AccountRepository;
 import com.learninge.app.domain.rules.StreakCalculator;
@@ -34,7 +34,7 @@ public class DaoContractTest {
             "favorites", "study_log", "quiz_attempts", "exam_attempts", "xp_events", "leaderboard_cache");
 
     private TestApp app;
-    private DatabaseHelper database;
+    private AppDatabase database;
 
     @Before
     public void open() {
@@ -51,7 +51,7 @@ public class DaoContractTest {
 
     @Test
     public void cardProgress_savedTwice_isOneDirtyRowWithNewTime() {
-        CardProgressDao cards = new CardProgressDao(database);
+        CardProgressDao cards = database.cardProgressDao();
         cards.save(1, 11, 2, TODAY.plusDays(2), TODAY, 100, false);
         app.sql("UPDATE card_progress SET dirty = 0");
         cards.save(1, 11, 3, TODAY.plusDays(4), TODAY, 200, false);
@@ -62,7 +62,7 @@ public class DaoContractTest {
 
     @Test
     public void cardProgress_forgotten_countsLapsesOnInsertAndUpdate() {
-        CardProgressDao cards = new CardProgressDao(database);
+        CardProgressDao cards = database.cardProgressDao();
         cards.save(1, 11, 1, TODAY.plusDays(1), TODAY, 100, true);
         assertEquals(1, app.number("SELECT lapse_count FROM card_progress"));
         cards.save(1, 11, 2, TODAY.plusDays(2), TODAY, 200, false);
@@ -73,8 +73,8 @@ public class DaoContractTest {
 
     @Test
     public void deckAndWord_everyWriteSetsDirtyAndUpdatedAt() {
-        DeckDao decks = new DeckDao(database);
-        WordDao words = new WordDao(database);
+        DeckDao decks = database.deckDao();
+        WordDao words = database.wordDao();
         long deckId = decks.insert(1, "Bộ", null, "en", 100);
         long wordId = words.insert(deckId, word("cat"), "en", 100);
         app.sql("UPDATE decks SET dirty = 0 WHERE id = " + deckId);
@@ -91,7 +91,7 @@ public class DaoContractTest {
 
     @Test
     public void favorite_toggledManyTimes_isOneRow() {
-        FavoriteDao favorites = new FavoriteDao(database);
+        FavoriteDao favorites = database.favoriteDao();
         for (int i = 0; i < 5; i++) {
             favorites.set(1, 11, i % 2 == 0, i);
         }
@@ -101,14 +101,14 @@ public class DaoContractTest {
 
     @Test
     public void streak_isNotMarkedForSync() {
-        new SettingsDao(database).saveStreak(1, StreakCalculator.of(List.of(TODAY)));
+        database.settingsDao().saveStreak(1, StreakCalculator.of(List.of(TODAY)));
         assertEquals(1, app.number("SELECT current_streak FROM user_settings WHERE user_id = 1"));
         assertEquals(0, app.number("SELECT dirty FROM user_settings WHERE user_id = 1"));
     }
 
     @Test
     public void leaderboardCache_keepsTwoWeeks() {
-        LeaderboardCacheDao cache = new LeaderboardCacheDao(database);
+        LeaderboardCacheDao cache = database.leaderboardCacheDao();
         for (int week = 0; week < 4; week++) {
             cache.save(1, LocalDate.of(2026, 11, 2).plusWeeks(week), new byte[]{(byte) week}, week);
         }
@@ -128,7 +128,7 @@ public class DaoContractTest {
             assertEquals(table, 0, countOfUser1(table));
         }
         assertEquals(0, app.number("SELECT COUNT(*) FROM quiz_answers"));
-        assertNull(new UserDao(database).findById(1));
+        assertNull(database.userDao().findById(1));
         assertEquals(1, app.number("SELECT COUNT(*) FROM users"));
         // Nội dung có sẵn không thuộc người dùng nào nên còn nguyên.
         assertEquals(1, app.number("SELECT COUNT(*) FROM words"));
@@ -149,12 +149,12 @@ public class DaoContractTest {
     }
 
     private void fillEverything() {
-        new CardProgressDao(database).save(1, 11, 2, TODAY, TODAY, 1, false);
-        new FavoriteDao(database).set(1, 11, true, 1);
-        long deckId = new DeckDao(database).insert(1, "Bộ", null, "en", 1);
-        new WordDao(database).insert(deckId, word("cat"), "en", 1);
-        new XpDao(database).insert(1, XpSource.QUIZ, null, 1, 0, 1, TODAY, 1);
-        new LeaderboardCacheDao(database).save(1, TODAY, new byte[]{1}, 1);
+        database.cardProgressDao().save(1, 11, 2, TODAY, TODAY, 1, false);
+        database.favoriteDao().set(1, 11, true, 1);
+        long deckId = database.deckDao().insert(1, "Bộ", null, "en", 1);
+        database.wordDao().insert(deckId, word("cat"), "en", 1);
+        database.xpDao().insert(1, XpSource.QUIZ, null, 1, 0, 1, TODAY, 1);
+        database.leaderboardCacheDao().save(1, TODAY, new byte[]{1}, 1);
         app.sql("INSERT INTO study_log (uuid, user_id, activity_type, study_date, created_at, updated_at) "
                 + "VALUES ('s', 1, 'QUIZ', '2026-11-10', 0, 0)");
         app.sql("INSERT INTO quiz_attempts (id, uuid, user_id, source_type, deck_id, score, correct_count, "
@@ -169,7 +169,7 @@ public class DaoContractTest {
 
     private void assertPlan(String index, String query) {
         List<String> steps = new ArrayList<>();
-        try (Cursor cursor = app.db.rawQuery("EXPLAIN QUERY PLAN " + query, null)) {
+        try (Cursor cursor = app.db.query("EXPLAIN QUERY PLAN " + query)) {
             while (cursor.moveToNext()) {
                 steps.add(cursor.getString(3));
             }

@@ -1,88 +1,74 @@
 package com.learninge.app.data.dao;
 
-import android.content.ContentValues;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
+import androidx.room.Dao;
+import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
+import androidx.room.Query;
+import androidx.room.Transaction;
 
-import com.learninge.app.data.db.DatabaseHelper;
-import com.learninge.app.data.db.DbContract;
-import com.learninge.app.data.db.DbContract.Sync;
+import com.learninge.app.data.entity.SettingsEntity;
 import com.learninge.app.data.model.Settings;
 import com.learninge.app.domain.rules.StreakCalculator;
-
-import java.util.Objects;
 
 /**
  * Bảng {@code user_settings}.
  */
-public final class SettingsDao {
-    private static final String[] COLUMNS = {DbContract.Settings.LEVEL, DbContract.Settings.DAILY_GOAL,
-            DbContract.Settings.REMINDER_ENABLED, DbContract.Settings.REMINDER_MINUTE};
-
-    private final DatabaseHelper database;
-
-    public SettingsDao(DatabaseHelper database) {
-        this.database = database;
-    }
+@Dao
+public abstract class SettingsDao {
 
     /**
      * Tạo cài đặt mặc định nếu chưa có. {@code updated_at = 0} để bản trên máy chủ luôn thắng khi kéo về.
      */
     public void insertDefaults(long userId) {
-        ContentValues values = new ContentValues();
-        values.put(DbContract.Settings.USER_ID, userId);
-        values.put(Sync.UPDATED_AT, 0);
-        database.getWritableDatabase().insertWithOnConflict(DbContract.Settings.TABLE, null, values,
-                SQLiteDatabase.CONFLICT_IGNORE);
+        SettingsEntity settings = new SettingsEntity();
+        settings.userId = userId;
+        insertIfAbsent(settings);
     }
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract void insertIfAbsent(SettingsEntity settings);
 
     /**
      * Chuỗi ngày tính lại được từ nhật ký nên không đánh dấu chờ đẩy.
      */
     public void saveStreak(long userId, StreakCalculator.Streak streak) {
-        ContentValues values = new ContentValues();
-        values.put(DbContract.Settings.CURRENT_STREAK, streak.current);
-        values.put(DbContract.Settings.LONGEST_STREAK, streak.longest);
-        values.put(DbContract.Settings.LAST_STUDY_DATE,
+        updateStreak(userId, streak.current, streak.longest,
                 streak.lastStudyDate == null ? null : streak.lastStudyDate.toString());
-        database.getWritableDatabase().update(DbContract.Settings.TABLE, values,
-                DbContract.Settings.USER_ID + " = ?", new String[]{String.valueOf(userId)});
     }
 
+    @Query("UPDATE user_settings SET current_streak = :current, longest_streak = :longest, "
+            + "last_study_date = :lastStudyDate WHERE user_id = :userId")
+    abstract void updateStreak(long userId, int current, int longest, String lastStudyDate);
+
+    /**
+     * Giờ/bật tắt nhắc là cài đặt riêng của máy, chỉ đánh dấu đồng bộ khi level/mục tiêu đổi.
+     */
+    @Transaction
     public void updatePreferences(long userId, String level, int dailyGoal, boolean reminderEnabled,
                                   int reminderMinute, long now) {
         insertDefaults(userId);
-        ContentValues values = new ContentValues();
-        values.put(DbContract.Settings.LEVEL, level);
-        values.put(DbContract.Settings.DAILY_GOAL, dailyGoal);
-        values.put(DbContract.Settings.REMINDER_ENABLED, reminderEnabled ? 1 : 0);
-        values.put(DbContract.Settings.REMINDER_MINUTE, reminderMinute);
-        String[] args = {String.valueOf(userId)};
-        // Giờ/bật tắt nhắc là cài đặt riêng của máy, chỉ đánh dấu đồng bộ khi level/mục tiêu đổi.
-        if (preferencesChanged(userId, level, dailyGoal)) {
-            values.put(Sync.UPDATED_AT, now);
-            values.put(Sync.DIRTY, 1);
-        }
-        database.getWritableDatabase().update(DbContract.Settings.TABLE, values,
-                DbContract.Settings.USER_ID + " = ?", args);
+        updateReminder(userId, reminderEnabled, reminderMinute);
+        updateGoal(userId, level, dailyGoal, now);
     }
 
-    private boolean preferencesChanged(long userId, String level, int dailyGoal) {
-        String[] columns = {DbContract.Settings.LEVEL, DbContract.Settings.DAILY_GOAL};
-        try (Cursor cursor = database.getReadableDatabase().query(DbContract.Settings.TABLE, columns,
-                DbContract.Settings.USER_ID + " = ?", new String[]{String.valueOf(userId)},
-                null, null, null)) {
-            return !cursor.moveToFirst()
-                    || !Objects.equals(level, cursor.getString(0))
-                    || dailyGoal != cursor.getInt(1);
-        }
-    }
+    @Query("UPDATE user_settings SET reminder_enabled = :isEnabled, reminder_minute = :minute WHERE user_id = :userId")
+    abstract void updateReminder(long userId, boolean isEnabled, int minute);
 
-    public Settings find(long userId) {
-        try (Cursor cursor = database.getReadableDatabase().query(DbContract.Settings.TABLE, COLUMNS,
-                DbContract.Settings.USER_ID + " = ?", new String[]{String.valueOf(userId)}, null, null, null)) {
-            return cursor.moveToFirst() ? new Settings(cursor.getString(0),
-                    cursor.getInt(1), cursor.getInt(2) == 1, cursor.getInt(3)) : null;
-        }
-    }
+    @Query("UPDATE user_settings SET level = :level, daily_goal = :dailyGoal, updated_at = :now, dirty = 1 "
+            + "WHERE user_id = :userId AND (level <> :level OR daily_goal <> :dailyGoal)")
+    abstract void updateGoal(long userId, String level, int dailyGoal, long now);
+
+    @Query("SELECT level, daily_goal AS dailyGoal, reminder_enabled AS isReminderEnabled, "
+            + "reminder_minute AS reminderMinute FROM user_settings WHERE user_id = :userId")
+    public abstract Settings find(long userId);
+
+    @Query("SELECT * FROM user_settings WHERE user_id = :userId")
+    public abstract SettingsEntity findRow(long userId);
+
+    /**
+     * Ghi bản của máy chủ.
+     */
+    @Query("UPDATE user_settings SET level = :level, daily_goal = :dailyGoal, updated_at = :updatedAt, dirty = 0 "
+            + "WHERE user_id = :userId")
+    public abstract void applyRemote(long userId, String level, int dailyGoal, long updatedAt);
 }

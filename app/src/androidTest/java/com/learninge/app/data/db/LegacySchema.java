@@ -1,9 +1,10 @@
 package com.learninge.app.data.db;
 
 /**
- * DDL theo phiên bản. Thời điểm = epoch millis UTC, ngày = yyyy-MM-dd, boolean = 0/1.
+ * Lược đồ của các bản app trước khi dùng Room (phiên bản 1-4), giữ lại để thử nâng cấp. Thời điểm = epoch millis UTC,
+ * ngày = yyyy-MM-dd, boolean = 0/1.
  */
-final class DbSchema {
+final class LegacySchema {
     private static final String BOOL = " INTEGER NOT NULL DEFAULT 0 CHECK (%1$s IN (0,1))";
 
     private static final String SYNC = "updated_at INTEGER NOT NULL, "
@@ -162,6 +163,6 @@ final class DbSchema {
             "CREATE TABLE seed_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
     };
 
-    private DbSchema() {
+    private LegacySchema() {
     }
 }

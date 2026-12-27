@@ -84,7 +84,7 @@ tools/sync-content.ps1 -Server D:\path\to\LearningE_Server   # cập nhật seed
 tools/sync-proto.ps1 -Server D:\path\to\LearningE_Server     # cập nhật proto + proto.lock
 ```
 
-Đổi lược đồ CSDL thì tăng `DATABASE_VERSION` trong `DatabaseHelper` và viết bước `onUpgrade`.
+Đổi lược đồ CSDL thì sửa entity, tăng `AppDatabase.VERSION`, thêm bước vào `Migrations` và commit tệp mới trong `app/schemas`.
 
 ## 5. Sự cố thường gặp
 
@@ -97,8 +97,8 @@ tools/sync-proto.ps1 -Server D:\path\to\LearningE_Server     # cập nhật prot
 | `Bản release cần learninge.releaseGrpcHost` | Thêm khóa đó vào `local.properties` (mục 2) |
 | Không thấy nút Google, ô Turnstile, hoặc đăng nhập Google lỗi | Xem [SETUP-AUTH.md](SETUP-AUTH.md) mục 5 |
 | Đăng nhập báo mất mạng / không kết nối được server | Server chưa chạy, sai host/port; trên máy thật bản debug phải khai `learninge.grpcLanHosts` |
-| Crash sau khi đổi lược đồ CSDL | Quên tăng `DATABASE_VERSION` / thiếu `onUpgrade`; khi phát triển có thể gỡ app để tạo CSDL mới |
+| Crash sau khi đổi lược đồ CSDL | Quên tăng `AppDatabase.VERSION` / thiếu bước trong `Migrations`; khi phát triển có thể gỡ app để tạo CSDL mới |
 | Bấm loa không đọc | Máy thiếu giọng đọc: Cài đặt → Ngôn ngữ → Chuyển văn bản thành giọng nói → tải giọng tiếng Anh |
 | Nhắc học không hiện | Cấp quyền thông báo; tắt tối ưu pin cho LearningE (Xiaomi/Oppo/Samsung); kiểm tra bằng `adb shell dumpsys alarm` |
 | Import CSV lỗi dấu / sai định dạng | Lưu file dạng *CSV UTF-8*, dấu phẩy, tối đa 1 MB / 2000 dòng |
-| Lấy CSDL ra xem | `adb exec-out run-as com.learninge.app cat databases/learninge.db > learninge.db` rồi mở bằng DB Browser for SQLite |
+| Lấy CSDL ra xem | Tắt app, lấy cả `learninge.db` và `learninge.db-wal` (dữ liệu mới có thể còn ở tệp `-wal`): `adb exec-out run-as com.learninge.app cat databases/learninge.db > learninge.db`, làm tương tự với `-wal`, để chung thư mục rồi mở bằng DB Browser for SQLite |

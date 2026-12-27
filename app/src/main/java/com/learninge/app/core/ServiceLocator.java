@@ -7,19 +7,7 @@ import android.os.Build;
 
 import androidx.annotation.VisibleForTesting;
 
-import com.learninge.app.data.dao.CardProgressDao;
-import com.learninge.app.data.dao.DeckDao;
-import com.learninge.app.data.dao.ExamDao;
-import com.learninge.app.data.dao.FavoriteDao;
-import com.learninge.app.data.dao.LanguageDao;
-import com.learninge.app.data.dao.LeaderboardCacheDao;
-import com.learninge.app.data.dao.QuizAttemptDao;
-import com.learninge.app.data.dao.SettingsDao;
-import com.learninge.app.data.dao.StatisticsDao;
-import com.learninge.app.data.dao.UserDao;
-import com.learninge.app.data.dao.WordDao;
-import com.learninge.app.data.dao.XpDao;
-import com.learninge.app.data.db.DatabaseHelper;
+import com.learninge.app.data.db.AppDatabase;
 import com.learninge.app.data.db.SeedLoader;
 import com.learninge.app.data.io.SafFiles;
 import com.learninge.app.data.remote.AuthRemote;
@@ -52,6 +40,7 @@ import com.learninge.app.domain.StudyService;
 import com.learninge.app.domain.XpService;
 import com.learninge.app.sync.SyncManager;
 import com.learninge.app.sync.SyncScheduler;
+import com.learninge.app.sync.SyncWork;
 
 import java.time.Clock;
 import java.time.ZoneId;
@@ -64,7 +53,7 @@ public final class ServiceLocator {
     private final AppExecutors executors = new AppExecutors();
     private final Clock fixedClock;
     private final SessionStore sessionStore;
-    private final DatabaseHelper database;
+    private final AppDatabase database;
     private final LanguageRegistry languages;
     private final TokenStore tokenStore;
     private final NetworkMonitor networkMonitor;
@@ -72,29 +61,31 @@ public final class ServiceLocator {
     private final SyncRepository syncRepository;
     private final SyncManager syncManager;
     private final SyncScheduler syncScheduler;
+    private final SyncWork syncWork;
     private final AssetPhoneticDataSource assetPhonetics;
     private GrpcClient grpcClient;
 
     public ServiceLocator(Context context) {
-        this(context, new DatabaseHelper(context), null);
+        this(context, AppDatabase.create(context), null);
         syncScheduler.start();
     }
 
-    private ServiceLocator(Context context, DatabaseHelper database, Clock fixedClock) {
+    private ServiceLocator(Context context, AppDatabase database, Clock fixedClock) {
         this.context = context.getApplicationContext();
         this.fixedClock = fixedClock;
         sessionStore = new SessionStore(context);
         // Chỉ mở tệp CSDL ở lần truy vấn đầu tiên, trên luồng nền.
         this.database = database;
         assetPhonetics = new AssetPhoneticDataSource(this.context);
-        languages = new LanguageRegistry(new LanguageDao(database));
+        languages = new LanguageRegistry(database.languageDao());
         tokenStore = new TokenStore(context);
         networkMonitor = new NetworkMonitor(context);
         syncRepository = new SyncRepository(database);
         syncManager = new SyncManager(() -> new SyncRemote(grpcClient()), syncRepository, sessionStore, executors,
                 clock());
+        syncWork = new SyncWork(context);
         syncScheduler = new SyncScheduler(syncManager, syncRepository, sessionStore, networkMonitor, executors,
-                () -> contentService().update());
+                () -> contentService().update(), syncWork);
     }
 
     /**
@@ -102,7 +93,7 @@ public final class ServiceLocator {
      */
     @VisibleForTesting
     public static ServiceLocator inMemory(Context context, Clock clock) {
-        return new ServiceLocator(context, new DatabaseHelper(context, null), clock);
+        return new ServiceLocator(context, AppDatabase.inMemory(context), clock);
     }
 
     public AppExecutors executors() {
@@ -120,7 +111,7 @@ public final class ServiceLocator {
         return sessionStore;
     }
 
-    public DatabaseHelper database() {
+    public AppDatabase database() {
         return database;
     }
 
@@ -134,6 +125,10 @@ public final class ServiceLocator {
 
     public SyncManager syncManager() {
         return syncManager;
+    }
+
+    public SyncWork syncWork() {
+        return syncWork;
     }
 
     public SyncScheduler syncScheduler() {
@@ -179,8 +174,8 @@ public final class ServiceLocator {
     }
 
     public DeckService deckService() {
-        return new DeckService(new DeckDao(database), new WordDao(database), new SettingsDao(database),
-                new FavoriteDao(database), languages, sessionStore, clock());
+        return new DeckService(database.deckDao(), database.wordDao(), database.settingsDao(),
+                database.favoriteDao(), languages, sessionStore, clock());
     }
 
     public AssetPhoneticDataSource assetPhonetics() {
@@ -192,7 +187,7 @@ public final class ServiceLocator {
     }
 
     public DeckEditor deckEditor() {
-        return new DeckEditor(new DeckDao(database), new WordDao(database), new DeckRepository(database),
+        return new DeckEditor(database.deckDao(), database.wordDao(), new DeckRepository(database),
                 deckService(), sessionStore, clock());
     }
 
@@ -201,37 +196,37 @@ public final class ServiceLocator {
     }
 
     public ProgressService progressService() {
-        return new ProgressService(new ProgressRepository(database), new CardProgressDao(database),
-                new DeckDao(database), new SettingsDao(database), new UserDao(database), sessionStore, clock());
+        return new ProgressService(new ProgressRepository(database), database.cardProgressDao(),
+                database.deckDao(), database.settingsDao(), database.userDao(), sessionStore, clock());
     }
 
     public StatisticsService statisticsService() {
-        return new StatisticsService(new StatisticsDao(database), new CardProgressDao(database),
+        return new StatisticsService(database.statisticsDao(), database.cardProgressDao(),
                 new ProgressRepository(database), deckService(), sessionStore, clock());
     }
 
     public StudyService studyService() {
-        return new StudyService(new WordDao(database), new CardProgressDao(database), new StudyRepository(database),
-                new QuizAttemptDao(database), new StatisticsDao(database), new UserDao(database), deckService(),
+        return new StudyService(database.wordDao(), database.cardProgressDao(), new StudyRepository(database),
+                database.quizAttemptDao(), database.statisticsDao(), database.userDao(), deckService(),
                 progressService(), xpService(), sessionStore, clock());
     }
 
     public XpService xpService() {
-        return new XpService(new XpDao(database), sessionStore, clock());
+        return new XpService(database.xpDao(), sessionStore, clock());
     }
 
     public LeaderboardService leaderboardService() {
-        return new LeaderboardService(() -> new LeaderboardRemote(grpcClient()), new LeaderboardCacheDao(database),
+        return new LeaderboardService(() -> new LeaderboardRemote(grpcClient()), database.leaderboardCacheDao(),
                 sessionStore, executors, clock());
     }
 
     public ExamService examService() {
-        return new ExamService(new ExamDao(database), new ExamRepository(database), progressService(), xpService(),
+        return new ExamService(database.examDao(), new ExamRepository(database), progressService(), xpService(),
                 sessionStore, clock());
     }
 
     public ImportExportService importExportService() {
-        return new ImportExportService(new SafFiles(context), new DeckDao(database), new WordDao(database),
+        return new ImportExportService(new SafFiles(context), database.deckDao(), database.wordDao(),
                 new DeckRepository(database), deckService(), sessionStore, executors, clock());
     }
 
@@ -256,6 +251,6 @@ public final class ServiceLocator {
      * Gọi trên luồng {@code dbWrite}.
      */
     public SeedLoader seedLoader() {
-        return new SeedLoader(context, database.getWritableDatabase(), clock());
+        return new SeedLoader(context, database, clock());
     }
 }
