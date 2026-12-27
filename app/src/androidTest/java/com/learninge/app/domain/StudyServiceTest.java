@@ -187,14 +187,22 @@ public class StudyServiceTest {
     }
 
     @Test
-    public void reviewSession_ordersByDateThenBoxAndSkipsFuture() {
+    public void reviewSession_ordersByPriorityAndSkipsFuture() {
         app.progress(10, 3, "2026-11-10");
         app.progress(11, 1, "2026-11-10");
         app.progress(12, 5, "2026-11-08");
         app.progress(13, 2, "2026-11-11");
-        List<Long> ids = service.reviewSession().value.stream().map(card -> card.item().word().id())
+        // Điểm ReviewPriority: từ 11 = 8 (hộp 1), từ 10 = 4 (hộp 3), từ 12 = 2 (hộp 5, quá hạn 2 ngày).
+        assertEquals(List.of(11L, 10L, 12L), reviewIds());
+
+        // Từ 12 quên 3 lần thì thành 11 điểm, lên đầu.
+        app.sql("UPDATE card_progress SET lapse_count = 3 WHERE word_id = 12");
+        assertEquals(List.of(12L, 11L, 10L), reviewIds());
+    }
+
+    private List<Long> reviewIds() {
+        return service.reviewSession().value.stream().map(card -> card.item().word().id())
                 .collect(java.util.stream.Collectors.toList());
-        assertEquals(List.of(12L, 11L, 10L), ids);
     }
 
     @Test
