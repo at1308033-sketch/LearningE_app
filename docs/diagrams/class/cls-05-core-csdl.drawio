@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="c2" value="&lt;b&gt;Lớp nền tảng (core) và cơ sở dữ liệu SQLite (data.db)&lt;/b&gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;resizable=1;fontSize=14;fontColor=#000000;spacing=0;verticalAlign=middle;align=left;spacingLeft=0;" parent="1" vertex="1">
+        <mxCell id="c2" value="&lt;b&gt;Lớp nền tảng (core) và cơ sở dữ liệu Room (data.db)&lt;/b&gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;resizable=1;fontSize=14;fontColor=#000000;spacing=0;verticalAlign=middle;align=left;spacingLeft=0;" parent="1" vertex="1">
           <mxGeometry x="894.52" y="10.26" width="357.21" height="16.94" as="geometry" />
         </mxCell>
         <mxCell id="c3" value="&lt;b&gt;com.learninge.app.core&lt;/b&gt;" style="shape=folder;html=1;fillColor=#FAFAFF;strokeColor=#8B88A8;strokeWidth=1.5;fontFamily=Arial;fontSize=13;tabWidth=165.88;tabHeight=21.73;tabPosition=left;fontStyle=1;container=1;collapsible=0;fontColor=#000000;spacing=0;verticalAlign=top;align=left;spacingLeft=4;spacingTop=2.24;" parent="1" vertex="1">
@@ -19,7 +19,7 @@
         <mxCell id="c8" value="" style="line;html=1;strokeColor=#5146E0;strokeWidth=1;fillColor=none;dashed=1;" parent="c6" vertex="1">
           <mxGeometry x="0" y="139.84" width="286.32" height="8" as="geometry" />
         </mxCell>
-        <mxCell id="c9" value="-AppExecutors executors&lt;br&gt;-SessionStore sessionStore&lt;br&gt;-DatabaseHelper database&lt;br&gt;-SessionEvents sessionEvents&lt;br&gt;+ServiceLocator(Context)&lt;br&gt;&lt;u&gt;+inMemory(Context, Clock) : ServiceLocator&lt;/u&gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.57;" parent="c6" vertex="1">
+        <mxCell id="c9" value="-AppExecutors executors&lt;br&gt;-SessionStore sessionStore&lt;br&gt;-AppDatabase database&lt;br&gt;-SessionEvents sessionEvents&lt;br&gt;+ServiceLocator(Context)&lt;br&gt;&lt;u&gt;+inMemory(Context, Clock) : ServiceLocator&lt;/u&gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.57;" parent="c6" vertex="1">
           <mxGeometry x="0" y="41.46" width="286.32" height="102.38" as="geometry" />
         </mxCell>
         <mxCell id="c10" value="+grpcClient() : GrpcClient&lt;br&gt;+authService() : AuthService&lt;br&gt;+deckService() : DeckService&lt;br&gt;+studyService() : StudyService&lt;br&gt;+examService() : ExamService&lt;br&gt;+xpService() : XpService&lt;br&gt;+... (các dịch vụ còn lại)" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.63;" parent="c6" vertex="1">
@@ -97,7 +97,7 @@
         <mxCell id="c4" value="&lt;b&gt;com.learninge.app.data.db&lt;/b&gt;" style="shape=folder;html=1;fillColor=#FAFAFF;strokeColor=#8B88A8;strokeWidth=1.5;fontFamily=Arial;fontSize=13;tabWidth=186.01;tabHeight=21.73;tabPosition=left;fontStyle=1;container=1;collapsible=0;fontColor=#000000;spacing=0;verticalAlign=top;align=left;spacingLeft=4;spacingTop=2.24;" parent="1" vertex="1">
           <mxGeometry x="1027.8" y="797.94" width="660" height="744" as="geometry" />
         </mxCell>
-        <mxCell id="c34" value="DatabaseHelper" style="swimlane;html=1;fillColor=#ECEBFF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;startSize=30;swimlaneFillColor=#FFFFFF;container=1;collapsible=0;fontStyle=0;swimlaneLine=1;rounded=1;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;spacingLeft=30;" parent="c4" vertex="1">
+        <mxCell id="c34" value="AppDatabase" style="swimlane;html=1;fillColor=#ECEBFF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;startSize=30;swimlaneFillColor=#FFFFFF;container=1;collapsible=0;fontStyle=0;swimlaneLine=1;rounded=1;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;spacingLeft=30;" parent="c4" vertex="1">
           <mxGeometry x="16.5" y="414" width="278.81" height="156.11" as="geometry" />
         </mxCell>
         <mxCell id="c35" value="C" style="ellipse;html=1;fillColor=#ADD1B2;strokeColor=#181818;strokeWidth=1;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#000000;" parent="c34" vertex="1">
@@ -106,32 +106,26 @@
         <mxCell id="c36" value="" style="line;html=1;strokeColor=#5146E0;strokeWidth=0.5;fillColor=none;dashed=0;" parent="c34" vertex="1">
           <mxGeometry x="0" y="65.46" width="278.81" height="8" as="geometry" />
         </mxCell>
-        <mxCell id="c37" value="&lt;u&gt;+String DATABASE_NAME = &quot;learninge.db&quot;&lt;/u&gt;&lt;br&gt;&lt;u&gt;-int DATABASE_VERSION = 3&lt;/u&gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.31;" parent="c34" vertex="1">
+        <mxCell id="c37" value="&lt;u&gt;+String DATABASE_NAME = &quot;learninge.db&quot;&lt;/u&gt;&lt;br&gt;&lt;u&gt;~int VERSION = 5&lt;/u&gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.31;" parent="c34" vertex="1">
           <mxGeometry x="0" y="30" width="278.81" height="39.46" as="geometry" />
         </mxCell>
-        <mxCell id="c38" value="+DatabaseHelper(Context)&lt;br&gt;+DatabaseHelper(Context, String)&lt;br&gt;+onConfigure(SQLiteDatabase)&lt;br&gt;+onCreate(SQLiteDatabase)&lt;br&gt;+onUpgrade(SQLiteDatabase, int, int)" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.5;" parent="c34" vertex="1">
+        <mxCell id="c38" value="&lt;u&gt;+create(Context) : AppDatabase&lt;/u&gt;&lt;br&gt;&lt;u&gt;+inMemory(Context) : AppDatabase&lt;/u&gt;&lt;br&gt;+cardProgressDao() : CardProgressDao&lt;br&gt;+wordDao() : WordDao&lt;br&gt;+... (14 DAO còn lại)" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.5;" parent="c34" vertex="1">
           <mxGeometry x="0" y="69.46" width="278.81" height="86.65" as="geometry" />
         </mxCell>
-        <mxCell id="c39" value="&lt;i&gt;«Android»&lt;/i&gt;&lt;br&gt;SQLiteOpenHelper" style="swimlane;html=1;fillColor=#ECEBFF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;startSize=41.46;swimlaneFillColor=#FFFFFF;container=1;collapsible=0;fontStyle=0;swimlaneLine=1;rounded=1;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;spacingLeft=24;" parent="c4" vertex="1">
+        <mxCell id="c39" value="&lt;i&gt;«Room»&lt;/i&gt;&lt;br&gt;RoomDatabase" style="swimlane;html=1;fillColor=#ECEBFF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;startSize=41.46;swimlaneFillColor=#FFFFFF;container=1;collapsible=0;fontStyle=0;swimlaneLine=1;rounded=1;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;spacingLeft=24;" parent="c4" vertex="1">
           <mxGeometry x="33.5" y="655" width="144.59" height="49.46" as="geometry" />
         </mxCell>
         <mxCell id="c40" value="C" style="ellipse;html=1;fillColor=#ADD1B2;strokeColor=#181818;strokeWidth=1;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#000000;" parent="c39" vertex="1">
           <mxGeometry x="4" y="10.73" width="20" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="c41" value="&lt;i&gt;«final»&lt;/i&gt;&lt;br&gt;DbSchema" style="swimlane;html=1;fillColor=#ECEBFF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;startSize=41.46;swimlaneFillColor=#FFFFFF;container=1;collapsible=0;fontStyle=0;swimlaneLine=1;rounded=1;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;spacingLeft=24;" parent="c4" vertex="1">
-          <mxGeometry x="196.5" y="631" width="97.06" height="96.65" as="geometry" />
+        <mxCell id="c41" value="&lt;i&gt;«final»&lt;/i&gt;&lt;br&gt;Migrations" style="swimlane;html=1;fillColor=#ECEBFF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;startSize=41.46;swimlaneFillColor=#FFFFFF;container=1;collapsible=0;fontStyle=0;swimlaneLine=1;rounded=1;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;spacingLeft=24;" parent="c4" vertex="1">
+          <mxGeometry x="196.5" y="631" width="150" height="80.92" as="geometry" />
         </mxCell>
         <mxCell id="c42" value="C" style="ellipse;html=1;fillColor=#ADD1B2;strokeColor=#181818;strokeWidth=1;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#000000;" parent="c41" vertex="1">
-          <mxGeometry x="4" y="10.73" width="20" height="20" as="geometry" />
+          <mxGeometry x="18" y="10.73" width="20" height="20" as="geometry" />
         </mxCell>
-        <mxCell id="c43" value="&lt;u&gt;~String[] V1&lt;/u&gt;&lt;br&gt;&lt;u&gt;~String[] V2&lt;/u&gt;&lt;br&gt;&lt;u&gt;~String[] V3&lt;/u&gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.37;" parent="c41" vertex="1">
-          <mxGeometry x="0" y="41.46" width="97.06" height="55.19" as="geometry" />
-        </mxCell>
-        <mxCell id="c44" value="&lt;i&gt;«final»&lt;/i&gt;&lt;br&gt;DbContract" style="swimlane;html=1;fillColor=#ECEBFF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;startSize=41.46;swimlaneFillColor=#FFFFFF;container=1;collapsible=0;fontStyle=0;swimlaneLine=1;rounded=1;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;spacingLeft=24;" parent="c4" vertex="1">
-          <mxGeometry x="314" y="467.5" width="100.44" height="49.46" as="geometry" />
-        </mxCell>
-        <mxCell id="c45" value="C" style="ellipse;html=1;fillColor=#ADD1B2;strokeColor=#181818;strokeWidth=1;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#000000;" parent="c44" vertex="1">
-          <mxGeometry x="4" y="10.73" width="20" height="20" as="geometry" />
+        <mxCell id="c43" value="&lt;u&gt;~Migration[] ALL&lt;/u&gt;&lt;br&gt;1→2, 2→3, 3→4, 4→5" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.37;" parent="c41" vertex="1">
+          <mxGeometry x="0" y="41.46" width="150" height="39.46" as="geometry" />
         </mxCell>
         <mxCell id="c46" value="&lt;i&gt;«final»&lt;/i&gt;&lt;br&gt;SeedLoader" style="swimlane;html=1;fillColor=#ECEBFF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;startSize=41.46;swimlaneFillColor=#FFFFFF;container=1;collapsible=0;fontStyle=0;swimlaneLine=1;rounded=1;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;spacingLeft=30;" parent="c4" vertex="1">
           <mxGeometry x="300.5" y="42" width="300.93" height="136.11" as="geometry" />
@@ -142,10 +136,10 @@
         <mxCell id="c48" value="" style="line;html=1;strokeColor=#5146E0;strokeWidth=0.5;fillColor=none;dashed=0;" parent="c46" vertex="1">
           <mxGeometry x="0" y="92.65" width="300.93" height="8" as="geometry" />
         </mxCell>
-        <mxCell id="c49" value="-AssetManager assets&lt;br&gt;-SQLiteDatabase db&lt;br&gt;-ContentWriter writer" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.37;" parent="c46" vertex="1">
+        <mxCell id="c49" value="-AssetManager assets&lt;br&gt;-AppDatabase database&lt;br&gt;-ContentWriter writer" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.37;" parent="c46" vertex="1">
           <mxGeometry x="0" y="41.46" width="300.93" height="55.19" as="geometry" />
         </mxCell>
-        <mxCell id="c50" value="+SeedLoader(Context, SQLiteDatabase, Clock)&lt;br&gt;+loadIfNeeded(String) : Result&amp;lt;Void&amp;gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.31;" parent="c46" vertex="1">
+        <mxCell id="c50" value="+SeedLoader(Context, AppDatabase, Clock)&lt;br&gt;+loadIfNeeded(String) : Result&amp;lt;Void&amp;gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.31;" parent="c46" vertex="1">
           <mxGeometry x="0" y="96.65" width="300.93" height="39.46" as="geometry" />
         </mxCell>
         <mxCell id="c51" value="&lt;i&gt;«final»&lt;/i&gt;&lt;br&gt;ContentWriter" style="swimlane;html=1;fillColor=#ECEBFF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;startSize=41.46;swimlaneFillColor=#FFFFFF;container=1;collapsible=0;fontStyle=0;swimlaneLine=1;rounded=1;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;spacingLeft=30;" parent="c4" vertex="1">
@@ -157,25 +151,25 @@
         <mxCell id="c53" value="" style="line;html=1;strokeColor=#5146E0;strokeWidth=0.5;fillColor=none;dashed=0;" parent="c51" vertex="1">
           <mxGeometry x="0" y="76.92" width="211.18" height="8" as="geometry" />
         </mxCell>
-        <mxCell id="c54" value="-SQLiteDatabase db&lt;br&gt;-Clock clock" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.31;" parent="c51" vertex="1">
+        <mxCell id="c54" value="-AppDatabase database&lt;br&gt;-Clock clock" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.31;" parent="c51" vertex="1">
           <mxGeometry x="0" y="41.46" width="211.18" height="39.46" as="geometry" />
         </mxCell>
         <mxCell id="c55" value="+putLanguage(SeedLanguage)&lt;br&gt;+putDeck(SeedDeck)&lt;br&gt;+putExam(SeedExam)&lt;br&gt;+isNewer(String, long) : boolean&lt;br&gt;+installed(String, long)" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.5;" parent="c51" vertex="1">
           <mxGeometry x="0" y="80.92" width="211.18" height="86.65" as="geometry" />
         </mxCell>
-        <mxCell id="c56" value="&lt;i&gt;«final»&lt;/i&gt;&lt;br&gt;Tx" style="swimlane;html=1;fillColor=#ECEBFF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;startSize=41.46;swimlaneFillColor=#FFFFFF;container=1;collapsible=0;fontStyle=0;swimlaneLine=1;rounded=1;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;spacingLeft=30;" parent="c4" vertex="1">
+        <mxCell id="c56" value="&lt;i&gt;«final»&lt;/i&gt;&lt;br&gt;DbConstraints" style="swimlane;html=1;fillColor=#ECEBFF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;startSize=41.46;swimlaneFillColor=#FFFFFF;container=1;collapsible=0;fontStyle=0;swimlaneLine=1;rounded=1;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;spacingLeft=30;" parent="c4" vertex="1">
           <mxGeometry x="30" y="73.5" width="252.26" height="73.19" as="geometry" />
         </mxCell>
         <mxCell id="c57" value="C" style="ellipse;html=1;fillColor=#ADD1B2;strokeColor=#181818;strokeWidth=1;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#000000;" parent="c56" vertex="1">
-          <mxGeometry x="93.15" y="10.73" width="20" height="20" as="geometry" />
+          <mxGeometry x="62" y="10.73" width="20" height="20" as="geometry" />
         </mxCell>
         <mxCell id="c58" value="" style="line;html=1;strokeColor=#5146E0;strokeWidth=0.5;fillColor=none;dashed=0;" parent="c56" vertex="1">
           <mxGeometry x="0" y="45.46" width="252.26" height="8" as="geometry" />
         </mxCell>
-        <mxCell id="c59" value="&lt;u&gt;+run(DatabaseHelper, Supplier&amp;lt;T&amp;gt;) : T&lt;/u&gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.24;" parent="c56" vertex="1">
+        <mxCell id="c59" value="&lt;u&gt;~install(SupportSQLiteDatabase)&lt;/u&gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.24;" parent="c56" vertex="1">
           <mxGeometry x="0" y="49.46" width="252.26" height="23.73" as="geometry" />
         </mxCell>
-        <mxCell id="c5" value="Lớp lồng theo bảng, mỗi lớp giữ hằng TABLE và tên cột:&lt;br&gt;Sync, Users, Settings, SyncState, Languages, Decks, Words,&lt;br&gt;CardProgress, Favorites, QuizAttempts, QuizAnswers, ExamTests,&lt;br&gt;ExamQuestions, ExamAttempts, ExamAnswers, StudyLog, XpEvents,&lt;br&gt;LeaderboardCache, ContentVersion, SeedMeta" style="shape=note;html=1;fillColor=#FFF8DB;strokeColor=#E0B100;strokeWidth=0.5;fontFamily=Arial;fontSize=13;size=9.98;backgroundOutline=1;fontColor=#000000;spacing=0;verticalAlign=middle;align=left;spacingLeft=5.98;" parent="1" vertex="1">
+        <mxCell id="c5" value="19 bảng là 19 lớp @Entity (hậu tố Entity) trong data.entity:&lt;br&gt;User, Settings, SyncState, Language, Deck, Word,&lt;br&gt;CardProgress, Favorite, QuizAttempt, QuizAnswer, ExamTest,&lt;br&gt;ExamQuestion, ExamAttempt, ExamAnswer, StudyLog, XpEvent,&lt;br&gt;LeaderboardCache, ContentVersion, SeedMeta" style="shape=note;html=1;fillColor=#FFF8DB;strokeColor=#E0B100;strokeWidth=0.5;fontFamily=Arial;fontSize=13;size=9.98;backgroundOutline=1;fontColor=#000000;spacing=0;verticalAlign=middle;align=left;spacingLeft=5.98;" parent="1" vertex="1">
           <mxGeometry x="1704.32" y="1432.96" width="442.94" height="88.64" as="geometry" />
         </mxCell>
         <mxCell id="c60" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk16;edgeStyle=none;exitX=0.9614;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.0;entryY=0.3281;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c16" target="c21">
@@ -193,7 +187,7 @@
         <mxCell id="c66" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk20;edgeStyle=none;exitX=0.5511;exitY=0.9997;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4093;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c46" target="c51">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="c68" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk21;dashed=1;dashPattern=7 7;edgeStyle=none;exitX=0.4995;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5003;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c56" target="c34">
+        <mxCell id="c68" value="" style="html=1;rounded=0;endArrow=none;startArrow=classic;startFill=1;startSize=7.2;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk21;dashed=1;dashPattern=7 7;edgeStyle=none;exitX=0.4995;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5003;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c56" target="c34">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="c69" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.2;plantumlId=lnk22;edgeStyle=none;exitX=0.1066;exitY=1.0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.9475;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c6" target="c11">
@@ -239,7 +233,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c79" value="" style="html=1;endArrow=none;startArrow=none;rounded=0;strokeColor=#E0B100;strokeWidth=0.5;edgeStyle=none;" parent="1" edge="1" source="c5" target="c44">
+        <mxCell id="c79" value="" style="html=1;endArrow=none;startArrow=none;rounded=0;strokeColor=#E0B100;strokeWidth=0.5;edgeStyle=none;exitX=0;exitY=0.3;exitDx=0;exitDy=0;entryX=1;entryY=0.88;entryDx=0;entryDy=0;" parent="1" edge="1" source="c5" target="c34">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="c61" value="error" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c60" vertex="1">
@@ -247,7 +241,7 @@
             <mxPoint x="7.41" y="-9.03" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c65" value="tạo / nâng cấp bảng" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c64" vertex="1">
+        <mxCell id="c65" value="nâng cấp bảng" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Arial;labelBackgroundColor=none;spacing=0;fontSize=13;fontColor=#3B3654;" parent="c64" vertex="1">
           <mxGeometry x="0.95" relative="1" as="geometry">
             <mxPoint x="52.99" y="-25.55" as="offset" />
           </mxGeometry>

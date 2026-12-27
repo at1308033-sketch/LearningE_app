@@ -21,7 +21,7 @@ Các sơ đồ được vẽ bằng draw.io (tệp `.drawio`, mở bằng draw.i
 | `class/cls-02-model-quiz-thi-xp.drawio` | Lớp mô hình (data.model) — quiz, thi thử, XP, bảng xếp hạng và đồng bộ. |
 | `class/cls-03-rules.drawio` | Quy tắc nghiệp vụ thuần (domain.rules). |
 | `class/cls-04-services.drawio` | Lớp dịch vụ (domain) và phụ thuộc vào Repository, Remote, DAO. |
-| `class/cls-05-core-csdl.drawio` | Lớp nền tảng (core) và cơ sở dữ liệu SQLite (data.db). |
+| `class/cls-05-core-csdl.drawio` | Lớp nền tảng (core) và cơ sở dữ liệu Room (data.db). |
 | `class/cls-06-remote-grpc.drawio` | Lớp gọi máy chủ qua gRPC (data.remote). |
 | `class/cls-07-dong-bo.drawio` | Lớp đồng bộ dữ liệu (sync, SyncRepository và SyncRemote). |
 | `class/cls-08-tinh-nang-on-tap.drawio` | Lát cắt dọc tính năng ôn tập thẻ ghi nhớ. |
