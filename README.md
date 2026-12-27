@@ -7,9 +7,9 @@ LearningE giúp người mới học tiếng Anh học đều mỗi ngày: đăn
 App chạy **offline-first**: mọi dữ liệu nằm trong SQLite trên máy, dùng được cả khi không mạng hoặc ở chế độ khách. Khi đăng nhập, app đồng bộ với máy chủ [LearningE_Server](https://github.com/quangvihn290720/LearningE_Server) qua gRPC.
 
 ## Thành viên
-- Phan Anh Tuấn (nhóm trưởng)
+- Nguyễn Tấn Thành (nhóm trưởng)
 - Nguyễn Đức Quang Vinh
-- Nguyễn Tấn Thành
+- Phan Anh Tuấn
 - Lê Văn Tấn Lực
 
 ## Công nghệ
