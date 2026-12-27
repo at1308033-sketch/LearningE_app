@@ -1,10 +1,8 @@
 package com.learninge.app.data.repo;
 
-import android.database.sqlite.SQLiteDatabase;
-
 import com.learninge.app.data.dao.SettingsDao;
 import com.learninge.app.data.dao.StudyLogDao;
-import com.learninge.app.data.db.DatabaseHelper;
+import com.learninge.app.data.db.AppDatabase;
 import com.learninge.app.data.model.ActivityType;
 import com.learninge.app.domain.rules.StreakCalculator;
 import com.learninge.app.domain.rules.StreakCalculator.Streak;
@@ -15,27 +13,21 @@ import java.time.LocalDate;
  * Ghi hoạt động học và chuỗi ngày trong một giao dịch.
  */
 public final class ProgressRepository {
-    private final DatabaseHelper database;
+    private final AppDatabase database;
     private final StudyLogDao studyLog;
     private final SettingsDao settings;
 
-    public ProgressRepository(DatabaseHelper database) {
+    public ProgressRepository(AppDatabase database) {
         this.database = database;
-        studyLog = new StudyLogDao(database);
-        settings = new SettingsDao(database);
+        studyLog = database.studyLogDao();
+        settings = database.settingsDao();
     }
 
     public Streak record(long userId, ActivityType type, String refUuid, LocalDate day, long now) {
-        SQLiteDatabase db = database.getWritableDatabase();
-        db.beginTransaction();
-        try {
+        return database.runInTransaction(() -> {
             studyLog.insert(userId, type, refUuid, day, now);
-            Streak streak = refreshStreak(userId);
-            db.setTransactionSuccessful();
-            return streak;
-        } finally {
-            db.endTransaction();
-        }
+            return refreshStreak(userId);
+        });
     }
 
     /**

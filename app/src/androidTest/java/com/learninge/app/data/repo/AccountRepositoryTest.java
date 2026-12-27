@@ -8,8 +8,7 @@ import android.database.Cursor;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
-import com.learninge.app.data.dao.SettingsDao;
-import com.learninge.app.data.db.DatabaseHelper;
+import com.learninge.app.data.db.AppDatabase;
 import com.learninge.app.data.model.User;
 import com.learninge.app.data.remote.RemoteSession;
 import com.learninge.app.domain.rules.NotebookId;
@@ -21,13 +20,13 @@ import org.junit.runner.RunWith;
 
 @RunWith(AndroidJUnit4.class)
 public class AccountRepositoryTest {
-    private DatabaseHelper database;
+    private AppDatabase database;
     private AccountRepository accounts;
 
     @Before
     public void open() {
-        database = new DatabaseHelper(InstrumentationRegistry.getInstrumentation().getTargetContext(), null);
-        database.getWritableDatabase()
+        database = AppDatabase.inMemory(InstrumentationRegistry.getInstrumentation().getTargetContext());
+        database.getOpenHelper().getWritableDatabase()
                 .execSQL("INSERT INTO languages VALUES ('en', 'Tiếng Anh', 'en-US', 'Phiên âm (IPA)', 1)");
         accounts = new AccountRepository(database);
     }
@@ -44,7 +43,7 @@ public class AccountRepositoryTest {
         assertEquals(user.id(), again.id());
         assertEquals(1, number("SELECT COUNT(*) FROM decks WHERE is_default = 1 AND uuid = '"
                 + NotebookId.of("u-1") + "'"));
-        assertEquals(10, new SettingsDao(database).find(user.id()).dailyGoal());
+        assertEquals(10, database.settingsDao().find(user.id()).dailyGoal());
         assertEquals(1, number("SELECT COUNT(*) FROM sync_state"));
     }
 
@@ -70,7 +69,7 @@ public class AccountRepositoryTest {
     }
 
     private int number(String sql) {
-        try (Cursor cursor = database.getReadableDatabase().rawQuery(sql, null)) {
+        try (Cursor cursor = database.query(sql, null)) {
             cursor.moveToFirst();
             return cursor.getInt(0);
         }

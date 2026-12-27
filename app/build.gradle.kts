@@ -16,6 +16,14 @@ val localProperties = Properties().apply {
 fun setting(name: String, default: String): String =
     localProperties.getProperty(name) ?: providers.gradleProperty(name).orNull ?: default
 
+class RoomSchemaArgProvider(
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    val schemaDir: File
+) : CommandLineArgumentProvider {
+    override fun asArguments() = listOf("-Aroom.schemaLocation=${schemaDir.path}")
+}
+
 android {
     namespace = "com.learninge.app"
     compileSdk = 36
@@ -27,6 +35,12 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Room ghi lược đồ từng phiên bản ra app/schemas (commit cùng mã nguồn) để đối chiếu khi viết migration.
+        javaCompileOptions {
+            annotationProcessorOptions {
+                compilerArgumentProviders(RoomSchemaArgProvider(file("schemas")))
+            }
+        }
     }
 
     signingConfigs {
@@ -109,6 +123,11 @@ dependencies {
     implementation(libs.androidx.navigation.ui)
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.gridlayout)
+    // CSDL trên máy. Room 2.8 là dòng cuối còn chạy với annotationProcessor của Java (Room 3 bắt buộc KSP/Kotlin).
+    implementation(libs.androidx.room.runtime)
+    annotationProcessor(libs.androidx.room.compiler)
+    // Đồng bộ nền khi app đã đóng.
+    implementation(libs.androidx.work.runtime)
     // Đăng nhập với Google qua Credential Manager.
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
@@ -126,6 +145,7 @@ dependencies {
     testImplementation(libs.org.json)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.work.testing)
 }
 
 protobuf {

@@ -1,16 +1,13 @@
 package com.learninge.app.data.dao;
 
-import android.content.ContentValues;
-import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
-
 import androidx.annotation.Nullable;
+import androidx.room.Dao;
+import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
+import androidx.room.Query;
+import androidx.room.Update;
 
-import com.learninge.app.data.db.DatabaseHelper;
-import com.learninge.app.data.db.DbContract.Decks;
-import com.learninge.app.data.db.DbContract.Sync;
-import com.learninge.app.data.db.DbContract.Words;
-import com.learninge.app.data.model.Word;
+import com.learninge.app.data.entity.WordEntity;
 import com.learninge.app.data.model.WordItem;
 import com.learninge.app.domain.rules.DeckRules;
 import com.learninge.app.domain.rules.TextNormalizer;
@@ -24,114 +21,84 @@ import java.util.UUID;
 /**
  * Bảng {@code words} kèm tiến độ và yêu thích của người dùng.
  */
-public final class WordDao {
+@Dao
+public abstract class WordDao {
     /**
      * Không loại trừ từ nào khi kiểm tra trùng.
      */
     public static final long NONE = -1;
 
-    private static final String SELECT = "SELECT w.id, w.uuid, w.deck_id, w.term, w.reading, w.part_of_speech, "
-            + "w.meaning_vi, w.example, w.example_translation, p.box, p.next_review_date, f.word_id IS NOT NULL, "
-            + "COALESCE(p.lapse_count, 0) "
-            + "FROM words w LEFT JOIN card_progress p ON p.word_id = w.id AND p.user_id = ?1 "
-            + "LEFT JOIN favorites f ON f.word_id = w.id AND f.user_id = ?1 AND f.deleted = 0 "
+    private static final String SELECT = "SELECT w.id, w.uuid, w.deck_id AS deckId, w.term, w.reading, "
+            + "w.part_of_speech AS partOfSpeech, w.meaning_vi AS meaning, w.example, "
+            + "w.example_translation AS exampleTranslation, p.box, p.next_review_date AS nextReviewDate, "
+            + "f.word_id IS NOT NULL AS isFavorite, COALESCE(p.lapse_count, 0) AS lapseCount "
+            + "FROM words w LEFT JOIN card_progress p ON p.word_id = w.id AND p.user_id = :userId "
+            + "LEFT JOIN favorites f ON f.word_id = w.id AND f.user_id = :userId AND f.deleted = 0 "
             + "WHERE w.deleted = 0 AND ";
+    private static final String MATCHES = "(w.search_term LIKE :like OR w.search_reading LIKE :like "
+            + "OR w.search_meaning LIKE :like) ";
+    private static final String DUE_FIRST = "ORDER BY p.next_review_date, p.box, w.id LIMIT :limit";
+    private static final String LOW_BOX_FIRST = "ORDER BY p.box, p.next_review_date, w.id LIMIT :limit";
 
-    private final DatabaseHelper database;
-
-    public WordDao(DatabaseHelper database) {
-        this.database = database;
-    }
-
-    public List<WordItem> listByDeck(long userId, long deckId) {
-        return list("w.deck_id = ?2 ORDER BY w.sort_order, w.id", String.valueOf(userId), String.valueOf(deckId));
-    }
+    @Query(SELECT + "w.deck_id = :deckId ORDER BY w.sort_order, w.id")
+    public abstract List<WordItem> listByDeck(long userId, long deckId);
 
     /**
      * Từ chưa học của bộ, theo thứ tự trong bộ.
      */
-    public List<WordItem> listNew(long userId, long deckId, int limit) {
-        return list("w.deck_id = CAST(?2 AS INTEGER) AND p.box IS NULL ORDER BY w.sort_order, w.id "
-                + "LIMIT CAST(?3 AS INTEGER)", String.valueOf(userId), String.valueOf(deckId), String.valueOf(limit));
-    }
+    @Query(SELECT + "w.deck_id = :deckId AND p.box IS NULL ORDER BY w.sort_order, w.id LIMIT :limit")
+    public abstract List<WordItem> listNew(long userId, long deckId, int limit);
 
     /**
      * Từ của các bộ có sẵn cùng cấp độ (trừ bộ {@code exceptDeckId}), lấy ngẫu nhiên, dùng làm đáp án nhiễu.
      */
-    public List<WordItem> listRandomByLevel(long userId, String level, long exceptDeckId, int limit) {
-        return list("w.deck_id <> CAST(?2 AS INTEGER) AND w.deck_id IN (SELECT d.id FROM decks d "
-                + "WHERE d.owner_user_id IS NULL AND d.deleted = 0 AND d.level = ?3) "
-                + "ORDER BY RANDOM() LIMIT CAST(?4 AS INTEGER)",
-                String.valueOf(userId), String.valueOf(exceptDeckId), level, String.valueOf(limit));
-    }
+    @Query(SELECT + "w.deck_id <> :exceptDeckId AND w.deck_id IN (SELECT d.id FROM decks d "
+            + "WHERE d.owner_user_id IS NULL AND d.deleted = 0 AND d.level = :level) ORDER BY RANDOM() LIMIT :limit")
+    public abstract List<WordItem> listRandomByLevel(long userId, String level, long exceptDeckId, int limit);
 
-    public List<WordItem> listFavorites(long userId) {
-        return list("f.word_id IS NOT NULL ORDER BY f.created_at DESC, w.id", String.valueOf(userId));
-    }
+    @Query(SELECT + "f.word_id IS NOT NULL ORDER BY f.created_at DESC, w.id")
+    public abstract List<WordItem> listFavorites(long userId);
 
-    public List<WordItem> listNewFavorites(long userId, int limit) {
-        return list("f.word_id IS NOT NULL AND p.box IS NULL ORDER BY f.created_at, w.id LIMIT CAST(?2 AS INTEGER)",
-                String.valueOf(userId), String.valueOf(limit));
-    }
+    @Query(SELECT + "f.word_id IS NOT NULL AND p.box IS NULL ORDER BY f.created_at, w.id LIMIT :limit")
+    public abstract List<WordItem> listNewFavorites(long userId, int limit);
 
     /**
      * Thẻ đến hạn của một bộ, cùng thứ tự với {@link #listDue}.
      */
-    public List<WordItem> listDueInDeck(long userId, long deckId, String today, int limit) {
-        return list("w.deck_id = CAST(?2 AS INTEGER) AND p.next_review_date <= ?3 "
-                        + "ORDER BY p.next_review_date, p.box, w.id LIMIT CAST(?4 AS INTEGER)",
-                String.valueOf(userId), String.valueOf(deckId), today, String.valueOf(limit));
-    }
+    @Query(SELECT + "w.deck_id = :deckId AND p.next_review_date <= :today " + DUE_FIRST)
+    public abstract List<WordItem> listDueInDeck(long userId, long deckId, String today, int limit);
 
-    public List<WordItem> listDueFavorites(long userId, String today, int limit) {
-        return list("f.word_id IS NOT NULL AND p.next_review_date <= ?2 "
-                        + "ORDER BY p.next_review_date, p.box, w.id LIMIT CAST(?3 AS INTEGER)",
-                String.valueOf(userId), today, String.valueOf(limit));
-    }
+    @Query(SELECT + "f.word_id IS NOT NULL AND p.next_review_date <= :today " + DUE_FIRST)
+    public abstract List<WordItem> listDueFavorites(long userId, String today, int limit);
 
     /**
      * Mọi thẻ đã học của một bộ, hộp thấp (dễ quên) trước: để ôn thêm khi bộ chưa có thẻ đến hạn.
      */
-    public List<WordItem> listLearnedInDeck(long userId, long deckId, int limit) {
-        return list("w.deck_id = CAST(?2 AS INTEGER) AND p.box IS NOT NULL "
-                        + "ORDER BY p.box, p.next_review_date, w.id LIMIT CAST(?3 AS INTEGER)",
-                String.valueOf(userId), String.valueOf(deckId), String.valueOf(limit));
-    }
+    @Query(SELECT + "w.deck_id = :deckId AND p.box IS NOT NULL " + LOW_BOX_FIRST)
+    public abstract List<WordItem> listLearnedInDeck(long userId, long deckId, int limit);
 
-    public List<WordItem> listLearnedFavorites(long userId, int limit) {
-        return list("f.word_id IS NOT NULL AND p.box IS NOT NULL "
-                        + "ORDER BY p.box, p.next_review_date, w.id LIMIT CAST(?2 AS INTEGER)",
-                String.valueOf(userId), String.valueOf(limit));
-    }
+    @Query(SELECT + "f.word_id IS NOT NULL AND p.box IS NOT NULL " + LOW_BOX_FIRST)
+    public abstract List<WordItem> listLearnedFavorites(long userId, int limit);
 
     /**
      * Thẻ đến hạn: ngày ôn sớm nhất trước, rồi hộp thấp trước.
      */
-    public List<WordItem> listDue(long userId, String today, int limit) {
-        return list("p.next_review_date <= ?2 ORDER BY p.next_review_date, p.box, w.id LIMIT CAST(?3 AS INTEGER)",
-                String.valueOf(userId), today, String.valueOf(limit));
-    }
+    @Query(SELECT + "p.next_review_date <= :today " + DUE_FIRST)
+    public abstract List<WordItem> listDue(long userId, String today, int limit);
 
     /**
      * null nếu từ không tồn tại hoặc thuộc bộ của người khác.
      */
-    public WordItem findById(long userId, long wordId) {
-        List<WordItem> found = list("w.id = CAST(?2 AS INTEGER) AND EXISTS (SELECT 1 FROM decks d "
-                        + "WHERE d.id = w.deck_id AND d.deleted = 0 "
-                        + "AND (d.owner_user_id IS NULL OR d.owner_user_id = CAST(?1 AS INTEGER)))",
-                String.valueOf(userId), String.valueOf(wordId));
-        return found.isEmpty() ? null : found.get(0);
-    }
+    @Query(SELECT + "w.id = :wordId AND EXISTS (SELECT 1 FROM decks d WHERE d.id = w.deck_id AND d.deleted = 0 "
+            + "AND (d.owner_user_id IS NULL OR d.owner_user_id = :userId))")
+    public abstract WordItem findById(long userId, long wordId);
 
     /**
      * Tìm từ theo term/reading/nghĩa. Trả tối đa 50 kết quả, ưu tiên khớp term trước.
      */
     public List<WordItem> search(long userId, String query) {
         String like = likePattern(query);
-        if (like == null) return new ArrayList<>();
-        return list("(w.search_term LIKE ?2 OR w.search_reading LIKE ?2 OR w.search_meaning LIKE ?2) "
-                + "ORDER BY CASE WHEN w.search_term LIKE ?2 THEN 0 ELSE 1 END, w.id LIMIT 50",
-                String.valueOf(userId), like);
+        return like == null ? new ArrayList<>() : listMatches(userId, like);
     }
 
     /**
@@ -139,10 +106,7 @@ public final class WordDao {
      */
     public List<WordItem> searchFavorites(long userId, String query) {
         String like = likePattern(query);
-        if (like == null) return new ArrayList<>();
-        return list("f.word_id IS NOT NULL AND (w.search_term LIKE ?2 OR w.search_reading LIKE ?2 "
-                + "OR w.search_meaning LIKE ?2) ORDER BY f.created_at DESC, w.id LIMIT 50",
-                String.valueOf(userId), like);
+        return like == null ? new ArrayList<>() : listFavoriteMatches(userId, like);
     }
 
     /**
@@ -150,11 +114,17 @@ public final class WordDao {
      */
     public List<WordItem> searchInDeck(long userId, long deckId, String query) {
         String like = likePattern(query);
-        if (like == null) return new ArrayList<>();
-        return list("w.deck_id = CAST(?2 AS INTEGER) AND (w.search_term LIKE ?3 OR w.search_reading LIKE ?3 "
-                + "OR w.search_meaning LIKE ?3) ORDER BY w.sort_order, w.id LIMIT 50",
-                String.valueOf(userId), String.valueOf(deckId), like);
+        return like == null ? new ArrayList<>() : listDeckMatches(userId, deckId, like);
     }
+
+    @Query(SELECT + MATCHES + "ORDER BY CASE WHEN w.search_term LIKE :like THEN 0 ELSE 1 END, w.id LIMIT 50")
+    abstract List<WordItem> listMatches(long userId, String like);
+
+    @Query(SELECT + "f.word_id IS NOT NULL AND " + MATCHES + "ORDER BY f.created_at DESC, w.id LIMIT 50")
+    abstract List<WordItem> listFavoriteMatches(long userId, String like);
+
+    @Query(SELECT + "w.deck_id = :deckId AND " + MATCHES + "ORDER BY w.sort_order, w.id LIMIT 50")
+    abstract List<WordItem> listDeckMatches(long userId, long deckId, String like);
 
     /**
      * Mẫu LIKE đã chuẩn hoá; null nếu từ khoá rỗng.
@@ -164,13 +134,9 @@ public final class WordDao {
         return key.isEmpty() ? null : "%" + key + "%";
     }
 
-    public boolean existsTerm(long deckId, String searchTerm, long exceptId) {
-        try (Cursor cursor = database.getReadableDatabase().rawQuery("SELECT 1 FROM words WHERE deck_id = ? "
-                        + "AND search_term = ? AND deleted = 0 AND id <> ?",
-                new String[]{String.valueOf(deckId), searchTerm, String.valueOf(exceptId)})) {
-            return cursor.moveToFirst();
-        }
-    }
+    @Query("SELECT EXISTS (SELECT 1 FROM words WHERE deck_id = :deckId AND search_term = :searchTerm "
+            + "AND deleted = 0 AND id <> :exceptId)")
+    public abstract boolean existsTerm(long deckId, String searchTerm, long exceptId);
 
     /**
      * Tìm phiên âm (reading) của từ tiếng Anh trong bảng {@code words} cục bộ.
@@ -180,113 +146,110 @@ public final class WordDao {
         if (term == null || term.trim().isEmpty()) {
             return null;
         }
-        String sql = "SELECT w." + Words.READING
-                + " FROM " + Words.TABLE + " w"
-                + " INNER JOIN " + Decks.TABLE + " d ON d." + Decks.ID + " = w." + Words.DECK_ID
-                + " WHERE w." + Sync.DELETED + " = 0"
-                + " AND d." + Sync.DELETED + " = 0"
-                + " AND d." + Decks.LANGUAGE_CODE + " = 'en'"
-                + " AND LOWER(TRIM(w." + Words.TERM + ")) = LOWER(TRIM(?))"
-                + " AND w." + Words.READING + " IS NOT NULL"
-                + " AND TRIM(w." + Words.READING + ") != ''"
-                + " LIMIT 1";
-        try (Cursor cursor = database.getReadableDatabase().rawQuery(sql, new String[]{term.trim()})) {
-            if (cursor.moveToFirst()) {
-                String reading = cursor.getString(0);
-                return reading == null || reading.trim().isEmpty() ? null : reading.trim();
-            }
-        }
-        return null;
+        String reading = findReading(term.trim());
+        return reading == null || reading.trim().isEmpty() ? null : reading.trim();
     }
+
+    @Query("SELECT w.reading FROM words w INNER JOIN decks d ON d.id = w.deck_id "
+            + "WHERE w.deleted = 0 AND d.deleted = 0 AND d.language_code = 'en' "
+            + "AND LOWER(TRIM(w.term)) = LOWER(:term) AND w.reading IS NOT NULL AND TRIM(w.reading) != '' LIMIT 1")
+    abstract String findReading(String term);
 
     /**
      * Thêm vào cuối bộ.
      */
     public long insert(long deckId, WordInput input, String languageCode, long now) {
-        ContentValues values = content(input, languageCode, now);
-        values.put(Sync.UUID, UUID.randomUUID().toString());
-        values.put(Words.DECK_ID, deckId);
-        values.put(Words.SORT_ORDER, nextSortOrder(deckId));
-        values.put(Words.CREATED_AT, now);
-        return database.getWritableDatabase().insertOrThrow(Words.TABLE, null, values);
+        return insert(create(deckId, input, languageCode, nextSortOrder(deckId), now));
     }
 
     /**
-     * Cho nhập hàng loạt: trùng từ trong bộ thì bỏ qua (dựa trên index duy nhất), trả true nếu đã thêm.
+     * Cho nhập hàng loạt: trùng từ trong bộ thì bỏ qua (dựa trên index duy nhất). Trả số từ đã thêm.
      */
-    public boolean insertIfAbsent(long deckId, WordInput input, String languageCode, long now) {
-        ContentValues values = content(input, languageCode, now);
-        values.put(Sync.UUID, UUID.randomUUID().toString());
-        values.put(Words.DECK_ID, deckId);
-        values.put(Words.SORT_ORDER, nextSortOrder(deckId));
-        values.put(Words.CREATED_AT, now);
-        return database.getWritableDatabase().insertWithOnConflict(Words.TABLE, null, values,
-                SQLiteDatabase.CONFLICT_IGNORE) != -1;
-    }
-
-    public void update(long wordId, WordInput input, String languageCode, long now) {
-        database.getWritableDatabase().update(Words.TABLE, content(input, languageCode, now), Words.ID + " = ?",
-                new String[]{String.valueOf(wordId)});
-    }
-
-    public void markDeleted(long wordId, long now) {
-        database.getWritableDatabase().update(Words.TABLE, tombstone(now), Words.ID + " = ?",
-                new String[]{String.valueOf(wordId)});
-    }
-
-    public void markDeletedByDeck(long deckId, long now) {
-        database.getWritableDatabase().update(Words.TABLE, tombstone(now),
-                Words.DECK_ID + " = ? AND " + Sync.DELETED + " = 0", new String[]{String.valueOf(deckId)});
-    }
-
-    private int nextSortOrder(long deckId) {
-        try (Cursor cursor = database.getReadableDatabase().rawQuery("SELECT COALESCE(MAX(sort_order), 0) + 1 "
-                + "FROM words WHERE deck_id = ?", new String[]{String.valueOf(deckId)})) {
-            return cursor.moveToFirst() ? cursor.getInt(0) : 1;
+    public int insertAllIfAbsent(long deckId, List<WordInput> inputs, String languageCode, long now) {
+        int sortOrder = nextSortOrder(deckId);
+        List<WordEntity> rows = new ArrayList<>();
+        for (WordInput input : inputs) {
+            rows.add(create(deckId, input, languageCode, sortOrder++, now));
         }
-    }
-
-    private static ContentValues tombstone(long now) {
-        ContentValues values = new ContentValues();
-        values.put(Sync.DELETED, 1);
-        values.put(Sync.DIRTY, 1);
-        values.put(Sync.UPDATED_AT, now);
-        return values;
-    }
-
-    private static ContentValues content(WordInput input, String languageCode, long now) {
-        String term = DeckRules.clean(input.term());
-        String reading = DeckRules.clean(input.reading());
-        String meaning = DeckRules.clean(input.meaning());
-        ContentValues values = new ContentValues();
-        values.put(Words.TERM, term);
-        values.put(Words.READING, reading);
-        values.put(Words.MEANING_VI, meaning);
-        values.put(Words.EXAMPLE, DeckRules.clean(input.example()));
-        values.put(Words.EXAMPLE_TRANSLATION, DeckRules.clean(input.exampleTranslation()));
-        values.put(Words.SEARCH_TERM, TextNormalizer.searchKey(term, languageCode));
-        values.put(Words.SEARCH_READING, reading == null ? null : TextNormalizer.stripMarks(reading));
-        values.put(Words.SEARCH_MEANING, TextNormalizer.stripMarks(meaning));
-        values.put(Sync.DIRTY, 1);
-        values.put(Sync.UPDATED_AT, now);
-        return values;
-    }
-
-    private List<WordItem> list(String where, String... args) {
-        List<WordItem> result = new ArrayList<>();
-        try (Cursor cursor = database.getReadableDatabase().rawQuery(SELECT + where, args)) {
-            while (cursor.moveToNext()) {
-                result.add(read(cursor));
+        int inserted = 0;
+        for (long id : insertIfAbsent(rows)) {
+            if (id != -1) {
+                inserted++;
             }
         }
-        return result;
+        return inserted;
     }
 
-    private static WordItem read(Cursor cursor) {
-        Word word = new Word(cursor.getLong(0), cursor.getString(1), cursor.getLong(2), cursor.getString(3),
-                cursor.getString(4), cursor.getString(5), cursor.getString(6), cursor.getString(7),
-                cursor.getString(8));
-        return new WordItem(word, cursor.isNull(9) ? null : cursor.getInt(9), cursor.getString(10),
-                cursor.getInt(11) == 1, cursor.getInt(12));
+    @Insert
+    public abstract long insert(WordEntity word);
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract long[] insertIfAbsent(List<WordEntity> words);
+
+    @Update
+    public abstract void update(WordEntity word);
+
+    /**
+     * Kể cả từ đã xóa; dùng khi ghi nội dung có sẵn và khi đồng bộ.
+     */
+    @Query("SELECT * FROM words WHERE uuid = :uuid")
+    public abstract WordEntity findByUuid(String uuid);
+
+    @Query("SELECT * FROM words WHERE deck_id = :deckId AND search_term = :searchTerm AND deleted = 0 "
+            + "AND uuid <> :exceptUuid")
+    public abstract WordEntity findDuplicate(long deckId, String searchTerm, String exceptUuid);
+
+    @Query("SELECT w.id FROM words w JOIN decks d ON d.id = w.deck_id "
+            + "WHERE d.code = :deckCode AND w.search_term = :searchTerm AND w.deleted = 0")
+    public abstract Long findIdInBuiltin(String deckCode, String searchTerm);
+
+    public void update(long wordId, WordInput input, String languageCode, long now) {
+        WordEntity word = findRow(wordId);
+        if (word != null) {
+            fill(word, input, languageCode, now);
+            update(word);
+        }
+    }
+
+    @Query("SELECT * FROM words WHERE id = :wordId")
+    abstract WordEntity findRow(long wordId);
+
+    @Query("UPDATE words SET deleted = 1, dirty = 1, updated_at = :now WHERE id = :wordId")
+    public abstract void markDeleted(long wordId, long now);
+
+    @Query("UPDATE words SET deleted = 1, dirty = 1, updated_at = :now WHERE deck_id = :deckId AND deleted = 0")
+    public abstract void markDeletedByDeck(long deckId, long now);
+
+    /**
+     * Ẩn mọi từ của bộ có sẵn trước khi ghi bản mới; không chờ đẩy vì bộ có sẵn chỉ đọc.
+     */
+    @Query("UPDATE words SET deleted = 1 WHERE deck_id = :deckId")
+    public abstract void hideByDeck(long deckId);
+
+    @Query("SELECT COALESCE(MAX(sort_order), 0) + 1 FROM words WHERE deck_id = :deckId")
+    abstract int nextSortOrder(long deckId);
+
+    private WordEntity create(long deckId, WordInput input, String languageCode, int sortOrder,
+                                     long now) {
+        WordEntity word = new WordEntity();
+        word.uuid = UUID.randomUUID().toString();
+        word.deckId = deckId;
+        word.sortOrder = sortOrder;
+        word.createdAt = now;
+        fill(word, input, languageCode, now);
+        return word;
+    }
+
+    private static void fill(WordEntity word, WordInput input, String languageCode, long now) {
+        word.term = DeckRules.clean(input.term());
+        word.reading = DeckRules.clean(input.reading());
+        word.meaningVi = DeckRules.clean(input.meaning());
+        word.example = DeckRules.clean(input.example());
+        word.exampleTranslation = DeckRules.clean(input.exampleTranslation());
+        word.searchTerm = TextNormalizer.searchKey(word.term, languageCode);
+        word.searchReading = word.reading == null ? null : TextNormalizer.stripMarks(word.reading);
+        word.searchMeaning = TextNormalizer.stripMarks(word.meaningVi);
+        word.dirty = true;
+        word.updatedAt = now;
     }
 }

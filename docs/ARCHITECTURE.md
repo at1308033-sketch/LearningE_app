@@ -9,7 +9,7 @@ flowchart LR
   UI["ui/*<br/>Fragment + ViewModel"] --> DOM["domain/*<br/>Service"]
   DOM --> RULES["domain/rules<br/>Java thuần, có unit test"]
   DOM --> REPO["data/repo, data/dao"]
-  REPO --> DB[("SQLite<br/>learninge.db")]
+  REPO --> DB[("Room / SQLite<br/>learninge.db")]
   SEED["assets/seed/*.json"] -->|SeedLoader| DB
   DOM --> REMOTE["data/remote<br/>gRPC client"]
   SYNC["sync/<br/>SyncManager"] --> REPO
@@ -31,12 +31,13 @@ flowchart LR
 | `ui/<tính năng>` | Activity/Fragment + ViewModel + Adapter. `AuthActivity` (đăng nhập) và `MainActivity` (5 tab: Trang chủ, Học, Luyện tập, Tra từ, Tôi) |
 | `domain` | Các Service — nơi chứa nghiệp vụ, gom nhiều DAO trong một giao dịch |
 | `domain/rules` | Quy tắc thuần Java, **không import `android.*`**, đều có unit test: `LeitnerScheduler`, `StreakCalculator`, `QuizGenerator`, `AnswerChecker`, `CsvCodec`, `XpRules`, `ExamRules`, `TextNormalizer`… |
-| `data/db` | `DatabaseHelper` (phiên bản CSDL), `DbSchema` (câu `CREATE TABLE`), `SeedLoader`, `ContentWriter`, `Tx` (giao dịch) |
-| `data/dao` | Mỗi bảng/nhóm bảng một DAO, chỉ SQL có tham số `?` |
+| `data/db` | `AppDatabase` (Room, phiên bản CSDL), `Migrations` (nâng cấp giữ dữ liệu), `DbConstraints` (ràng buộc Room không khai báo được), `SeedLoader`, `ContentWriter` |
+| `data/entity` | Entity của Room, mỗi bảng một lớp |
+| `data/dao` | Mỗi bảng/nhóm bảng một `@Dao`; Room kiểm tra SQL lúc biên dịch |
 | `data/repo` | Repository ghép nhiều DAO; `SyncOutbox`/`SyncInbox` cho đồng bộ |
 | `data/remote` | gRPC: `GrpcClient` (một kênh dùng chung), `AuthRemote`, `SyncRemote`, `ContentRemote`, `LeaderboardRemote`, `RetryPolicy`, `GrpcErrorMapper`, `TokenStore`, `NetworkMonitor` |
 | `data/io` | Đọc file seed JSON, đọc/ghi file qua Storage Access Framework |
-| `sync` | `SyncManager` (một lượt đẩy + kéo), `SyncScheduler` (khi nào chạy) |
+| `sync` | `SyncManager` (một lượt đẩy + kéo), `SyncScheduler` (khi nào chạy), `SyncWork`/`SyncWorker` (chạy nền bằng WorkManager) |
 | `reminder` | `ReminderScheduler` (AlarmManager), `ReminderReceiver`, `BootReceiver` (đặt lại báo thức sau khi khởi động máy) |
 
 Một thao tác điển hình, ví dụ chấm một thẻ flashcard: `FlashcardViewModel.rate` → `StudyService.rate` (chạy trên `dbWrite`) → `StudyRepository.rate` → `LeitnerScheduler.nextBox` tính hộp mới, `CardProgressDao` ghi hộp mới và đánh dấu `dirty = 1` để lần đồng bộ sau đẩy lên server → ViewModel cập nhật `LiveData` → Fragment vẽ lại. Mỗi lần chấm "Chưa nhớ" cộng 1 vào `lapse_count` của thẻ. Khi mở phiên ôn, `StudyService` lấy tối đa 500 thẻ đến hạn rồi `ReviewPriority` chọn 50 thẻ có điểm cao nhất: 3 × số lần quên + số ngày quá hạn + 2 × (5 − hộp). Chỉ khi kết thúc phiên, `StudyService.finishSession` mới ghi `study_log`, chuỗi ngày và XP.
@@ -61,7 +62,7 @@ Một thao tác điển hình, ví dụ chấm một thẻ flashcard: `Flashcard
 
 ## 4. Dữ liệu
 
-CSDL `learninge.db` (phiên bản hiện tại trong `DatabaseHelper.DATABASE_VERSION`). Các bảng chính:
+CSDL `learninge.db` (phiên bản hiện tại trong `AppDatabase.VERSION`). Các bảng chính:
 
 | Nhóm | Bảng |
 |---|---|
@@ -70,7 +71,7 @@ CSDL `learninge.db` (phiên bản hiện tại trong `DatabaseHelper.DATABASE_VE
 | Tiến độ học | `card_progress`, `favorites`, `study_log`, `quiz_attempts`, `quiz_answers`, `exam_attempts`, `exam_answers`, `xp_events` |
 | Đồng bộ / cache | `sync_state`, `leaderboard_cache` |
 
-Đổi lược đồ: tăng `DATABASE_VERSION` và viết bước nâng cấp trong `onUpgrade` — không xóa dữ liệu người dùng.
+Đổi lược đồ: sửa entity, tăng `AppDatabase.VERSION` và thêm một bước vào `Migrations` — không xóa dữ liệu người dùng. Room ghi lược đồ từng phiên bản ra `app/schemas`, commit cùng mã nguồn. Dòng Room 2.8 là dòng cuối chạy được với `annotationProcessor` của Java; Room 3 bắt buộc KSP/Kotlin.
 
 **Nội dung có sẵn (seed):** `app/src/main/assets/seed/` gồm `languages.json`, `exams.json` và `decks/*.json` (T01–T15 chủ đề, X01–X03 bộ luyện thi, J01–J02 tiếng Nhật). Đây là **bản chép** từ thư mục `content-data/` của LearningE_Server bằng `tools/sync-content.ps1`; mã băm ghi trong `app/seed.lock`. `SeedLoader` nạp vào CSDL khi mở app, chạy lại bao nhiêu lần cũng được (chỉ ghi mục có `version` mới hơn, sửa từ tại chỗ theo `uid` nên không mất tiến độ). Sau đó `ContentService` hỏi server có bộ/đề mới không.
 
@@ -78,7 +79,8 @@ CSDL `learninge.db` (phiên bản hiện tại trong `DatabaseHelper.DATABASE_VE
 
 - Hợp đồng gRPC nằm ở `app/src/main/proto/learninge/app/v1/` (`auth`, `sync`, `content`, `leaderboard`, `common`). Đây cũng là **bản chép** từ server (`tools/sync-proto.ps1`); build sẽ dừng nếu file `.proto` khác `proto.lock`.
 - Bản ghi người dùng sửa trên máy được đánh dấu `dirty = 1`. `SyncManager` **đẩy** các bản ghi bẩn theo lô ≤ 500, rồi **kéo** thay đổi từ server theo trang. Riêng lần đồng bộ đầu tiên trên một máy (con trỏ kéo `cursor = 0`) thì **kéo trước** để biết server đã có gì, sau đó mới đẩy. Loại bản ghi đồng bộ: cài đặt, bộ từ, từ, tiến độ thẻ, yêu thích, ngày học, lượt quiz, lượt thi, XP (`SyncType`).
-- `SyncScheduler` chạy đồng bộ ngay sau khi đăng nhập, khi mở app (tối đa 5 phút một lần), khi có mạng trở lại, sau mỗi phiên học/quiz/thi, và khi bấm "Đồng bộ ngay" ở tab Tôi. Không chạy nền khi app đã tắt.
+- `SyncScheduler` chạy đồng bộ ngay sau khi đăng nhập, khi mở app (tối đa 5 phút một lần), khi có mạng trở lại, sau mỗi phiên học/quiz/thi, và khi bấm "Đồng bộ ngay" ở tab Tôi.
+- App đã đóng thì WorkManager lo (`SyncWork`, `SyncWorker`): rời app khi còn thay đổi chưa đẩy thì đẩy nốt ngay khi có mạng; ngoài ra 6 giờ kéo về một lần khi có mạng và pin không yếu. Lỗi tạm thời thì thử lại, giãn dần, tối đa 5 lần.
 - Lỗi mạng được thử lại theo `RetryPolicy`; lỗi server được đổi thành `ErrorCode` để hiện thông báo dễ hiểu (`GrpcErrorMapper`).
 
 ## 6. Bảo mật
@@ -92,7 +94,7 @@ CSDL `learninge.db` (phiên bản hiện tại trong `DatabaseHelper.DATABASE_VE
 ## 7. Kiểm thử
 
 - `app/src/test/` — unit test JVM: toàn bộ `domain/rules`, đọc seed (`SeedFilesTest` kiểm tra mọi file JSON hợp lệ), ánh xạ lỗi gRPC, retry, ánh xạ đồng bộ.
-- `app/src/androidTest/` — chạy trên emulator với SQLite thật: lược đồ, `SeedLoader`, DAO, các Service, `SyncManager`.
+- `app/src/androidTest/` — chạy trên emulator với CSDL Room thật: lược đồ, nâng cấp từ các bản CSDL cũ, `SeedLoader`, DAO, các Service, `SyncManager`.
 - CI (`.github/workflows/ci.yml`) chạy `lint testDebugUnitTest assembleDebug` cho mọi PR vào `main`.
 
 ## 8. Thiết kế

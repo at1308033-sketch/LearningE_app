@@ -94,6 +94,12 @@ public class MainActivity extends AppCompatActivity implements StatusBarHost {
     }
 
     @Override
+    protected void onStop() {
+        super.onStop();
+        LearningEApp.services(this).syncScheduler().onBackground();
+    }
+
+    @Override
     public void setDarkHeader(boolean isDark) {
         isDarkHeader = isDark;
         updateStatusBarIcons();

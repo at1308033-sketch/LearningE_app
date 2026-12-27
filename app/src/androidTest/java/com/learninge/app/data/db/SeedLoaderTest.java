@@ -4,8 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 
+import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
@@ -18,21 +18,21 @@ import java.time.Clock;
 
 @RunWith(AndroidJUnit4.class)
 public class SeedLoaderTest {
-    private DatabaseHelper helper;
-    private SQLiteDatabase db;
+    private AppDatabase database;
+    private SupportSQLiteDatabase db;
     private SeedLoader loader;
 
     @Before
     public void open() {
-        helper = new DatabaseHelper(InstrumentationRegistry.getInstrumentation().getTargetContext(), null);
-        db = helper.getWritableDatabase();
+        database = AppDatabase.inMemory(InstrumentationRegistry.getInstrumentation().getTargetContext());
+        db = database.getOpenHelper().getWritableDatabase();
         // Seed mẫu của test: bộ T99 (2 từ) và đề E99 gắn với từ của T99.
-        loader = new SeedLoader(InstrumentationRegistry.getInstrumentation().getContext(), db, Clock.systemUTC());
+        loader = new SeedLoader(InstrumentationRegistry.getInstrumentation().getContext(), database, Clock.systemUTC());
     }
 
     @After
     public void close() {
-        helper.close();
+        database.close();
     }
 
     @Test
@@ -75,7 +75,7 @@ public class SeedLoaderTest {
     }
 
     private int number(String sql) {
-        try (Cursor cursor = db.rawQuery(sql, null)) {
+        try (Cursor cursor = db.query(sql)) {
             return cursor.moveToFirst() ? cursor.getInt(0) : -1;
         }
     }

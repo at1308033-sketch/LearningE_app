@@ -8,7 +8,7 @@ import com.learninge.app.data.remote.NetworkMonitor;
 import com.learninge.app.data.repo.SyncRepository;
 
 /**
- * Thời điểm đồng bộ tự động. Không chạy nền khi app tắt.
+ * Thời điểm đồng bộ tự động. App đang mở thì chạy ngay; app đã đóng thì giao cho WorkManager qua {@link SyncWork}.
  */
 public class SyncScheduler {
     private static final long FOREGROUND_INTERVAL_MILLIS = 5 * 60 * 1_000;
@@ -19,16 +19,18 @@ public class SyncScheduler {
     private final NetworkMonitor network;
     private final AppExecutors executors;
     private final Runnable contentUpdate;
+    private final SyncWork work;
     private long lastForegroundAt;
 
     public SyncScheduler(SyncManager manager, SyncRepository repository, SessionStore session, NetworkMonitor network,
-                         AppExecutors executors, Runnable contentUpdate) {
+                         AppExecutors executors, Runnable contentUpdate, SyncWork work) {
         this.manager = manager;
         this.repository = repository;
         this.session = session;
         this.network = network;
         this.executors = executors;
         this.contentUpdate = contentUpdate;
+        this.work = work;
     }
 
     /**
@@ -43,6 +45,7 @@ public class SyncScheduler {
      */
     public void onSignedIn() {
         requestIfOnline();
+        ensurePeriodic();
     }
 
     /**
@@ -53,10 +56,22 @@ public class SyncScheduler {
         if (lastForegroundAt == 0 || now - lastForegroundAt >= FOREGROUND_INTERVAL_MILLIS) {
             lastForegroundAt = now;
             requestIfOnline();
+            ensurePeriodic();
             if (canSync() && network.isOnline()) {
                 executors.io().execute(contentUpdate);
             }
         }
+    }
+
+    /**
+     * Rời app khi còn thay đổi chưa đẩy: WorkManager đẩy nốt khi có mạng, kể cả khi app đã đóng.
+     */
+    public void onBackground() {
+        executors.io().execute(() -> {
+            if (canSync() && repository.countPending(session.userId()) > 0) {
+                work.enqueuePending();
+            }
+        });
     }
 
     /**
@@ -84,6 +99,12 @@ public class SyncScheduler {
     private void requestIfOnline() {
         if (canSync() && network.isOnline()) {
             manager.requestSync();
+        }
+    }
+
+    private void ensurePeriodic() {
+        if (canSync()) {
+            executors.io().execute(work::ensurePeriodic);
         }
     }
 

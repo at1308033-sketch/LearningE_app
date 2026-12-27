@@ -1,5 +1,7 @@
 package com.learninge.app.data.io;
 
+import androidx.room.TypeConverter;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 
@@ -14,6 +16,7 @@ public final class OptionsJson {
     private OptionsJson() {
     }
 
+    @TypeConverter
     public static List<String> parse(String json) {
         try {
             JSONArray array = new JSONArray(json);

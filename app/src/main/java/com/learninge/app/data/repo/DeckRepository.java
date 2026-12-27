@@ -1,13 +1,11 @@
 package com.learninge.app.data.repo;
 
-import android.database.sqlite.SQLiteDatabase;
-
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.learninge.app.data.dao.DeckDao;
 import com.learninge.app.data.dao.WordDao;
-import com.learninge.app.data.db.DatabaseHelper;
+import com.learninge.app.data.db.AppDatabase;
 
 import java.util.Locale;
 import java.util.function.Supplier;
@@ -22,7 +20,7 @@ public final class DeckRepository {
     }
 
     @Nullable
-    private final DatabaseHelper database;
+    private final AppDatabase database;
     @Nullable
     private final DeckDao decks;
     @Nullable
@@ -32,14 +30,14 @@ public final class DeckRepository {
     @Nullable
     private final AssetPhoneticDataSource assetPhonetics;
 
-    public DeckRepository(DatabaseHelper database) {
+    public DeckRepository(AppDatabase database) {
         this(database, null);
     }
 
-    public DeckRepository(DatabaseHelper database, @Nullable AssetPhoneticDataSource assetPhonetics) {
+    public DeckRepository(AppDatabase database, @Nullable AssetPhoneticDataSource assetPhonetics) {
         this.database = database;
-        this.decks = new DeckDao(database);
-        this.words = new WordDao(database);
+        this.decks = database.deckDao();
+        this.words = database.wordDao();
         this.localPhoneticLookup = this.words::findEnglishReading;
         this.assetPhonetics = assetPhonetics;
     }
@@ -105,16 +103,8 @@ public final class DeckRepository {
      */
     public <T> T inTransaction(Supplier<T> body) {
         if (database == null) {
-            throw new IllegalStateException("DatabaseHelper is required for transactions");
+            throw new IllegalStateException("AppDatabase is required for transactions");
         }
-        SQLiteDatabase db = database.getWritableDatabase();
-        db.beginTransaction();
-        try {
-            T result = body.get();
-            db.setTransactionSuccessful();
-            return result;
-        } finally {
-            db.endTransaction();
-        }
+        return database.runInTransaction(body::get);
     }
 }

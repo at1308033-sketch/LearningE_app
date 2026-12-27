@@ -2,8 +2,7 @@ package com.learninge.app.data.repo;
 
 import com.learninge.app.data.dao.CardProgressDao;
 import com.learninge.app.data.dao.ExamDao;
-import com.learninge.app.data.db.DatabaseHelper;
-import com.learninge.app.data.db.Tx;
+import com.learninge.app.data.db.AppDatabase;
 import com.learninge.app.data.model.ExamAttempt;
 import com.learninge.app.data.model.ExamQuestion;
 import com.learninge.app.domain.rules.ExamRules;
@@ -17,25 +16,25 @@ import java.util.function.Supplier;
  * Nộp bài: chấm điểm và đưa từ của câu sai về hộp 1 trong một giao dịch.
  */
 public final class ExamRepository {
-    private final DatabaseHelper database;
+    private final AppDatabase database;
     private final ExamDao exams;
     private final CardProgressDao cards;
 
-    public ExamRepository(DatabaseHelper database) {
+    public ExamRepository(AppDatabase database) {
         this.database = database;
-        exams = new ExamDao(database);
-        cards = new CardProgressDao(database);
+        exams = database.examDao();
+        cards = database.cardProgressDao();
     }
 
     public <T> T inTransaction(Supplier<T> body) {
-        return Tx.run(database, body);
+        return database.runInTransaction(body::get);
     }
 
     /**
      * Trả số câu đúng.
      */
     public int submit(long userId, ExamAttempt attempt, LocalDate today, long now) {
-        return Tx.run(database, () -> {
+        return database.runInTransaction(() -> {
             List<ExamQuestion> questions = exams.listQuestions(attempt);
             int correct = 0;
             for (ExamQuestion question : questions) {
