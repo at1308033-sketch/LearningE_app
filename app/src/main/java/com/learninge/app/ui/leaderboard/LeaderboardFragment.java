@@ -37,6 +37,11 @@ public class LeaderboardFragment extends BaseFragment {
     }
 
     @Override
+    protected boolean hasBrightHeader() {
+        return true;
+    }
+
+    @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         FragmentLeaderboardBinding binding = FragmentLeaderboardBinding.bind(view);
         padStatusBar(binding.headerLeaderboard);

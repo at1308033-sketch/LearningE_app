@@ -5,7 +5,6 @@ import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
@@ -38,7 +37,6 @@ import java.util.function.Consumer;
  * Bản đồ 15 chủ đề pixel-art cuộn dọc của màn Chủ đề.
  */
 public class TopicMapView extends NestedScrollView {
-    private static final int MAP_BG_COLOR = Color.parseColor("#86D06E");
     private static final int MAP_WIDTH_DP = 360;
     private static final int MAP_HEIGHT_DP = 2304;
     private static final int TOP_START_DP = 16;
@@ -85,7 +83,7 @@ public class TopicMapView extends NestedScrollView {
 
     public TopicMapView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        setBackgroundColor(MAP_BG_COLOR);
+        setBackgroundColor(ContextCompat.getColor(context, R.color.map_grass));
         setClipToPadding(false);
         setPadding(0, 0, 0, dp(BOTTOM_CLEARANCE_DP));
 
@@ -100,6 +98,7 @@ public class TopicMapView extends NestedScrollView {
         terrainView.setScaleType(ImageView.ScaleType.FIT_XY);
         terrainView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         applyCrispTerrain(terrainView);
+        terrainView.setColorFilter(ContextCompat.getColor(context, R.color.map_shade));
     }
 
     public void resetAutoScroll() {
@@ -224,6 +223,9 @@ public class TopicMapView extends NestedScrollView {
                 }
                 star.setLayoutParams(starParams);
                 star.setImageResource(s < stars ? R.drawable.px_star : R.drawable.px_star_empty);
+                if (s >= stars) {
+                    star.setColorFilter(ContextCompat.getColor(context, R.color.star_empty_shade));
+                }
                 starsRow.addView(star);
             }
             labelCard.addView(starsRow);

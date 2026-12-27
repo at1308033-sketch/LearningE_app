@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nút vẫn trắng ở giao diện tối, mà colorPrimary lúc này là màu nhạt nên chữ dùng màu mực on_sun. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/on_sun" android:state_enabled="true" />
+    <item android:color="@color/on_surface_variant" />
+</selector>

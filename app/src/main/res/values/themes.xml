@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Theme Material 3, chỉ chế độ sáng. Màu theo khu vực: đặt android:theme="@style/ThemeOverlay.LearningE.<Nhóm>" ở layout gốc. -->
+<!-- Theme Material 3 sáng/tối (DayNight), màu tối ở values-night/colors.xml. Màu theo khu vực: đặt android:theme="@style/ThemeOverlay.LearningE.<Nhóm>" ở layout gốc. -->
 <resources>
 
-    <style name="Theme.LearningE" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.LearningE" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
         <item name="colorOnPrimary">@color/on_primary</item>
         <item name="colorPrimaryContainer">@color/primary_container</item>
@@ -44,10 +44,10 @@
         <item name="textAppearanceLabelMedium">@style/TextAppearance.LearningE.Caption</item>
         <item name="textAppearanceLabelSmall">@style/TextAppearance.LearningE.Overline</item>
 
-        <!-- Thẻ trắng giữ đúng màu surface, độ nổi chỉ thể hiện bằng bóng. -->
+        <!-- Thẻ giữ đúng màu surface, độ nổi chỉ thể hiện bằng bóng. -->
         <item name="elevationOverlayEnabled">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">@bool/is_light_theme</item>
         <item name="materialButtonStyle">@style/Widget.LearningE.Button</item>
         <item name="materialCardViewStyle">@style/Widget.LearningE.Card</item>
         <item name="textInputStyle">@style/Widget.LearningE.TextField</item>

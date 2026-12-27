@@ -14,6 +14,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
@@ -28,6 +29,8 @@ import com.google.android.material.timepicker.TimeFormat;
 import com.learninge.app.NavMainDirections;
 import com.learninge.app.R;
 import com.learninge.app.core.ErrorCode;
+import com.learninge.app.core.ThemeMode;
+import com.learninge.app.core.ThemeStore;
 import com.learninge.app.data.model.Settings;
 import com.learninge.app.data.model.User;
 import com.learninge.app.data.repo.AccountRepository;
@@ -72,6 +75,7 @@ public class MeFragment extends BaseFragment {
     private final GoogleSignIn google = new GoogleSignIn();
 
     private AlertDialog logoutDialog;
+    private AlertDialog themeDialog;
 
     public MeFragment() {
         super(R.layout.fragment_me);
@@ -114,6 +118,9 @@ public class MeFragment extends BaseFragment {
                 .navigate(NavMainDirections.actionGlobalLeaderboard()));
         binding.rowChangePassword.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(NavMainDirections.actionGlobalChangePassword()));
+        binding.rowTheme.setText(getString(R.string.me_theme_row,
+                getString(themeLabel(ThemeStore.current(requireContext())))));
+        binding.rowTheme.setOnClickListener(v -> showThemeDialog());
         binding.rowAbout.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(NavMainDirections.actionGlobalAbout()));
 
@@ -267,6 +274,9 @@ public class MeFragment extends BaseFragment {
         }
         if (logoutDialog != null) {
             logoutDialog.dismiss();
+        }
+        if (themeDialog != null) {
+            themeDialog.dismiss();
         }
         binding = null;
         super.onDestroyView();
@@ -426,6 +436,33 @@ public class MeFragment extends BaseFragment {
             applyReminder(true);
         });
         picker.show(getChildFragmentManager(), TIME_PICKER_TAG);
+    }
+
+    private void showThemeDialog() {
+        ThemeMode[] modes = ThemeMode.values();
+        CharSequence[] labels = new CharSequence[modes.length];
+        for (int i = 0; i < modes.length; i++) {
+            labels[i] = getString(themeLabel(modes[i]));
+        }
+        themeDialog = new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.me_theme_title)
+                .setSingleChoiceItems(labels, ThemeStore.current(requireContext()).ordinal(), (dialog, which) -> {
+                    dialog.dismiss();
+                    // Từ "Theo hệ thống" sang đúng giao diện đang hiện thì Activity không dựng lại, phải tự đổi chữ.
+                    binding.rowTheme.setText(getString(R.string.me_theme_row, labels[which]));
+                    ThemeStore.select(requireContext(), modes[which]);
+                })
+                .setNegativeButton(R.string.common_cancel, null)
+                .show();
+    }
+
+    @StringRes
+    private static int themeLabel(ThemeMode mode) {
+        return switch (mode) {
+            case SYSTEM -> R.string.me_theme_system;
+            case LIGHT -> R.string.me_theme_light;
+            case DARK -> R.string.me_theme_dark;
+        };
     }
 
     private void showProfileDialog() {

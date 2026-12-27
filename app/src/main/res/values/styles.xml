@@ -49,8 +49,8 @@
 
     <style name="Widget.LearningE.Button.White">
         <item name="backgroundTint">@color/button_white</item>
-        <item name="android:textColor">@color/button_outline_text</item>
-        <item name="iconTint">@color/button_outline_text</item>
+        <item name="android:textColor">@color/button_white_text</item>
+        <item name="iconTint">@color/button_white_text</item>
     </style>
 
     <style name="Widget.LearningE.Button.Danger" parent="Widget.LearningE.Button.Outlined">
@@ -234,7 +234,7 @@
     <style name="Widget.LearningE.TextField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="shapeAppearance">@style/ShapeAppearance.LearningE.Medium</item>
         <item name="boxBackgroundColor">@color/surface</item>
-        <item name="boxStrokeColor">@color/outline</item>
+        <item name="boxStrokeColor">@color/text_field_stroke</item>
         <item name="boxStrokeWidth">1dp</item>
         <item name="boxStrokeWidthFocused">1.5dp</item>
         <item name="startIconTint">@color/on_surface_variant</item>

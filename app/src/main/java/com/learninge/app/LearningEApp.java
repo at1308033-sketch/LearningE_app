@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.StrictMode;
 
 import com.learninge.app.core.ServiceLocator;
+import com.learninge.app.core.ThemeStore;
 import com.learninge.app.reminder.ReminderScheduler;
 
 /**
@@ -20,6 +21,7 @@ public class LearningEApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        ThemeStore.applySaved(this);
         if (BuildConfig.DEBUG) {
             enableStrictMode();
         }

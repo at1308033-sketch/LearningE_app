@@ -213,12 +213,12 @@ public class QuizFragment extends BaseFragment {
                     cardColor = R.color.success_container;
                     strokeColor = R.color.success;
                     letterBg = R.color.success;
-                    letterColor = R.color.on_hero;
+                    letterColor = R.color.on_primary;
                 } else if (isSelected) {
                     cardColor = R.color.error_container;
                     strokeColor = R.color.error;
                     letterBg = R.color.error;
-                    letterColor = R.color.on_hero;
+                    letterColor = R.color.on_primary;
                 } else {
                     cardColor = R.color.surface;
                     strokeColor = R.color.outline_strong;

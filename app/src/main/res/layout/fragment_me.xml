@@ -428,6 +428,14 @@
                         app:drawableStartCompat="@drawable/ic_lock" />
 
                     <TextView
+                        android:id="@+id/row_theme"
+                        style="@style/Widget.LearningE.SettingRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:drawableStartCompat="@drawable/ic_moon"
+                        tools:text="Giao diện: Theo hệ thống" />
+
+                    <TextView
                         android:id="@+id/row_about"
                         style="@style/Widget.LearningE.SettingRow"
                         android:layout_width="match_parent"

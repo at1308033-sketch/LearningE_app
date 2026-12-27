@@ -114,9 +114,10 @@ public class MainActivity extends AppCompatActivity implements StatusBarHost {
         }
     }
 
-    // Thanh ngoại tuyến có nền sáng nên icon thanh trạng thái phải màu tối.
+    // Thanh ngoại tuyến dùng nền surface_variant: sáng hay tối là theo giao diện, không theo đầu trang.
     private void updateStatusBarIcons() {
-        boolean hasLightBackground = !isDarkHeader || isBannerShown();
+        boolean hasLightBackground = isBannerShown()
+                ? getResources().getBoolean(R.bool.is_light_theme) : !isDarkHeader;
         WindowCompat.getInsetsController(getWindow(), binding.getRoot())
                 .setAppearanceLightStatusBars(hasLightBackground);
     }

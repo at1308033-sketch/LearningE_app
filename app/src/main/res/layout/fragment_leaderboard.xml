@@ -20,8 +20,10 @@
             android:layout_height="wrap_content"
             app:navigationContentDescription="@string/common_back"
             app:navigationIcon="@drawable/ic_arrow_left"
+            app:navigationIconTint="@color/on_sun"
             app:subtitleTextColor="@color/on_sun"
             app:title="@string/leaderboard_title"
+            app:titleTextColor="@color/on_sun"
             tools:subtitle="Tuần 46 · 09/11 – 15/11" />
 
         <LinearLayout
@@ -39,6 +41,7 @@
                 android:paddingHorizontal="@dimen/space_3"
                 android:paddingVertical="@dimen/space_2"
                 android:textAppearance="@style/TextAppearance.LearningE.Label"
+                android:textColor="@color/on_sun"
                 tools:text="Kết thúc sau 3 ngày 04:12" />
 
             <Space
