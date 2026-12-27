@@ -580,6 +580,11 @@
     <string name="me_profile_saved">Đã cập nhật hồ sơ</string>
     <string name="me_profile_nickname_error">Biệt danh 3–20 ký tự: chữ không dấu, số, \'.\' hoặc \'_\'</string>
     <string name="me_profile_display_name_error">Tên hiển thị 2–30 ký tự</string>
+    <string name="me_theme_row">Giao diện: %1$s</string>
+    <string name="me_theme_title">Giao diện</string>
+    <string name="me_theme_system">Theo hệ thống</string>
+    <string name="me_theme_light">Sáng</string>
+    <string name="me_theme_dark">Tối</string>
     <string name="me_settings_title">Cài đặt học</string>
     <string name="me_level_label">Trình độ</string>
     <string name="me_level_a1">A1</string>

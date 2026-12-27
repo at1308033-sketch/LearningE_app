@@ -83,7 +83,12 @@ public class SetupFragment extends BaseFragment {
 
     @Override
     protected boolean hasDarkHeader() {
-        return true;
+        return currentStep != STEP_GOAL;
+    }
+
+    @Override
+    protected boolean hasBrightHeader() {
+        return currentStep == STEP_GOAL;
     }
 
     @Override
@@ -178,6 +183,13 @@ public class SetupFragment extends BaseFragment {
     }
 
     private void showStep(FragmentSetupBinding binding, int step) {
+        // Bước 2 có nền vàng nên chữ và icon thanh trạng thái phải màu tối.
+        int headerText = ContextCompat.getColor(requireContext(), step == STEP_GOAL ? R.color.on_sun : R.color.on_hero);
+        binding.tvStepIndicator.setTextColor(headerText);
+        binding.btnSetupSkip.setTextColor(headerText);
+        if (isResumed()) {
+            applyStatusBarIcons();
+        }
         if (lastShownStep != NO_STEP && lastShownStep != step && Motion.isEnabled(requireContext())) {
             TransitionManager.beginDelayedTransition((ViewGroup) binding.getRoot(),
                     new MaterialSharedAxis(MaterialSharedAxis.X, step > lastShownStep));

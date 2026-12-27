@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Viền ô nhập. Phải là danh sách trạng thái: đưa một màu đơn thì Material tự dùng viền đen, mất hẳn ở nền tối. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/outline" android:state_enabled="false" />
+    <item android:color="?attr/colorPrimary" android:state_focused="true" />
+    <item android:color="@color/outline_strong" />
+</selector>

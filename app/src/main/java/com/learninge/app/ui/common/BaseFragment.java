@@ -10,6 +10,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.learninge.app.LearningEApp;
+import com.learninge.app.R;
 import com.learninge.app.core.ServiceLocator;
 
 /**
@@ -28,6 +29,13 @@ public abstract class BaseFragment extends Fragment {
         return false;
     }
 
+    /**
+     * true nếu phần đầu màn hình có nền sáng ở cả hai giao diện (dải vàng chuỗi ngày) nên icon luôn màu tối.
+     */
+    protected boolean hasBrightHeader() {
+        return false;
+    }
+
     protected final ServiceLocator services() {
         return LearningEApp.services(requireContext());
     }
@@ -35,11 +43,20 @@ public abstract class BaseFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        applyStatusBarIcons();
+    }
+
+    /**
+     * Gọi lại khi phần đầu màn hình đổi nền lúc đang hiện.
+     */
+    protected final void applyStatusBarIcons() {
+        boolean isDark = hasDarkHeader()
+                || !hasBrightHeader() && !getResources().getBoolean(R.bool.is_light_theme);
         if (requireActivity() instanceof StatusBarHost) {
-            ((StatusBarHost) requireActivity()).setDarkHeader(hasDarkHeader());
+            ((StatusBarHost) requireActivity()).setDarkHeader(isDark);
         } else {
             WindowCompat.getInsetsController(requireActivity().getWindow(), requireView())
-                    .setAppearanceLightStatusBars(!hasDarkHeader());
+                    .setAppearanceLightStatusBars(!isDark);
         }
     }
 

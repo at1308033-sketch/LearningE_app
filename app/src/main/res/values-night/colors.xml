@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Token màu của giao diện tối, chỉ ghi token khác bản sáng. Màu nhấn sáng lên và chữ trên nó đổi sang tối.
+     Dải hero, on_hero, on_sun và ô icon chủ đề giữ như bản sáng vì chữ, nét vẽ trên đó không đổi. -->
+<resources>
+    <color name="primary">#B8B2FF</color>
+    <color name="on_primary">#1B1548</color>
+    <color name="primary_container">#332C70</color>
+    <color name="on_primary_container">#E3E0FF</color>
+    <color name="accent_text">#FFB59E</color>
+    <color name="accent_container">#4A2418</color>
+    <color name="background">#12111C</color>
+    <color name="surface">#1D1B2B</color>
+    <color name="surface_variant">#2A273C</color>
+    <color name="on_surface">#ECEAF7</color>
+    <color name="on_surface_variant">#B9B5D0</color>
+    <color name="outline">#3A3650</color>
+    <color name="outline_card">#4C4766</color>
+    <color name="outline_strong">#8D88AC</color>
+    <color name="outline_label">#5F5A7C</color>
+    <color name="success">#7DDB9B</color>
+    <color name="success_container">#143823</color>
+    <color name="error">#FFB1AB</color>
+    <color name="error_container">#4E1D1F</color>
+    <color name="level_a1">#7CC8F5</color>
+    <color name="level_a2">#C9B0FF</color>
+    <color name="level_b1">#FFB38F</color>
+    <color name="scrim">#A6000000</color>
+    <color name="feat_learn">#5FD8C8</color>
+    <color name="on_feat_learn">#04302B</color>
+    <color name="feat_learn_container">#123C38</color>
+    <color name="feat_quiz">#D9B3FF</color>
+    <color name="on_feat_quiz">#340B57</color>
+    <color name="feat_quiz_container">#3C2255</color>
+    <color name="feat_exam">#A6C4FF</color>
+    <color name="on_feat_exam">#0B2358</color>
+    <color name="feat_exam_container">#1D3260</color>
+    <color name="feat_deck">#FFAFD0</color>
+    <color name="on_feat_deck">#520A2C</color>
+    <color name="feat_deck_container">#4E1D36</color>
+    <color name="feat_streak">#FFBD6B</color>
+    <color name="on_feat_streak">#402000</color>
+    <color name="feat_streak_container">#45300F</color>
+    <color name="chart_bar">#7269D6</color>
+    <color name="disabled_background">#35324A</color>
+    <color name="map_grass">#4C7A3E</color>
+    <color name="map_shade">#66101028</color>
+    <color name="star_empty_shade">#B31D1B2B</color>
+</resources>

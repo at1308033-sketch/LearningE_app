@@ -37,6 +37,11 @@ public class ProgressFragment extends BaseFragment {
     }
 
     @Override
+    protected boolean hasBrightHeader() {
+        return true;
+    }
+
+    @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         FragmentProgressBinding binding = FragmentProgressBinding.bind(view);
         padStatusBar(binding.headerProgress);
