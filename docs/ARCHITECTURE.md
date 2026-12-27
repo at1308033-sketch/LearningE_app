@@ -38,7 +38,7 @@ flowchart LR
 | `data/remote` | gRPC: `GrpcClient` (một kênh dùng chung), `AuthRemote`, `SyncRemote`, `ContentRemote`, `LeaderboardRemote`, `RetryPolicy`, `GrpcErrorMapper`, `TokenStore`, `NetworkMonitor` |
 | `data/io` | Đọc file seed JSON, đọc/ghi file qua Storage Access Framework |
 | `sync` | `SyncManager` (một lượt đẩy + kéo), `SyncScheduler` (khi nào chạy), `SyncWork`/`SyncWorker` (chạy nền bằng WorkManager) |
-| `reminder` | `ReminderScheduler` (AlarmManager), `ReminderReceiver`, `BootReceiver` (đặt lại báo thức sau khi khởi động máy) |
+| `reminder` | `ReminderScheduler` dùng `AlarmManager.setWindow` với khoảng 10 phút từ giờ đã chọn. Máy ở chế độ tiết kiệm pin có thể báo muộn hơn. `ReminderReceiver` đặt lần kế tiếp, `BootReceiver` khôi phục lịch khi khởi động lại máy. |
 
 Một thao tác điển hình, ví dụ chấm một thẻ flashcard: `FlashcardViewModel.rate` → `StudyService.rate` (chạy trên `dbWrite`) → `StudyRepository.rate` → `LeitnerScheduler.nextBox` tính hộp mới, `CardProgressDao` ghi hộp mới và đánh dấu `dirty = 1` để lần đồng bộ sau đẩy lên server → ViewModel cập nhật `LiveData` → Fragment vẽ lại. Mỗi lần chấm "Chưa nhớ" cộng 1 vào `lapse_count` của thẻ. Khi mở phiên ôn, `StudyService` lấy tối đa 500 thẻ đến hạn rồi `ReviewPriority` chọn 50 thẻ có điểm cao nhất: 3 × số lần quên + số ngày quá hạn + 2 × (5 − hộp). Chỉ khi kết thúc phiên, `StudyService.finishSession` mới ghi `study_log`, chuỗi ngày và XP.
 

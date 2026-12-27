@@ -18,15 +18,15 @@ import java.time.ZoneId;
 
 /**
  * Đặt / hủy báo thức nhắc học hằng ngày qua {@link AlarmManager}.
- * Mỗi lần chỉ đặt một báo thức chính xác cho lần kế tiếp; {@link ReminderReceiver} đặt lần sau khi báo thức reo.
- * Giờ nhắc lưu trong SharedPreferences "setup" (key "reminder", "reminder_time").
+ * Lưu lần nhắc đang chờ trong SharedPreferences "setup" để khôi phục khi máy khởi động lại.
  */
 public final class ReminderScheduler {
 
     public static final String CHANNEL_ID = "learninge_reminder";
     private static final int REQUEST_CODE = 7052;
     private static final String PREFS = "setup";
-    private static final long WINDOW_MILLIS = 10 * 60 * 1_000;
+    private static final String PENDING = "reminder_pending";
+    private static final long WINDOW_MILLIS = ReminderRules.WINDOW.toMillis();
 
     private ReminderScheduler() {}
 
@@ -42,11 +42,10 @@ public final class ReminderScheduler {
         }
     }
 
-    /** Đặt lại alarm theo SharedPreferences hiện tại. */
-    public static void reschedule(Context context) {
+    /** Khôi phục lịch nhắc theo cài đặt hiện tại. */
+    public static synchronized void reschedule(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        boolean enabled = prefs.getBoolean("reminder", false);
-        if (!enabled) {
+        if (!prefs.getBoolean("reminder", false)) {
             cancel(context);
             return;
         }
@@ -54,21 +53,38 @@ public final class ReminderScheduler {
         schedule(context, time.getHour(), time.getMinute());
     }
 
-    /**
-     * Đặt báo thức cho lần nhắc kế tiếp vào giờ chỉ định. Dùng báo thức chính xác để nhắc đúng giờ (kể cả khi máy
-     * đang ngủ); nếu hệ thống không cho thì dùng cửa sổ 10 phút.
-     */
-    public static void schedule(Context context, int hour, int minute) {
+    public static synchronized void schedule(Context context, int hour, int minute) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        LocalDateTime next = ReminderRules.restoreTrigger(LocalDateTime.now(), LocalTime.of(hour, minute),
+                pendingTrigger(prefs));
+        schedule(context, next, prefs);
+    }
+
+    /** Đặt lần kế tiếp và cho biết đây có được phép báo không (báo thức trùng thì không). */
+    static synchronized boolean onAlarm(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (!prefs.getBoolean("reminder", false)) {
+            cancel(context);
+            return false;
+        }
+        LocalTime time = ReminderRules.parseTime(prefs.getString("reminder_time", "08:00"));
+        ReminderRules.Delivery delivery = ReminderRules.afterAlarm(LocalDateTime.now(), time, pendingTrigger(prefs));
+        schedule(context, delivery.next(), prefs);
+        return delivery.due();
+    }
+
+    private static LocalDateTime pendingTrigger(SharedPreferences prefs) {
+        String saved = prefs.getString(PENDING, null);
+        return saved == null ? null : LocalDateTime.parse(saved);
+    }
+
+    /** Đặt một báo thức trong khoảng 10 phút từ giờ hẹn. Máy ở chế độ Doze có thể báo muộn hơn. */
+    private static void schedule(Context context, LocalDateTime next, SharedPreferences prefs) {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         PendingIntent pi = pendingIntent(context);
-        LocalDateTime next = ReminderRules.nextTrigger(LocalDateTime.now(), LocalTime.of(hour, minute));
         long triggerAt = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
-            am.setWindow(AlarmManager.RTC_WAKEUP, triggerAt, WINDOW_MILLIS, pi);
-        } else {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
-        }
+        am.setWindow(AlarmManager.RTC_WAKEUP, triggerAt, WINDOW_MILLIS, pi);
+        prefs.edit().putString(PENDING, next.toString()).apply();
     }
 
     /**
@@ -82,10 +98,11 @@ public final class ReminderScheduler {
         cancel(context);
     }
 
-    /** Hủy alarm đã đặt. */
-    public static void cancel(Context context) {
+    /** Hủy báo thức và xóa lịch nhắc đã lưu. */
+    public static synchronized void cancel(Context context) {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         am.cancel(pendingIntent(context));
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(PENDING).apply();
     }
 
     private static PendingIntent pendingIntent(Context context) {

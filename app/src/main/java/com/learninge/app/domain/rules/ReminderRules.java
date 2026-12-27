@@ -1,5 +1,6 @@
 package com.learninge.app.domain.rules;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
@@ -7,6 +8,8 @@ import java.time.LocalTime;
  * Quy tắc nhắc học hằng ngày. Java thuần để test được trên JVM.
  */
 public final class ReminderRules {
+
+    public static final Duration WINDOW = Duration.ofMinutes(10);
 
     private ReminderRules() {
     }
@@ -19,12 +22,42 @@ public final class ReminderRules {
     }
 
     /**
-     * Lần nhắc kế tiếp: giờ đã chọn của hôm nay, hoặc của ngày mai nếu giờ đó đã qua (kể cả đúng bằng bây giờ,
-     * để lúc báo thức vừa reo thì lần kế tiếp là ngày mai).
+     * Khi đặt lịch mới, chọn lần đầu tiên sau thời điểm hiện tại.
      */
     public static LocalDateTime nextTrigger(LocalDateTime now, LocalTime at) {
         LocalDateTime today = now.toLocalDate().atTime(at.withSecond(0).withNano(0));
         return today.isAfter(now) ? today : today.plusDays(1);
+    }
+
+    /**
+     * Giữ lần nhắc đang chờ, kể cả khi đã qua giờ hẹn do máy tiết kiệm pin.
+     * Qua nửa đêm vẫn giữ lần nhắc còn trong khoảng 10 phút, ngoài ra chỉ khôi phục từ hôm nay.
+     */
+    public static LocalDateTime restoreTrigger(LocalDateTime now, LocalTime at, LocalDateTime pending) {
+        if (pending == null || !pending.toLocalTime().equals(at)) {
+            return nextTrigger(now, at);
+        }
+        if (pending.toLocalDate().isBefore(now.toLocalDate()) && now.isAfter(pending.plus(WINDOW))) {
+            return now.toLocalDate().atTime(at);
+        }
+        return pending;
+    }
+
+    /** Kết quả khi báo thức reo: lần nhắc kế tiếp, và lần này có phải lần đang chờ (được phép báo) không. */
+    public record Delivery(LocalDateTime next, boolean due) {
+    }
+
+    /**
+     * Tính từ ngày đã hẹn để không đặt lại cùng một lần nhắc khi báo sớm, hoặc bỏ qua
+     * giờ nhắc tối nay khi báo muộn qua nửa đêm.
+     */
+    public static Delivery afterAlarm(LocalDateTime now, LocalTime at, LocalDateTime pending) {
+        // Báo trùng hoặc báo sớm trước nửa đêm thì vẫn giữ lịch ngày mai.
+        if (pending != null && pending.toLocalDate().isAfter(now.toLocalDate())) {
+            return new Delivery(pending, false);
+        }
+        LocalDateTime next = (pending == null ? now : pending).toLocalDate().plusDays(1).atTime(at);
+        return new Delivery(next.isAfter(now) ? next : nextTrigger(now, at), true);
     }
 
     /**

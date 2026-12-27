@@ -516,7 +516,7 @@
     <string name="setup_goal_count_20">20</string>
     <string name="setup_goal_label_20">từ/ngày — tăng tốc</string>
     <string name="setup_reminder_title">Nhắc học</string>
-    <string name="setup_reminder_desc">Nhận thông báo nhắc bạn học đúng giờ.</string>
+    <string name="setup_reminder_desc">Nhận thông báo nhắc học vào khoảng giờ bạn chọn.</string>
     <string name="setup_reminder_enable">Bật nhắc học hàng ngày</string>
     <string name="setup_reminder_time">Giờ nhắc</string>
     <string name="setup_reminder_default_time">08:00</string>
