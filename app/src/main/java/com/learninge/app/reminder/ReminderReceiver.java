@@ -22,19 +22,16 @@ import com.learninge.app.ui.auth.AuthActivity;
 import com.learninge.app.ui.main.MainActivity;
 
 /**
- * Nhận báo thức từ {@link ReminderScheduler}: đặt báo thức cho ngày mai, rồi hiện thông báo nhắc học nếu cần.
+ * Đặt lần nhắc kế tiếp rồi hiện thông báo nhắc học nếu cần.
  */
 public class ReminderReceiver extends BroadcastReceiver {
 
     private static final int NOTIFICATION_ID = 7052;
-    private static final String PREFS_SETUP = "setup";
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        // Báo thức chỉ đặt một lần: đặt lần kế tiếp trước (reschedule tự hủy nếu nhắc học đã tắt).
-        ReminderScheduler.reschedule(context);
-        // Nhắc học đã tắt (thiếu quyền, khách, người dùng tắt) thì không báo.
-        if (!isReminderEnabled(context) || !canNotify(context)) {
+        // Vẫn đặt lần kế tiếp nếu báo thức bị trùng hoặc chưa có quyền thông báo.
+        if (!ReminderScheduler.onAlarm(context) || !canNotify(context)) {
             return;
         }
         Context app = context.getApplicationContext();
@@ -81,11 +78,6 @@ public class ReminderReceiver extends BroadcastReceiver {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
                 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
                 == PackageManager.PERMISSION_GRANTED;
-    }
-
-    private static boolean isReminderEnabled(Context context) {
-        return context.getSharedPreferences(PREFS_SETUP, Context.MODE_PRIVATE)
-                .getBoolean("reminder", false);
     }
 
     private static void notifyNow(Context context) {

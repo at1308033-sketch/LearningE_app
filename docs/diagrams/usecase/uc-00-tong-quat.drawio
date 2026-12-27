@@ -8,16 +8,16 @@
           <mxGeometry x="145.74" y="10.26" width="260.52" height="16.94" as="geometry" />
         </mxCell>
         <mxCell id="c3" value="&lt;b&gt;Tài khoản&lt;/b&gt;" style="rounded=1;html=1;fillColor=#FAFAFF;strokeColor=#8B88A8;strokeWidth=1;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;container=1;collapsible=0;fontColor=#1E1B3A;spacing=0;verticalAlign=top;align=center;spacingTop=2.24;" parent="1" vertex="1">
-          <mxGeometry x="142.5" y="99.44" width="240" height="232" as="geometry" />
+          <mxGeometry x="130" y="99.44" width="322" height="234" as="geometry" />
         </mxCell>
-        <mxCell id="c13" value="Đăng ký, đăng nhập,&lt;br&gt;quên mật khẩu" style="ellipse;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;spacingTop=3.44;align=center;" parent="c3" vertex="1">
-          <mxGeometry x="32.5" y="42" width="174.77" height="47.88" as="geometry" />
+        <mxCell id="c13" value="Đăng ký, đăng nhập (email, Google),&lt;br&gt;xác thực email, quên mật khẩu" style="ellipse;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;spacingTop=3.44;align=center;" parent="c3" vertex="1">
+          <mxGeometry x="16" y="40" width="290" height="56" as="geometry" />
         </mxCell>
         <mxCell id="c14" value="Dùng thử không tài khoản" style="ellipse;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;" parent="c3" vertex="1">
-          <mxGeometry x="29" y="108.5" width="182.41" height="41.28" as="geometry" />
+          <mxGeometry x="70" y="112" width="182.41" height="41.28" as="geometry" />
         </mxCell>
         <mxCell id="c15" value="Quản lý hồ sơ, mật khẩu,&lt;br&gt;thiết bị đăng nhập" style="ellipse;html=1;fillColor=#F3F2FF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;spacingTop=3.32;align=center;" parent="c3" vertex="1">
-          <mxGeometry x="16" y="168" width="208.33" height="47.96" as="geometry" />
+          <mxGeometry x="57" y="170" width="208.33" height="47.96" as="geometry" />
         </mxCell>
         <mxCell id="c4" value="&lt;b&gt;Học từ vựng và ôn tập&lt;/b&gt;" style="rounded=1;html=1;fillColor=#FAFAFF;strokeColor=#8B88A8;strokeWidth=1;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;container=1;collapsible=0;fontColor=#1E1B3A;spacing=0;verticalAlign=top;align=center;spacingTop=2.24;" parent="1" vertex="1">
           <mxGeometry x="153.5" y="838.44" width="218" height="262" as="geometry" />
@@ -94,7 +94,7 @@
         <mxCell id="c30" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.28;plantumlId=lnk27;edgeStyle=none;exitX=1.0;exitY=1.0;exitDx=41.73;exitDy=10.08;exitPerimeter=0;entryX=0.0136;entryY=0.0014;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c8" target="c14">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="142.5" y="198.44" />
+              <mxPoint x="130" y="200" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -105,7 +105,7 @@
               <mxPoint x="86.96" y="534.67" />
               <mxPoint x="110.06" y="420.21" />
               <mxPoint x="142.5" y="343.44" />
-              <mxPoint x="156.23" y="328.97" />
+              <mxPoint x="175" y="329" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -223,11 +223,9 @@
         <mxCell id="c44" value="" style="html=1;rounded=0;endArrow=classic;startArrow=none;strokeColor=#3B3654;strokeWidth=1;fontFamily=Arial;fontSize=13;endFill=1;endSize=7.25;plantumlId=lnk41;curved=1;exitX=1.0;exitY=0.7567;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.2457;entryY=0.0;entryDx=0;entryDy=0;entryPerimeter=0;" parent="1" edge="1" source="c13" target="c10">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="367.47" y="186.43" />
-              <mxPoint x="382.5" y="198.44" />
-              <mxPoint x="413.28" y="255.17" />
-              <mxPoint x="438.12" y="341.77" />
-              <mxPoint x="456.8" y="436.29" />
+              <mxPoint x="448" y="210" />
+              <mxPoint x="462" y="315" />
+              <mxPoint x="468" y="425" />
             </Array>
           </mxGeometry>
         </mxCell>

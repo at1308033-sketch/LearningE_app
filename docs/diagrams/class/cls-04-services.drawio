@@ -146,7 +146,7 @@
           <mxGeometry x="0" y="53.73" width="170.46" height="39.46" as="geometry" />
         </mxCell>
         <mxCell id="c54" value="AuthService" style="swimlane;html=1;fillColor=#ECEBFF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;startSize=30;swimlaneFillColor=#FFFFFF;container=1;collapsible=0;fontStyle=0;swimlaneLine=1;rounded=1;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;spacingLeft=30;" parent="c3" vertex="1">
-          <mxGeometry x="208.5" y="521" width="340.7" height="140.38" as="geometry" />
+          <mxGeometry x="208.5" y="500" width="340.7" height="171.86" as="geometry" />
         </mxCell>
         <mxCell id="c55" value="C" style="ellipse;html=1;fillColor=#ADD1B2;strokeColor=#181818;strokeWidth=1;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#000000;" parent="c54" vertex="1">
           <mxGeometry x="118.92" y="5" width="20" height="20" as="geometry" />
@@ -154,8 +154,8 @@
         <mxCell id="c56" value="" style="line;html=1;strokeColor=#5146E0;strokeWidth=1;fillColor=none;dashed=0;" parent="c54" vertex="1">
           <mxGeometry x="0" y="34" width="340.7" height="8" as="geometry" />
         </mxCell>
-        <mxCell id="c57" value="+register(RegisterForm) : Result&amp;lt;User&amp;gt;&lt;br&gt;+login(String, String) : Result&amp;lt;User&amp;gt;&lt;br&gt;+enterGuestMode() : User&lt;br&gt;+logout() : Result&amp;lt;Void&amp;gt;&lt;br&gt;+changePassword(String, String) : Result&amp;lt;Void&amp;gt;&lt;br&gt;+resetPassword(String, String, String) : Result&amp;lt;User&amp;gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.57;" parent="c54" vertex="1">
-          <mxGeometry x="0" y="38" width="340.7" height="102.38" as="geometry" />
+        <mxCell id="c57" value="+register(RegisterForm, String) : Result&amp;lt;User&amp;gt;&lt;br&gt;+login(String, String) : Result&amp;lt;User&amp;gt;&lt;br&gt;+signInWithGoogle(String) : Result&amp;lt;User&amp;gt;&lt;br&gt;+verifyEmail(String) : Result&amp;lt;Void&amp;gt;&lt;br&gt;+enterGuestMode() : User&lt;br&gt;+logout() : Result&amp;lt;Void&amp;gt;&lt;br&gt;+changePassword(String, String) : Result&amp;lt;Void&amp;gt;&lt;br&gt;+resetPassword(String, String, String) : Result&amp;lt;User&amp;gt;" style="text;html=1;fontFamily=Arial;strokeColor=none;fillColor=none;whiteSpace=nowrap;fontSize=13;fontColor=#1E1B3A;spacing=0;align=left;verticalAlign=top;spacingLeft=6;spacingTop=4.57;" parent="c54" vertex="1">
+          <mxGeometry x="0" y="38" width="340.7" height="133.86" as="geometry" />
         </mxCell>
         <mxCell id="c58" value="ContentService" style="swimlane;html=1;fillColor=#ECEBFF;strokeColor=#5146E0;strokeWidth=0.5;fontFamily=Arial;fontSize=13;startSize=30;swimlaneFillColor=#FFFFFF;container=1;collapsible=0;fontStyle=0;swimlaneLine=1;rounded=1;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;spacingLeft=29.74;" parent="c3" vertex="1">
           <mxGeometry x="876" y="560" width="182.43" height="61.73" as="geometry" />

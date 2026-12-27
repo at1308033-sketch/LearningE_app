@@ -46,20 +46,20 @@
         <mxCell id="c18" value="dao" style="rounded=1;html=1;fillColor=#F1F1F1;strokeColor=#8B88A8;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;" parent="c5" vertex="1">
           <mxGeometry x="98.5" y="144" width="43.05" height="35.73" as="geometry" />
         </mxCell>
-        <mxCell id="c19" value="&lt;div style=&quot;text-align:left&quot;&gt;db&lt;br&gt;DatabaseHelper, DbSchema,&lt;br&gt;SeedLoader, Tx&lt;/div&gt;" style="rounded=1;html=1;fillColor=#F1F1F1;strokeColor=#8B88A8;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;" parent="c5" vertex="1">
+        <mxCell id="c19" value="&lt;div style=&quot;text-align:left&quot;&gt;db&lt;br&gt;AppDatabase, Migrations,&lt;br&gt;DbConstraints, SeedLoader&lt;/div&gt;" style="rounded=1;html=1;fillColor=#F1F1F1;strokeColor=#8B88A8;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;" parent="c5" vertex="1">
           <mxGeometry x="21.5" y="217" width="196.97" height="67.19" as="geometry" />
         </mxCell>
         <mxCell id="c20" value="&lt;div style=&quot;text-align:left&quot;&gt;remote&lt;br&gt;gRPC client&lt;/div&gt;" style="rounded=1;html=1;fillColor=#F1F1F1;strokeColor=#8B88A8;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;" parent="c5" vertex="1">
           <mxGeometry x="176.5" y="42" width="91.03" height="51.46" as="geometry" />
         </mxCell>
-        <mxCell id="c21" value="model, io" style="rounded=1;html=1;fillColor=#F1F1F1;strokeColor=#8B88A8;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;" parent="c5" vertex="1">
-          <mxGeometry x="16" y="49.5" width="76.22" height="35.73" as="geometry" />
+        <mxCell id="c21" value="entity,&lt;br&gt;model, io" style="rounded=1;html=1;fillColor=#F1F1F1;strokeColor=#8B88A8;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;" parent="c5" vertex="1">
+          <mxGeometry x="16" y="42" width="76.22" height="51.46" as="geometry" />
         </mxCell>
         <mxCell id="c6" value="&lt;b&gt;sync&lt;/b&gt;" style="shape=folder;html=1;fillColor=#FAFAFF;strokeColor=#8B88A8;strokeWidth=1.5;fontFamily=Arial;fontSize=13;tabWidth=43.85;tabHeight=21.73;tabPosition=left;fontStyle=1;container=1;collapsible=0;fontColor=#000000;spacing=0;verticalAlign=top;align=left;spacingLeft=4;spacingTop=2.24;" parent="1" vertex="1">
           <mxGeometry x="745" y="306.94" width="180" height="109" as="geometry" />
         </mxCell>
-        <mxCell id="c22" value="&lt;div style=&quot;text-align:left&quot;&gt;SyncManager,&lt;br&gt;SyncScheduler&lt;/div&gt;" style="rounded=1;html=1;fillColor=#F1F1F1;strokeColor=#8B88A8;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;" parent="c6" vertex="1">
-          <mxGeometry x="50.5" y="42" width="113.06" height="51.46" as="geometry" />
+        <mxCell id="c22" value="&lt;div style=&quot;text-align:left&quot;&gt;SyncManager,&lt;br&gt;SyncScheduler,&lt;br&gt;SyncWork, SyncWorker&lt;/div&gt;" style="rounded=1;html=1;fillColor=#F1F1F1;strokeColor=#8B88A8;strokeWidth=0.5;fontFamily=Arial;fontSize=13;absoluteArcSize=1;arcSize=10;fontColor=#1E1B3A;spacing=0;verticalAlign=middle;align=center;" parent="c6" vertex="1">
+          <mxGeometry x="16.5" y="32" width="152" height="67.19" as="geometry" />
         </mxCell>
         <mxCell id="c7" value="&lt;b&gt;reminder&lt;/b&gt;" style="shape=folder;html=1;fillColor=#FAFAFF;strokeColor=#8B88A8;strokeWidth=1.5;fontFamily=Arial;fontSize=13;tabWidth=70.75;tabHeight=21.73;tabPosition=left;fontStyle=1;container=1;collapsible=0;fontColor=#000000;spacing=0;verticalAlign=top;align=left;spacingLeft=4;spacingTop=2.24;" parent="1" vertex="1">
           <mxGeometry x="14" y="306.94" width="254" height="109" as="geometry" />
