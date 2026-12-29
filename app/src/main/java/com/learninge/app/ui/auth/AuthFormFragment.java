@@ -110,7 +110,8 @@ abstract class AuthFormFragment extends BaseFragment {
         if (state.isDone() && state.needsVerification()) {
             openVerifyEmail(false);
         } else if (state.isDone()) {
-            startActivity(new Intent(requireContext(), MainActivity.class));
+            startActivity(new Intent(requireContext(), MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
             requireActivity().finish();
         } else if (state.lockedUntil() > SystemClock.elapsedRealtime()) {
             startLockTimer(state.lockedUntil(), submit, label);

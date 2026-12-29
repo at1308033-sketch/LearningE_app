@@ -152,11 +152,18 @@ public class SetupFragment extends BaseFragment {
         selectedGoal = goal;
         int activeStroke = ContextCompat.getColor(requireContext(), R.color.primary);
         int normalStroke = ContextCompat.getColor(requireContext(), R.color.outline);
+        int activeText = ContextCompat.getColor(requireContext(), R.color.primary);
+        int normalText = ContextCompat.getColor(requireContext(), R.color.on_surface);
 
         binding.cardGoal5.setStrokeColor(goal == 5 ? activeStroke : normalStroke);
         binding.cardGoal10.setStrokeColor(goal == 10 ? activeStroke : normalStroke);
         binding.cardGoal15.setStrokeColor(goal == 15 ? activeStroke : normalStroke);
         binding.cardGoal20.setStrokeColor(goal == 20 ? activeStroke : normalStroke);
+
+        binding.tvGoalCount5.setTextColor(goal == 5 ? activeText : normalText);
+        binding.tvGoalCount10.setTextColor(goal == 10 ? activeText : normalText);
+        binding.tvGoalCount15.setTextColor(goal == 15 ? activeText : normalText);
+        binding.tvGoalCount20.setTextColor(goal == 20 ? activeText : normalText);
     }
 
     private void initReminderSelection(FragmentSetupBinding binding) {

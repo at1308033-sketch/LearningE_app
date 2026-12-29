@@ -47,8 +47,17 @@ public class HomeFragment extends BaseFragment {
         padStatusBar(binding.llHome);
         HomeViewModel viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
         viewModel.today().observe(getViewLifecycleOwner(), result -> render(binding, viewModel, result));
-        viewModel.weekRank().observe(getViewLifecycleOwner(), rank -> binding.tvHomeRank.setText(rank.rank() == 0
-                ? getString(R.string.home_week_xp, rank.xp()) : getString(R.string.home_rank, rank.rank(), rank.xp())));
+        if (!services().sessionStore().isSignedIn()) {
+            binding.tvHomeRank.setText(R.string.home_leaderboard_guest);
+        }
+        viewModel.weekRank().observe(getViewLifecycleOwner(), rank -> {
+            if (!services().sessionStore().isSignedIn()) {
+                binding.tvHomeRank.setText(R.string.home_leaderboard_guest);
+                return;
+            }
+            binding.tvHomeRank.setText(rank.rank() == 0
+                    ? getString(R.string.home_week_xp, rank.xp()) : getString(R.string.home_rank, rank.rank(), rank.xp()));
+        });
         binding.cardHomeExam.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(NavMainDirections.actionGlobalExamHub()));
         binding.cardLeaderboard.setOnClickListener(v -> NavHostFragment.findNavController(this)

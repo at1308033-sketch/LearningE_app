@@ -143,6 +143,7 @@
                     android:layout_marginTop="@dimen/space_3"
                     android:clickable="true"
                     android:focusable="true"
+                    android:minHeight="80dp"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="4dp"
                     app:strokeWidth="1.5dp">
@@ -206,6 +207,7 @@
                     android:layout_marginTop="@dimen/space_2"
                     android:clickable="true"
                     android:focusable="true"
+                    android:minHeight="80dp"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="4dp"
                     app:strokeWidth="1.5dp">
@@ -269,6 +271,7 @@
                     android:layout_marginTop="@dimen/space_2"
                     android:clickable="true"
                     android:focusable="true"
+                    android:minHeight="80dp"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="4dp"
                     app:strokeWidth="1.5dp">
@@ -355,6 +358,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_3"
+                    android:baselineAligned="false"
                     android:clipChildren="false"
                     android:clipToPadding="false"
                     android:orientation="horizontal">
@@ -363,22 +367,25 @@
                         android:id="@+id/card_goal_5"
                         style="@style/Widget.LearningE.Card"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_marginEnd="@dimen/space_2"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
+                        android:minHeight="116dp"
                         app:cardCornerRadius="16dp"
                         app:cardElevation="4dp"
                         app:strokeWidth="1.5dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
+                            android:gravity="center_vertical"
                             android:orientation="vertical"
                             android:padding="@dimen/space_3">
 
                             <TextView
+                                android:id="@+id/tv_goal_count_5"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/setup_goal_count_5"
@@ -386,9 +393,10 @@
                                 android:textStyle="bold" />
 
                             <TextView
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/space_1"
+                                android:minLines="2"
                                 android:text="@string/setup_goal_label_5"
                                 android:textAppearance="@style/TextAppearance.LearningE.Caption"
                                 android:textColor="@color/on_surface_variant" />
@@ -399,22 +407,25 @@
                         android:id="@+id/card_goal_10"
                         style="@style/Widget.LearningE.Card"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_marginStart="@dimen/space_2"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
+                        android:minHeight="116dp"
                         app:cardCornerRadius="16dp"
                         app:cardElevation="4dp"
                         app:strokeWidth="1.5dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
+                            android:gravity="center_vertical"
                             android:orientation="vertical"
                             android:padding="@dimen/space_3">
 
                             <TextView
+                                android:id="@+id/tv_goal_count_10"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/setup_goal_count_10"
@@ -423,9 +434,10 @@
                                 android:textStyle="bold" />
 
                             <TextView
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/space_1"
+                                android:minLines="2"
                                 android:text="@string/setup_goal_label_10"
                                 android:textAppearance="@style/TextAppearance.LearningE.Caption"
                                 android:textColor="@color/on_surface_variant" />
@@ -437,6 +449,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_3"
+                    android:baselineAligned="false"
                     android:clipChildren="false"
                     android:clipToPadding="false"
                     android:orientation="horizontal">
@@ -445,22 +458,25 @@
                         android:id="@+id/card_goal_15"
                         style="@style/Widget.LearningE.Card"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_marginEnd="@dimen/space_2"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
+                        android:minHeight="116dp"
                         app:cardCornerRadius="16dp"
                         app:cardElevation="4dp"
                         app:strokeWidth="1.5dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
+                            android:gravity="center_vertical"
                             android:orientation="vertical"
                             android:padding="@dimen/space_3">
 
                             <TextView
+                                android:id="@+id/tv_goal_count_15"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/setup_goal_count_15"
@@ -468,9 +484,10 @@
                                 android:textStyle="bold" />
 
                             <TextView
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/space_1"
+                                android:minLines="2"
                                 android:text="@string/setup_goal_label_15"
                                 android:textAppearance="@style/TextAppearance.LearningE.Caption"
                                 android:textColor="@color/on_surface_variant" />
@@ -481,22 +498,25 @@
                         android:id="@+id/card_goal_20"
                         style="@style/Widget.LearningE.Card"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_marginStart="@dimen/space_2"
                         android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
+                        android:minHeight="116dp"
                         app:cardCornerRadius="16dp"
                         app:cardElevation="4dp"
                         app:strokeWidth="1.5dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
+                            android:gravity="center_vertical"
                             android:orientation="vertical"
                             android:padding="@dimen/space_3">
 
                             <TextView
+                                android:id="@+id/tv_goal_count_20"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/setup_goal_count_20"
@@ -504,9 +524,10 @@
                                 android:textStyle="bold" />
 
                             <TextView
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/space_1"
+                                android:minLines="2"
                                 android:text="@string/setup_goal_label_20"
                                 android:textAppearance="@style/TextAppearance.LearningE.Caption"
                                 android:textColor="@color/on_surface_variant" />

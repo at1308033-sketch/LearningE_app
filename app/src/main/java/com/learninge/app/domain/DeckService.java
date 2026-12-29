@@ -180,18 +180,45 @@ public class DeckService {
     }
 
     /**
-     * Từ cùng cấp độ ở các bộ có sẵn khác, dùng bổ sung đáp án nhiễu khi bộ hiện tại quá ít từ.
-     * Cấp độ rỗng thì trả danh sách rỗng.
+     * Từ cùng cấp độ (hoặc cùng ngôn ngữ khi bộ không có cấp độ như bộ tự tạo / Yêu thích) ở các bộ có sẵn khác,
+     * dùng bổ sung đáp án nhiễu khi bộ hiện tại quá ít từ.
      */
     public Result<List<WordItem>> listDistractorWords(long deckId, String level, int limit) {
-        if (level == null || level.isBlank() || limit <= 0) {
+        if (limit <= 0) {
             return Result.ok(new ArrayList<>());
         }
         try {
-            return Result.ok(words.listRandomByLevel(session.userId(), level, deckId, limit));
+            if (level != null && !level.isBlank()) {
+                List<WordItem> byLevel = words.listRandomByLevel(session.userId(), level, deckId, limit);
+                if (!byLevel.isEmpty()) {
+                    return Result.ok(byLevel);
+                }
+            }
+            String languageCode = resolveDistractorLanguage(deckId);
+            return Result.ok(words.listRandomByLanguage(session.userId(), languageCode, deckId, limit));
         } catch (SQLException failed) {
             return Result.error(ErrorCode.DB, failed.getMessage());
         }
+    }
+
+    private String resolveDistractorLanguage(long deckId) {
+        long userId = session.userId();
+        if (deckId == FAVORITES) {
+            List<WordItem> favs = words.listFavorites(userId);
+            if (!favs.isEmpty()) {
+                DeckSummary firstDeck = decks.findSummary(userId, today(), favs.get(0).word().deckId());
+                if (firstDeck != null && firstDeck.deck().languageCode() != null
+                        && !firstDeck.deck().languageCode().isBlank()) {
+                    return firstDeck.deck().languageCode();
+                }
+            }
+            return "en";
+        }
+        DeckSummary deck = decks.findSummary(userId, today(), deckId);
+        if (deck != null && deck.deck().languageCode() != null && !deck.deck().languageCode().isBlank()) {
+            return deck.deck().languageCode();
+        }
+        return "en";
     }
 
     public Result<List<WordItem>> listWords(long deckId) {
@@ -214,11 +241,25 @@ public class DeckService {
     }
 
     /**
-     * Màn Tra từ, chip "Sổ tay": bộ mặc định của người dùng ({@code is_default=1}, chưa xoá).
-     * Chưa có bộ mặc định thì trả danh sách rỗng.
+     * Id bộ "Sổ tay" của người dùng: ưu tiên bộ mặc định ({@code is_default=1}, chưa xoá),
+     * nếu chưa có thì lấy bộ tự tạo đầu tiên của người dùng; trả {@link DeckDao#NONE} nếu chưa có bộ nào.
+     */
+    public long findNotebookDeckId() {
+        long userId = session.userId();
+        long defaultId = decks.findDefaultDeckId(userId);
+        if (defaultId != DeckDao.NONE) {
+            return defaultId;
+        }
+        List<DeckSummary> owned = decks.listOwned(userId, today());
+        return owned.isEmpty() ? DeckDao.NONE : owned.get(0).deck().id();
+    }
+
+    /**
+     * Màn Tra từ, chip "Sổ tay": bộ mặc định của người dùng ({@code is_default=1}, chưa xoá),
+     * hoặc bộ tự tạo đầu tiên nếu chưa có bộ mặc định.
      */
     public List<WordItem> listNotebookWords(String query) {
-        long deckId = decks.findDefaultDeckId(session.userId());
+        long deckId = findNotebookDeckId();
         return deckId == DeckDao.NONE ? new ArrayList<>() : words.searchInDeck(session.userId(), deckId, query);
     }
 

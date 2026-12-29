@@ -57,13 +57,25 @@ public class WordDetailFragment extends BaseFragment {
         binding.btnFavorite.setOnClickListener(v -> viewModel.toggleFavorite(wordId));
         binding.btnSaveToDeck.setOnClickListener(v -> viewModel.loadTargets());
         viewModel.targets().observe(getViewLifecycleOwner(), decks -> chooseTarget(viewModel, wordId, decks));
-        viewModel.copied().observe(getViewLifecycleOwner(), result -> Snackbar.make(view, result.isOk()
-                        ? getString(R.string.word_saved) : result.error == ErrorCode.DUPLICATE
-                        ? getString(R.string.word_error_duplicate) : ErrorMessages.of(requireContext(), result.error),
-                Snackbar.LENGTH_LONG).show());
+        viewModel.copied().observe(getViewLifecycleOwner(), result -> {
+            if (result == null) {
+                return;
+            }
+            viewModel.onCopiedShown();
+            Snackbar.make(view, result.isOk()
+                            ? getString(R.string.word_saved) : result.error == ErrorCode.DUPLICATE
+                            ? getString(R.string.word_error_duplicate) : ErrorMessages.of(requireContext(), result.error),
+                    Snackbar.LENGTH_LONG).show();
+        });
         viewModel.deleted().observe(getViewLifecycleOwner(), result -> {
+            if (result == null) {
+                return;
+            }
+            viewModel.onDeletedShown();
             if (result.isOk()) {
                 NavHostFragment.findNavController(this).navigateUp();
+            } else {
+                Snackbar.make(view, ErrorMessages.of(requireContext(), result.error), Snackbar.LENGTH_LONG).show();
             }
         });
         viewModel.word().observe(getViewLifecycleOwner(), result -> render(binding, tts, result));

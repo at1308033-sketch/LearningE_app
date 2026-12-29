@@ -136,8 +136,14 @@ public class QuizResultFragment extends BaseFragment {
         boolean canRetry = deckId > 0 || deckId == DeckService.FAVORITES;
         binding.btnQuizRetry.setVisibility(canRetry ? View.VISIBLE : View.GONE);
         if (canRetry) {
-            binding.btnQuizRetry.setOnClickListener(v -> nav.navigate(
-                    QuizResultFragmentDirections.actionQuizResultToQuiz(deckId, safeName)));
+            binding.btnQuizRetry.setOnClickListener(v -> {
+                if (nav.getCurrentDestination() != null
+                        && nav.getCurrentDestination().getId() == R.id.quiz_result_fragment) {
+                    nav.navigate(QuizResultFragmentDirections.actionQuizResultToQuiz(deckId, safeName));
+                }
+            });
+        } else {
+            binding.btnQuizRetry.setOnClickListener(null);
         }
     }
 }

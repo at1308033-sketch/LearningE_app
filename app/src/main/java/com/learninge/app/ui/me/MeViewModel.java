@@ -21,6 +21,7 @@ import com.learninge.app.reminder.ReminderScheduler;
 import com.learninge.app.ui.common.BaseViewModel;
 
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Tôi: hồ sơ, cài đặt học và thao tác tài khoản.
@@ -44,6 +45,7 @@ public class MeViewModel extends BaseViewModel {
     private boolean awaitingProfile;
     private boolean awaitingDelete;
     private boolean awaitingLogout;
+    private final AtomicBoolean isLogoutChecking = new AtomicBoolean();
 
     public MeViewModel(@NonNull Application application) {
         super(application);
@@ -151,13 +153,14 @@ public class MeViewModel extends BaseViewModel {
             try {
                 services.accountRepository().updatePreferences(userId, level, dailyGoal, reminderEnabled,
                         hour * 60 + minute, services.clock().millis());
+                boolean effectiveReminder = services.sessionStore().isSignedIn() && reminderEnabled;
                 getApplication().getSharedPreferences(PREFS_SETUP, Context.MODE_PRIVATE).edit()
                         .putString("level", level)
                         .putInt("daily_goal", dailyGoal)
-                        .putBoolean("reminder", reminderEnabled)
+                        .putBoolean("reminder", effectiveReminder)
                         .putString("reminder_time", timeText(hour, minute))
                         .apply();
-                if (reminderEnabled) {
+                if (effectiveReminder) {
                     ReminderScheduler.schedule(getApplication(), hour, minute);
                 } else {
                     ReminderScheduler.cancel(getApplication());
@@ -208,36 +211,43 @@ public class MeViewModel extends BaseViewModel {
      * Chỉ đăng xuất khi không còn thay đổi chờ đồng bộ, hoặc người dùng xác nhận mất chúng.
      */
     void requestLogout() {
+        if (!isLogoutChecking.compareAndSet(false, true)) {
+            return;
+        }
         services.executors().io().execute(() -> {
-            long userId = services.sessionStore().userId();
-            int pending = 0;
             try {
-                if (userId != SessionStore.NO_USER) {
-                    pending = services.accountRepository().countPending(userId);
-                }
-            } catch (SQLException failed) {
-                pending = PROMPT_UNKNOWN;
-            }
-            if (pending == PROMPT_UNKNOWN) {
-                logoutPrompt.postValue(PROMPT_UNKNOWN);
-                return;
-            }
-            if (pending > 0 && services.networkMonitor().isOnline()) {
-                services.syncManager().syncNow();
-                int remaining = pending;
+                long userId = services.sessionStore().userId();
+                int pending = 0;
                 try {
-                    remaining = services.accountRepository().countPending(userId);
-                } catch (SQLException ignored) {
-                    // Giữ số đã đọc trước khi đồng bộ để vẫn cảnh báo được.
+                    if (userId != SessionStore.NO_USER) {
+                        pending = services.accountRepository().countPending(userId);
+                    }
+                } catch (SQLException failed) {
+                    pending = PROMPT_UNKNOWN;
                 }
-                if (remaining == 0) {
-                    performLogout();
+                if (pending == PROMPT_UNKNOWN) {
+                    logoutPrompt.postValue(PROMPT_UNKNOWN);
                     return;
                 }
-                logoutPrompt.postValue(remaining);
-                return;
+                if (pending > 0 && services.networkMonitor().isOnline()) {
+                    services.syncManager().syncNow();
+                    int remaining = pending;
+                    try {
+                        remaining = services.accountRepository().countPending(userId);
+                    } catch (SQLException ignored) {
+                        // Giữ số đã đọc trước khi đồng bộ để vẫn cảnh báo được.
+                    }
+                    if (remaining == 0) {
+                        logoutPrompt.postValue(PROMPT_CONFIRM);
+                        return;
+                    }
+                    logoutPrompt.postValue(remaining);
+                    return;
+                }
+                logoutPrompt.postValue(pending > 0 ? pending : PROMPT_CONFIRM);
+            } finally {
+                isLogoutChecking.set(false);
             }
-            logoutPrompt.postValue(pending > 0 ? pending : PROMPT_CONFIRM);
         });
     }
 

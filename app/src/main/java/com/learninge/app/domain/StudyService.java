@@ -72,16 +72,7 @@ public class StudyService {
     }
 
     private long currentUserId() {
-        long userId = session.userId();
-        if (userId != SessionStore.NO_USER) {
-            return userId;
-        }
-        User last = users.findLast();
-        if (last != null) {
-            session.enterGuest(last.id());
-            return last.id();
-        }
-        return SessionStore.NO_USER;
+        return session.userId();
     }
 
     /**
@@ -90,6 +81,9 @@ public class StudyService {
     public Result<List<WordDetail>> newSession(long deckId) {
         try {
             long userId = currentUserId();
+            if (userId == SessionStore.NO_USER) {
+                return Result.error(ErrorCode.NOT_FOUND);
+            }
             Result<DeckSummary> deck = decks.getDeck(deckId);
             if (!deck.isOk()) {
                 return Result.errorOf(deck);
@@ -110,6 +104,9 @@ public class StudyService {
     public Result<List<WordDetail>> todayNewWords(long deckId) {
         try {
             long userId = currentUserId();
+            if (userId == SessionStore.NO_USER) {
+                return Result.error(ErrorCode.NOT_FOUND);
+            }
             Result<DeckSummary> deck = decks.getDeck(deckId);
             if (!deck.isOk()) {
                 return Result.errorOf(deck);
@@ -164,6 +161,9 @@ public class StudyService {
     public Result<List<WordDetail>> reviewSession() {
         try {
             long userId = currentUserId();
+            if (userId == SessionStore.NO_USER) {
+                return Result.error(ErrorCode.NOT_FOUND);
+            }
             LocalDate today = LocalDate.now(clock);
             return cardsOf(prioritize(words.listDue(userId, today.toString(), REVIEW_CANDIDATES), today));
         } catch (SQLException failed) {
@@ -178,6 +178,9 @@ public class StudyService {
     public Result<List<WordDetail>> deckReviewSession(long deckId) {
         try {
             long userId = currentUserId();
+            if (userId == SessionStore.NO_USER) {
+                return Result.error(ErrorCode.NOT_FOUND);
+            }
             String today = LocalDate.now(clock).toString();
             boolean isFavorites = deckId == DeckService.FAVORITES;
             LocalDate day = LocalDate.parse(today);
@@ -218,7 +221,11 @@ public class StudyService {
      * Số thẻ ở hộp 1..5, để so trước và sau phiên.
      */
     public List<Integer> boxCounts() {
-        return statistics.countByBox(currentUserId());
+        long userId = currentUserId();
+        if (userId == SessionStore.NO_USER) {
+            return List.of(0, 0, 0, 0, 0);
+        }
+        return statistics.countByBox(userId);
     }
 
     public int currentStreak() {
@@ -247,6 +254,9 @@ public class StudyService {
     public Result<SessionSummary> finishSession(ActivityType kind, long deckId, int remembered, int forgotten,
                                                 int streakBefore, List<Integer> boxesBefore) {
         long userId = currentUserId();
+        if (userId == SessionStore.NO_USER) {
+            return Result.error(ErrorCode.NOT_FOUND);
+        }
         // Bộ ảo "Yêu thích" và phiên ôn tập không gắn với bộ nào.
         Result<DeckSummary> deck = deckId < 0 ? null : decks.getDeck(deckId);
         Result<Streak> streak = progress.record(kind, deck == null || !deck.isOk() ? null : deck.value.deck().uuid());
@@ -286,6 +296,9 @@ public class StudyService {
      * Thoát giữa phiên: không tính là hoạt động học nhưng vẫn được XP của các thẻ đã đánh giá.
      */
     public void leaveSession(int remembered, int forgotten) {
+        if (currentUserId() == SessionStore.NO_USER) {
+            return;
+        }
         xp.recordCards(UUID.randomUUID().toString(), remembered, forgotten);
     }
 

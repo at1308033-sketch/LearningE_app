@@ -7,10 +7,10 @@ import android.view.animation.LinearInterpolator;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.navigation.NavBackStackEntry;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.learninge.app.NavMainDirections;
 import com.learninge.app.R;
 import com.learninge.app.data.model.ActivityType;
 import com.learninge.app.data.model.SessionSummary;
@@ -58,8 +58,17 @@ public class SessionResultFragment extends BaseFragment {
                 summary.total(), summary.percent(), summary.streak()));
         binding.btnDone.setOnClickListener(v -> nav.navigateUp());
         binding.btnContinue.setVisibility(isReview ? View.GONE : View.VISIBLE);
-        binding.btnContinue.setOnClickListener(v ->
-                nav.navigate(NavMainDirections.actionGlobalFlashcard(StudySource.NEW).setDeckId(summary.deckId())));
+        NavBackStackEntry prev = nav.getPreviousBackStackEntry();
+        StudySource continueSource = summary.reviewed() > 0
+                || (prev != null && prev.getDestination().getId() == R.id.home_fragment)
+                ? StudySource.TODAY_NEW : StudySource.NEW;
+        binding.btnContinue.setOnClickListener(v -> {
+            if (nav.getCurrentDestination() != null
+                    && nav.getCurrentDestination().getId() == R.id.session_result_fragment) {
+                nav.navigate(SessionResultFragmentDirections.actionResultToFlashcard(continueSource)
+                        .setDeckId(summary.deckId()));
+            }
+        });
     }
 
     private void renderGame(FragmentSessionResultBinding binding, SessionSummary summary, boolean isFirstTime) {

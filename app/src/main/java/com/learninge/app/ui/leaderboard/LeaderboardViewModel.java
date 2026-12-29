@@ -20,10 +20,11 @@ import java.time.Instant;
 public class LeaderboardViewModel extends BaseViewModel {
 
     /**
+     * @param isGuest true nếu người dùng đang ở chế độ Khách (không tải bảng xếp hạng)
      * @param board null nếu chưa có dữ liệu nào
      * @param error lỗi của lần tải gần nhất, null nếu thành công
      */
-    record State(boolean isLoading, Leaderboard board, ErrorCode error) {
+    record State(boolean isLoading, boolean isGuest, Leaderboard board, ErrorCode error) {
     }
 
     private final MutableLiveData<State> state = new MutableLiveData<>();
@@ -36,12 +37,20 @@ public class LeaderboardViewModel extends BaseViewModel {
         return state;
     }
 
+    boolean isGuest() {
+        return !services.sessionStore().isSignedIn();
+    }
+
     void load() {
+        if (!services.sessionStore().isSignedIn()) {
+            state.setValue(new State(false, true, null, null));
+            return;
+        }
         services.executors().io().execute(() -> {
             Result<Leaderboard> cached = services.leaderboardService().cached();
-            state.postValue(new State(true, cached.value, null));
+            state.postValue(new State(true, false, cached.value, null));
             Result<Leaderboard> fresh = services.leaderboardService().load();
-            state.postValue(new State(false, fresh.isOk() ? fresh.value : cached.value, fresh.error));
+            state.postValue(new State(false, false, fresh.isOk() ? fresh.value : cached.value, fresh.error));
         });
     }
 

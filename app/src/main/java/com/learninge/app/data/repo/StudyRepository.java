@@ -5,6 +5,7 @@ import com.learninge.app.data.db.AppDatabase;
 import com.learninge.app.data.entity.QuizAnswerEntity;
 import com.learninge.app.data.entity.QuizAttemptEntity;
 import com.learninge.app.data.model.QuizAnswerInput;
+import com.learninge.app.domain.DeckService;
 import com.learninge.app.domain.rules.LeitnerScheduler;
 
 import java.time.LocalDate;
@@ -43,8 +44,13 @@ public final class StudyRepository {
         QuizAttemptEntity attempt = new QuizAttemptEntity();
         attempt.uuid = attemptUuid;
         attempt.userId = userId;
-        attempt.sourceType = "DECK";
-        attempt.deckId = deckId > 0 ? deckId : null;
+        if (deckId == DeckService.FAVORITES) {
+            attempt.sourceType = "FAVORITES";
+            attempt.deckId = null;
+        } else {
+            attempt.sourceType = "DECK";
+            attempt.deckId = deckId > 0 ? deckId : null;
+        }
         attempt.score = totalCount > 0 ? (int) Math.round(correctCount * 100.0 / totalCount) : 0;
         attempt.correctCount = correctCount;
         attempt.totalCount = totalCount;

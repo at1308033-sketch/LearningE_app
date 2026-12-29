@@ -208,6 +208,9 @@ public final class QuizGenerator {
                     return null;
                 }
                 List<String> options = buildOptions(answer, word, noise, QuestionValues.MEANING, rnd);
+                if (options.size() < 2) {
+                    return null;
+                }
                 return new Question(type, word.wordId(), clean(word.term()), answer, options, List.of());
             }
             case MCQ_MEANING_TERM: {
@@ -217,6 +220,9 @@ public final class QuizGenerator {
                     return null;
                 }
                 List<String> options = buildOptions(answer, word, noise, QuestionValues.TERM, rnd);
+                if (options.size() < 2) {
+                    return null;
+                }
                 return new Question(type, word.wordId(), prompt, answer, options, List.of());
             }
             case LISTEN: {
@@ -225,6 +231,9 @@ public final class QuizGenerator {
                     return null;
                 }
                 List<String> options = buildOptions(answer, word, noise, QuestionValues.TERM, rnd);
+                if (options.size() < 2) {
+                    return null;
+                }
                 return new Question(type, word.wordId(), answer, answer, options, List.of());
             }
             case FILL: {

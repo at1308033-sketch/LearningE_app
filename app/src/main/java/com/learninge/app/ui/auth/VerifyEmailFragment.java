@@ -178,7 +178,8 @@ public class VerifyEmailFragment extends BaseFragment {
             NavHostFragment.findNavController(this)
                     .navigate(VerifyEmailFragmentDirections.actionVerifyEmailToSetup());
         } else {
-            startActivity(new Intent(requireContext(), MainActivity.class));
+            startActivity(new Intent(requireContext(), MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
             requireActivity().finish();
         }
     }

@@ -47,7 +47,7 @@ public class HomeViewModel extends BaseViewModel {
     void load() {
         services.executors().dbRead().execute(() -> {
             if (!services.sessionStore().hasSession()) {
-                services.authService().enterGuestMode();
+                return;
             }
             today.postValue(services.progressService().today());
             Result<Leaderboard> cached = services.leaderboardService().cached();

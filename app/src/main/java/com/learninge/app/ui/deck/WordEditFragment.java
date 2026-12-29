@@ -38,6 +38,8 @@ public class WordEditFragment extends BaseFragment {
     private boolean isPhoneticManuallyEdited;
     private boolean isApplyingSuggestedPhonetic;
     private boolean isPopulatingForm;
+    private boolean isSaving;
+    private boolean hasLeft;
     private String lastAutoFilledPhonetic = "";
     @Nullable
     private FragmentWordEditBinding binding;
@@ -69,10 +71,19 @@ public class WordEditFragment extends BaseFragment {
         localViewModel.saved().observe(getViewLifecycleOwner(), result -> onSaved(localBinding, result));
         localViewModel.suggestedPhonetic().observe(getViewLifecycleOwner(),
                 phonetic -> applySuggestedPhonetic(localBinding, phonetic));
-        localBinding.btnSaveWord.setOnClickListener(v -> localViewModel.save(args.getDeckId(), args.getWordId(),
-                new WordInput(textOf(localBinding.tilTerm), textOf(localBinding.tilReading),
-                        textOf(localBinding.tilMeaning), textOf(localBinding.tilExample),
-                        textOf(localBinding.tilTranslation))));
+        isSaving = false;
+        hasLeft = false;
+        localBinding.btnSaveWord.setOnClickListener(v -> {
+            if (isSaving || hasLeft) {
+                return;
+            }
+            isSaving = true;
+            localBinding.btnSaveWord.setEnabled(false);
+            localViewModel.save(args.getDeckId(), args.getWordId(),
+                    new WordInput(textOf(localBinding.tilTerm), textOf(localBinding.tilReading),
+                            textOf(localBinding.tilMeaning), textOf(localBinding.tilExample),
+                            textOf(localBinding.tilTranslation)));
+        });
         localViewModel.load(args.getDeckId(), args.getWordId());
     }
 
@@ -181,16 +192,28 @@ public class WordEditFragment extends BaseFragment {
     }
 
     private void onSaved(FragmentWordEditBinding binding, Result<Void> result) {
-        if (result.isOk()) {
-            NavController navController = NavHostFragment.findNavController(this);
-            NavBackStackEntry previousEntry = navController.getPreviousBackStackEntry();
-            if (previousEntry != null) {
-                long deckId = WordEditFragmentArgs.fromBundle(requireArguments()).getDeckId();
-                previousEntry.getSavedStateHandle().set("word_saved_deck_id", deckId);
-            }
-            navController.navigateUp();
+        if (result == null) {
             return;
         }
+        isSaving = false;
+        if (result.isOk()) {
+            if (hasLeft) {
+                return;
+            }
+            NavController navController = NavHostFragment.findNavController(this);
+            if (navController.getCurrentDestination() != null
+                    && navController.getCurrentDestination().getId() == R.id.word_edit_fragment) {
+                hasLeft = true;
+                NavBackStackEntry previousEntry = navController.getPreviousBackStackEntry();
+                if (previousEntry != null) {
+                    long deckId = WordEditFragmentArgs.fromBundle(requireArguments()).getDeckId();
+                    previousEntry.getSavedStateHandle().set("word_saved_deck_id", deckId);
+                }
+                navController.navigateUp();
+            }
+            return;
+        }
+        binding.btnSaveWord.setEnabled(true);
         List<String> wrong = result.error == ErrorCode.VALIDATION && result.detail != null
                 ? Arrays.asList(result.detail.split(",")) : List.of();
         showError(binding.tilTerm, wrong, Field.TERM, R.string.word_error_term);

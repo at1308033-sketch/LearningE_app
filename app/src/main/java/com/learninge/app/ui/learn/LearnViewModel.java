@@ -101,11 +101,12 @@ public class LearnViewModel extends BaseViewModel {
             if (firstUnlocked == null) {
                 firstUnlocked = item;
             }
-            if (item.mastered() < item.total()) {
+            int learned = item.mastered() + item.learning();
+            if (learned < item.total()) {
                 if (firstUnlockedIncomplete == null) {
                     firstUnlockedIncomplete = item;
                 }
-                if (item.mastered() + item.learning() > 0) {
+                if (learned > 0) {
                     return item;
                 }
             }

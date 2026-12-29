@@ -1,20 +1,25 @@
 package com.learninge.app.ui.auth;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.learninge.app.R;
 import com.learninge.app.core.ErrorCode;
+import com.learninge.app.core.ServiceLocator;
 import com.learninge.app.databinding.FragmentLoginBinding;
+import com.learninge.app.domain.AuthService;
 import com.learninge.app.domain.rules.AccountRules.Field;
 import com.learninge.app.ui.common.FeedbackBannerView;
+import com.learninge.app.ui.main.MainActivity;
 
 /**
  * Đăng nhập.
@@ -37,7 +42,7 @@ public class LoginFragment extends AuthFormFragment {
         AuthFormViewModel viewModel = new ViewModelProvider(this).get(AuthFormViewModel.class);
         viewModel.state().observe(getViewLifecycleOwner(), state -> render(binding, state));
         services().networkMonitor().online().observe(getViewLifecycleOwner(), viewModel::onNetworkChanged);
-        viewModel.switchWarning().observe(getViewLifecycleOwner(), lost -> confirmSwitch(binding, viewModel, lost));
+        viewModel.switchWarning().observe(getViewLifecycleOwner(), loss -> confirmSwitch(viewModel, loss));
         viewModel.lastEmail().observe(getViewLifecycleOwner(), email -> {
             if (email != null && text(binding.tilEmail).isEmpty()) {
                 binding.etEmail.setText(email);
@@ -60,11 +65,17 @@ public class LoginFragment extends AuthFormFragment {
                 .navigate(LoginFragmentDirections.actionLoginToForgotPassword()));
         binding.btnGuestMode.setOnClickListener(v -> {
             binding.btnGuestMode.setEnabled(false);
-            services().executors().dbWrite().execute(() -> {
-                services().authService().enterGuestMode();
-                requireActivity().runOnUiThread(() -> {
-                    startActivity(new android.content.Intent(requireContext(), com.learninge.app.ui.main.MainActivity.class));
-                    requireActivity().finish();
+            FragmentActivity activity = requireActivity();
+            ServiceLocator appServices = services();
+            appServices.executors().dbWrite().execute(() -> {
+                appServices.authService().enterGuestMode();
+                activity.runOnUiThread(() -> {
+                    if (activity.isFinishing() || activity.isDestroyed()) {
+                        return;
+                    }
+                    activity.startActivity(new Intent(activity, MainActivity.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                    activity.finish();
                 });
             });
         });
@@ -79,15 +90,20 @@ public class LoginFragment extends AuthFormFragment {
         viewModel.login(text(binding.tilEmail), text(binding.tilPassword));
     }
 
-    private void confirmSwitch(FragmentLoginBinding binding, AuthFormViewModel viewModel, Integer lost) {
-        if (lost == null) {
+    private void confirmSwitch(AuthFormViewModel viewModel, AuthService.SwitchLoss loss) {
+        if (loss == null) {
             return;
         }
+        int count = loss.pendingCount();
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.login_switch_title)
-                .setMessage(getResources().getQuantityString(R.plurals.login_switch_message, lost, lost))
+                .setTitle(loss.isGuest() ? R.string.login_switch_guest_title : R.string.login_switch_title)
+                .setMessage(getResources().getQuantityString(
+                        loss.isGuest() ? R.plurals.login_switch_guest_message : R.plurals.login_switch_message,
+                        count, count))
                 .setNegativeButton(R.string.login_switch_stay, (dialog, which) -> viewModel.cancelSwitch())
-                .setPositiveButton(R.string.login_switch_continue, (dialog, which) -> viewModel.continueSwitch())
+                .setPositiveButton(loss.isGuest()
+                                ? R.string.login_switch_guest_continue : R.string.login_switch_continue,
+                        (dialog, which) -> viewModel.continueSwitch())
                 .setCancelable(false)
                 .show();
     }

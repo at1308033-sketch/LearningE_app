@@ -209,7 +209,7 @@ public class QuizViewModel extends BaseViewModel {
 
         long wordId = question.wordId();
         StudyService studyService = services.studyService();
-        services.executors().dbWrite().execute(() -> studyService.rate(wordId, isCorrect));
+        services.executors().dbWrite().execute(() -> studyService.rateExtraReview(wordId, isCorrect));
 
         long delay = isCorrect ? AUTO_NEXT_CORRECT_MS : AUTO_NEXT_WRONG_MS;
         handler.postDelayed(this::next, delay);

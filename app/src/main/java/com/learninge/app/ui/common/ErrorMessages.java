@@ -23,6 +23,8 @@ public final class ErrorMessages {
                 return R.string.error_validation;
             case INVALID_CREDENTIALS:
                 return R.string.error_invalid_credentials;
+            case INVALID_SECURITY_ANSWER:
+                return R.string.forgot_error_answer;
             case WRONG_PASSWORD:
                 return R.string.error_wrong_password;
             case EMAIL_TAKEN:

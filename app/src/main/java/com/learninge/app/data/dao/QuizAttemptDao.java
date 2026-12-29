@@ -18,8 +18,11 @@ import java.util.List;
  */
 @Dao
 public interface QuizAttemptDao {
-    String SELECT_SUMMARY = "SELECT a.id, COALESCE(a.deck_id, -1) AS deckId, "
-            + "CASE WHEN a.deck_id = " + DeckService.FAVORITES + " THEN '" + DeckService.FAVORITES_NAME + "' "
+    String SELECT_SUMMARY = "SELECT a.id, "
+            + "CASE WHEN a.source_type = 'FAVORITES' THEN " + DeckService.FAVORITES
+            + " ELSE COALESCE(a.deck_id, -1) END AS deckId, "
+            + "CASE WHEN a.source_type = 'FAVORITES' THEN '" + DeckService.FAVORITES_NAME + "' "
+            + "WHEN a.deck_id = " + DeckService.FAVORITES + " THEN '" + DeckService.FAVORITES_NAME + "' "
             + "WHEN TRIM(COALESCE(d.name, '')) = '' THEN 'Quiz' ELSE d.name END AS deckName, "
             + "a.source_type AS sourceType, a.score, a.correct_count AS correctCount, a.total_count AS totalCount, "
             + "a.duration_sec AS durationSec, a.created_at AS createdAt FROM quiz_attempts a "

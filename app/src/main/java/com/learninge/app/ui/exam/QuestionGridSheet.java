@@ -27,7 +27,8 @@ final class QuestionGridSheet {
     private QuestionGridSheet() {
     }
 
-    static void show(Context context, ExamSession session, int currentIndex, IntConsumer onPick, Runnable onSubmit) {
+    static BottomSheetDialog show(Context context, ExamSession session, int currentIndex, IntConsumer onPick,
+                                  Runnable onSubmit) {
         BottomSheetDialog dialog = new BottomSheetDialog(context);
         SheetQuestionGridBinding binding = SheetQuestionGridBinding.inflate(LayoutInflater.from(context));
         int total = session.questions().size();
@@ -53,6 +54,7 @@ final class QuestionGridSheet {
             dialog.getWindow().setWindowAnimations(0);
         }
         dialog.show();
+        return dialog;
     }
 
     private static void paint(Context context, TextView cell, ExamQuestion question, boolean isCurrent) {

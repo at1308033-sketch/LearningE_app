@@ -14,6 +14,7 @@ import com.learninge.app.BuildConfig;
 import com.learninge.app.R;
 import com.learninge.app.core.ErrorCode;
 import com.learninge.app.databinding.FragmentRegisterBinding;
+import com.learninge.app.domain.AuthService;
 import com.learninge.app.domain.rules.AccountRules.Field;
 import com.learninge.app.domain.rules.RegisterForm;
 
@@ -30,11 +31,18 @@ public class RegisterFragment extends AuthFormFragment {
     private AuthFormViewModel viewModel;
     private TurnstileView turnstile;
     private boolean isTurnstileFailed;
+    /** Đã bấm Đăng ký với Turnstile nhưng chưa chắc đã gửi (còn kiểm tra hợp lệ / hỏi đổi tài khoản). */
+    private boolean pendingRegister;
     /** Đã gửi Register kèm token, chờ kết quả: lỗi thì reset widget. Đăng nhập Google không dùng token. */
     private boolean isRegisterSent;
 
     public RegisterFragment() {
         super(R.layout.fragment_register);
+    }
+
+    @Override
+    protected boolean hasDarkHeader() {
+        return true;
     }
 
     @Override
@@ -45,16 +53,17 @@ public class RegisterFragment extends AuthFormFragment {
         binding.actQuestion.setAdapter(new ArrayAdapter<>(requireContext(),
                 com.google.android.material.R.layout.m3_auto_complete_simple_item, questions));
         viewModel = new ViewModelProvider(this).get(AuthFormViewModel.class);
+        pendingRegister = false;
         isRegisterSent = false;
         viewModel.state().observe(getViewLifecycleOwner(), state -> render(binding, state));
         services().networkMonitor().online().observe(getViewLifecycleOwner(), viewModel::onNetworkChanged);
         binding.toolbarRegister.setNavigationOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
         binding.btnRegister.setOnClickListener(v -> {
-            isRegisterSent = isTurnstileEnabled;
+            pendingRegister = isTurnstileEnabled;
             viewModel.register(form(binding, questions), isTurnstileEnabled);
         });
         setUpGoogleButton(binding.btnGoogle, binding.llGoogleDivider, viewModel);
-        viewModel.switchWarning().observe(getViewLifecycleOwner(), lost -> confirmSwitch(viewModel, lost));
+        viewModel.switchWarning().observe(getViewLifecycleOwner(), loss -> confirmSwitch(viewModel, loss));
         setUpTurnstile(binding);
     }
 
@@ -118,16 +127,24 @@ public class RegisterFragment extends AuthFormFragment {
         binding.btnTurnstileRetry.setVisibility(!hasToken && isTurnstileFailed ? View.VISIBLE : View.GONE);
     }
 
-    // Đăng nhập Google từ màn Đăng ký cũng hỏi trước khi mất thay đổi chưa đồng bộ của tài khoản khác.
-    private void confirmSwitch(AuthFormViewModel viewModel, Integer lost) {
-        if (lost == null) {
+    // Đăng ký hoặc đăng nhập Google từ màn Đăng ký đều hỏi trước khi mất thay đổi chưa đồng bộ.
+    private void confirmSwitch(AuthFormViewModel viewModel, AuthService.SwitchLoss loss) {
+        if (loss == null) {
             return;
         }
+        int count = loss.pendingCount();
         new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.login_switch_title)
-                .setMessage(getResources().getQuantityString(R.plurals.login_switch_message, lost, lost))
-                .setNegativeButton(R.string.login_switch_stay, (dialog, which) -> viewModel.cancelSwitch())
-                .setPositiveButton(R.string.login_switch_continue, (dialog, which) -> viewModel.continueSwitch())
+                .setTitle(loss.isGuest() ? R.string.login_switch_guest_title : R.string.login_switch_title)
+                .setMessage(getResources().getQuantityString(
+                        loss.isGuest() ? R.plurals.login_switch_guest_message : R.plurals.login_switch_message,
+                        count, count))
+                .setNegativeButton(R.string.login_switch_stay, (dialog, which) -> {
+                    pendingRegister = false;
+                    viewModel.cancelSwitch();
+                })
+                .setPositiveButton(loss.isGuest()
+                                ? R.string.login_switch_guest_continue : R.string.login_switch_continue,
+                        (dialog, which) -> viewModel.continueSwitch())
                 .setCancelable(false)
                 .show();
     }
@@ -150,6 +167,12 @@ public class RegisterFragment extends AuthFormFragment {
             NavHostFragment.findNavController(this)
                     .navigate(RegisterFragmentDirections.actionRegisterToSetup());
             return;
+        }
+        if (state.isLoading() && pendingRegister) {
+            pendingRegister = false;
+            isRegisterSent = true;
+        } else if (!state.isLoading() && !state.fieldErrors().isEmpty()) {
+            pendingRegister = false;
         }
         if (isRegisterSent && !state.isLoading() && turnstile != null) {
             // Hạ cờ trước khi reset: reset xóa token, LiveData báo lại và gọi render lồng vào đây.

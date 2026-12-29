@@ -56,6 +56,8 @@ public class DeckDetailFragment extends BaseFragment {
         deckId = DeckDetailFragmentArgs.fromBundle(requireArguments()).getDeckId();
         DeckDetailViewModel viewModel = new ViewModelProvider(this).get(DeckDetailViewModel.class);
         binding.toolbarDeck.setNavigationOnClickListener(v -> nav.navigateUp());
+        binding.toolbarDeck.getMenu().findItem(R.id.action_edit_deck).setVisible(false);
+        binding.toolbarDeck.getMenu().findItem(R.id.action_delete_deck).setVisible(false);
         binding.toolbarDeck.setOnMenuItemClickListener(item -> onMenu(item, viewModel, nav));
         WordAdapter adapter = new WordAdapter(
                 item -> nav.navigate(NavMainDirections.actionGlobalWordDetail(item.word().id())),
@@ -68,15 +70,25 @@ public class DeckDetailFragment extends BaseFragment {
         binding.fabAddWord.setOnClickListener(v -> nav.navigate(NavMainDirections.actionGlobalWordEdit(deckId)));
         viewModel.state().observe(getViewLifecycleOwner(), result -> render(binding, adapter, viewModel, result));
         viewModel.deleted().observe(getViewLifecycleOwner(), result -> {
+            if (result == null) {
+                return;
+            }
+            viewModel.consumeDeleted();
             if (result.isOk()) {
                 nav.navigateUp();
             } else {
                 Snackbar.make(view, ErrorMessages.of(requireContext(), result.error), Snackbar.LENGTH_LONG).show();
             }
         });
-        viewModel.exported().observe(getViewLifecycleOwner(), result -> Snackbar.make(view, result.isOk()
-                ? getResources().getQuantityString(R.plurals.deck_exported, result.value, result.value)
-                : getString(R.string.error_export), Snackbar.LENGTH_LONG).show());
+        viewModel.exported().observe(getViewLifecycleOwner(), result -> {
+            if (result == null) {
+                return;
+            }
+            viewModel.consumeExported();
+            Snackbar.make(view, result.isOk()
+                    ? getResources().getQuantityString(R.plurals.deck_exported, result.value, result.value)
+                    : getString(R.string.error_export), Snackbar.LENGTH_LONG).show();
+        });
         viewModel.load(deckId);
     }
 
@@ -106,6 +118,14 @@ public class DeckDetailFragment extends BaseFragment {
         binding.piDeck.setVisibility(View.GONE);
         if (!result.isOk()) {
             // Màn Chi tiết bộ: lỗi tải phải có message và lối thoát, không để người dùng kẹt màn hình.
+            binding.toolbarDeck.getMenu().findItem(R.id.action_edit_deck).setVisible(false);
+            binding.toolbarDeck.getMenu().findItem(R.id.action_delete_deck).setVisible(false);
+            binding.tvDeckReadOnly.setVisibility(View.GONE);
+            binding.fabAddWord.setVisibility(View.GONE);
+            binding.btnDeckLearn.setEnabled(false);
+            binding.btnDeckReview.setEnabled(false);
+            binding.btnDeckQuiz.setEnabled(false);
+            binding.btnDeckExport.setEnabled(false);
             binding.rvDeckWords.setVisibility(View.GONE);
             binding.esDeck.setVisibility(View.VISIBLE);
             binding.esDeck.setTitle(ErrorMessages.of(requireContext(), result.error));

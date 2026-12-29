@@ -69,6 +69,11 @@
     <plurals name="login_switch_message">
         <item quantity="other">Tài khoản trước trên máy này còn %d thay đổi chưa đồng bộ. Nếu đăng nhập tài khoản khác, các thay đổi đó sẽ mất.</item>
     </plurals>
+    <string name="login_switch_guest_title">Chuyển sang tài khoản?</string>
+    <plurals name="login_switch_guest_message">
+        <item quantity="other">Dữ liệu học ở chế độ Khách (%d thay đổi) chỉ lưu cục bộ và sẽ bị xóa khi đăng nhập tài khoản. Tiếp tục?</item>
+    </plurals>
+    <string name="login_switch_guest_continue">Tiếp tục</string>
     <string name="login_switch_stay">Ở lại</string>
     <string name="login_switch_continue">Vẫn đăng nhập</string>
 
@@ -147,6 +152,7 @@
     <string name="home_exam">Thử một đề luyện thi</string>
     <string name="home_exam_note">TOEIC · IELTS · Aptis</string>
     <string name="home_leaderboard">Bảng xếp hạng tuần</string>
+    <string name="home_leaderboard_guest">Đăng nhập để tham gia</string>
     <string name="home_rank">Hạng %1$d · %2$d XP</string>
     <string name="home_week_xp">%1$d XP tuần này</string>
     <string name="home_deck_count">%1$d/%2$d từ</string>
@@ -271,7 +277,7 @@
     <!-- Thêm/sửa từ -->
     <string name="word_add_title">Thêm từ</string>
     <string name="word_edit_title">Sửa từ</string>
-    <string name="word_edit_subtitle">vào bộ %1$s · %2$s</string>
+    <string name="word_edit_subtitle">Bộ %1$s · %2$s</string>
     <string name="word_term">Từ *</string>
     <string name="word_reading">Cách đọc</string>
     <string name="word_meaning_required">Nghĩa *</string>
@@ -300,6 +306,8 @@
     <string name="leaderboard_row">Hạng %1$d, %2$s, %3$d XP, chuỗi %4$d ngày</string>
     <string name="leaderboard_need_network">Cần kết nối mạng để xem bảng xếp hạng</string>
     <string name="leaderboard_new_week">Tuần mới vừa bắt đầu — học một phiên để lên bảng</string>
+    <string name="leaderboard_guest_prompt">Đăng nhập để tham gia bảng xếp hạng tuần và thi đua XP cùng bạn học</string>
+    <string name="leaderboard_guest_action">Đăng nhập</string>
 
     <!-- Thanh ngoại tuyến, Trạng thái đồng bộ -->
     <string name="offline_banner">Đang ngoại tuyến · sẽ đồng bộ khi có mạng</string>
@@ -325,6 +333,9 @@
     <string name="sync_record_rejected">Máy chủ từ chối một bản ghi (%1$s)</string>
     <string name="sync_server">Máy chủ (bản debug)</string>
     <string name="sync_safe_note">Dữ liệu chưa đồng bộ luôn được giữ trên máy; đăng xuất không làm mất chúng cho tới khi đẩy xong.</string>
+    <string name="sync_guest_title">Chưa đăng nhập</string>
+    <string name="sync_guest_note">Đăng nhập để đồng bộ tiến độ học và sao lưu dữ liệu giữa các thiết bị.</string>
+    <string name="sync_guest_action">Đăng nhập</string>
 
     <!-- Thiết bị đăng nhập -->
     <string name="sessions_title">Thiết bị đăng nhập</string>

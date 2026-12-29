@@ -18,6 +18,7 @@ import com.learninge.app.NavMainDirections;
 import com.learninge.app.R;
 import com.learninge.app.core.SessionEvents;
 import com.learninge.app.databinding.ActivityMainBinding;
+import com.learninge.app.reminder.ReminderScheduler;
 import com.learninge.app.ui.auth.AuthActivity;
 import com.learninge.app.ui.common.StatusBarHost;
 
@@ -51,7 +52,9 @@ public class MainActivity extends AppCompatActivity implements StatusBarHost {
         events.ended().observe(this, reason -> {
             if (reason != null) {
                 events.consume();
+                ReminderScheduler.disable(this);
                 startActivity(AuthActivity.newTask(this, reason));
+                finish();
             }
         });
         // Máy chủ đòi xác thực email (Sync, Leaderboard): không đăng xuất, mở màn nhập mã qua màn hình chờ.
@@ -106,7 +109,8 @@ public class MainActivity extends AppCompatActivity implements StatusBarHost {
     }
 
     private void updateOfflineBanner() {
-        int visibility = !isOnline && isOnlineScreen ? View.VISIBLE : View.GONE;
+        boolean signedIn = LearningEApp.services(this).sessionStore().isSignedIn();
+        int visibility = !isOnline && isOnlineScreen && signedIn ? View.VISIBLE : View.GONE;
         if (binding.llOffline.getVisibility() != visibility) {
             binding.llOffline.setVisibility(visibility);
             ViewCompat.requestApplyInsets(binding.getRoot());

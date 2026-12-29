@@ -10,12 +10,15 @@ import com.learninge.app.core.ErrorCode;
 import com.learninge.app.core.Result;
 import com.learninge.app.ui.common.BaseViewModel;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 /**
  * Đổi mật khẩu.
  */
 public class ChangePasswordViewModel extends BaseViewModel {
 
     private final MutableLiveData<Result<Void>> result = new MutableLiveData<>();
+    private final AtomicBoolean isBusy = new AtomicBoolean();
 
     public ChangePasswordViewModel(@NonNull Application application) {
         super(application);
@@ -25,18 +28,31 @@ public class ChangePasswordViewModel extends BaseViewModel {
         return result;
     }
 
+    void consumeResult() {
+        result.setValue(null);
+    }
+
     void change(String current, String newPwd, String confirm) {
+        if (!isBusy.compareAndSet(false, true)) {
+            return;
+        }
         if (current.isEmpty() || newPwd.isEmpty() || confirm.isEmpty()) {
+            isBusy.set(false);
             result.setValue(Result.error(ErrorCode.VALIDATION, "EMPTY"));
             return;
         }
         if (!newPwd.equals(confirm)) {
+            isBusy.set(false);
             result.setValue(Result.error(ErrorCode.VALIDATION, "MISMATCH"));
             return;
         }
         services.executors().io().execute(() -> {
-            Result<Void> r = services.authService().changePassword(current, newPwd);
-            result.postValue(r);
+            try {
+                Result<Void> r = services.authService().changePassword(current, newPwd);
+                result.postValue(r);
+            } finally {
+                isBusy.set(false);
+            }
         });
     }
 }

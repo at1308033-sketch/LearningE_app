@@ -49,7 +49,8 @@
                 android:paddingVertical="@dimen/space_1"
                 android:text="@string/deck_read_only"
                 android:textAppearance="@style/TextAppearance.LearningE.Caption"
-                android:textColor="@color/on_hero" />
+                android:textColor="@color/on_hero"
+                android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/ll_deck_buttons"
@@ -68,6 +69,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:ellipsize="end"
+                    android:enabled="false"
                     android:maxLines="1"
                     android:minWidth="0dp"
                     android:paddingHorizontal="6dp"
@@ -89,6 +91,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
+                    android:enabled="false"
                     android:maxLines="1"
                     android:minWidth="0dp"
                     android:paddingHorizontal="6dp"
@@ -110,6 +113,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
+                    android:enabled="false"
                     android:maxLines="1"
                     android:minWidth="0dp"
                     android:paddingHorizontal="6dp"
@@ -132,6 +136,7 @@
                     android:layout_weight="1"
                     android:contentDescription="@string/deck_export"
                     android:ellipsize="end"
+                    android:enabled="false"
                     android:maxLines="1"
                     android:minWidth="0dp"
                     android:paddingHorizontal="6dp"

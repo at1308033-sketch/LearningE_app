@@ -10,22 +10,26 @@ import androidx.lifecycle.MutableLiveData;
 import com.learninge.app.core.ErrorCode;
 import com.learninge.app.core.Result;
 import com.learninge.app.data.model.User;
+import com.learninge.app.domain.AuthService;
+import com.learninge.app.domain.rules.AccountRules;
 import com.learninge.app.domain.rules.RegisterForm;
 import com.learninge.app.ui.common.BaseViewModel;
 
+import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Gửi form đăng nhập/đăng ký trên luồng {@code io}; chặn bấm đúp khi đang gửi.
  */
 public class AuthFormViewModel extends BaseViewModel {
     private final MutableLiveData<String> lastEmail = new MutableLiveData<>();
-    private final MutableLiveData<Integer> switchWarning = new MutableLiveData<>();
+    private final MutableLiveData<AuthService.SwitchLoss> switchWarning = new MutableLiveData<>();
     private final MutableLiveData<AuthFormState> state = new MutableLiveData<>(AuthFormState.IDLE);
     /** Token Cloudflare Turnstile đang có ở màn Đăng ký; null = chưa có hoặc đã dùng. */
     private final MutableLiveData<String> turnstileToken = new MutableLiveData<>();
-    /** Lần đăng nhập đang chờ người dùng đồng ý mất thay đổi chưa đồng bộ; null = không chờ. */
-    private Supplier<Result<User>> pendingSwitch;
+    /** Thao tác gửi đang chờ người dùng đồng ý mất thay đổi chưa đồng bộ; null = không chờ. */
+    private Runnable pendingSwitch;
 
     public AuthFormViewModel(@NonNull Application application) {
         super(application);
@@ -40,9 +44,9 @@ public class AuthFormViewModel extends BaseViewModel {
     }
 
     /**
-     * Số thay đổi sẽ mất nếu đăng nhập tài khoản khác; null khi không cần hỏi.
+     * Số thay đổi sẽ mất nếu đăng nhập/đăng ký tài khoản khác; null khi không cần hỏi.
      */
-    LiveData<Integer> switchWarning() {
+    LiveData<AuthService.SwitchLoss> switchWarning() {
         return switchWarning;
     }
 
@@ -51,10 +55,18 @@ public class AuthFormViewModel extends BaseViewModel {
     }
 
     /**
-     * Đăng nhập, hỏi trước nếu máy còn thay đổi chưa đồng bộ của tài khoản khác.
+     * Đăng nhập, kiểm tra trường trước rồi mới hỏi nếu máy còn thay đổi chưa đồng bộ của tài khoản khác.
      */
     void login(String email, String password) {
-        guardSwitch(email, () -> services.authService().login(email, password));
+        if (isLoading()) {
+            return;
+        }
+        Set<AccountRules.Field> errors = AccountRules.checkLogin(email, password);
+        if (!errors.isEmpty()) {
+            state.setValue(AuthFormState.failed(invalid(errors), SystemClock.elapsedRealtime()));
+            return;
+        }
+        guardSwitch(email, () -> submit(() -> services.authService().login(email, password)));
     }
 
     /**
@@ -62,16 +74,16 @@ public class AuthFormViewModel extends BaseViewModel {
      * như đăng nhập thường.
      */
     void signInWithGoogle(String idToken, String email) {
-        guardSwitch(email, () -> services.authService().signInWithGoogle(idToken));
+        guardSwitch(email, () -> submit(() -> services.authService().signInWithGoogle(idToken)));
     }
 
-    /** Người dùng chọn "Vẫn đăng nhập" ở hộp thoại đổi tài khoản. */
+    /** Người dùng chọn tiếp tục ở hộp thoại đổi tài khoản. */
     void continueSwitch() {
-        Supplier<Result<User>> request = pendingSwitch;
+        Runnable action = pendingSwitch;
         pendingSwitch = null;
         switchWarning.setValue(null);
-        if (request != null) {
-            submit(request);
+        if (action != null) {
+            action.run();
         }
     }
 
@@ -85,13 +97,13 @@ public class AuthFormViewModel extends BaseViewModel {
         switchWarning.setValue(null);
     }
 
-    private void guardSwitch(String email, Supplier<Result<User>> request) {
+    private void guardSwitch(String email, Runnable action) {
         services.executors().dbRead().execute(() -> {
-            int lost = services.authService().pendingLostBySwitchingTo(email);
+            AuthService.SwitchLoss loss = services.authService().switchLossFor(email);
             services.executors().main().execute(() -> {
-                pendingSwitch = request;
-                if (lost > 0) {
-                    switchWarning.setValue(lost);
+                pendingSwitch = action;
+                if (loss.pendingCount() > 0) {
+                    switchWarning.setValue(loss);
                 } else {
                     continueSwitch();
                 }
@@ -125,11 +137,22 @@ public class AuthFormViewModel extends BaseViewModel {
         if (isLoading()) {
             return;
         }
-        String token = TurnstileRules.tokenToSend(isTurnstileEnabled, turnstileToken.getValue());
-        submit(() -> services.authService().register(form, token));
-        // Token chỉ dùng được một lần: gửi đi là bỏ, lỗi thì màn hình reset widget để lấy token mới. Bỏ sau
-        // submit để màn hình đã thấy trạng thái đang gửi.
-        turnstileToken.setValue(null);
+        Set<AccountRules.Field> errors = AccountRules.checkRegister(form);
+        if (!errors.isEmpty()) {
+            state.setValue(AuthFormState.failed(invalid(errors), SystemClock.elapsedRealtime()));
+            return;
+        }
+        guardSwitch(form.email(), () -> {
+            String token = TurnstileRules.tokenToSend(isTurnstileEnabled, turnstileToken.getValue());
+            submit(() -> services.authService().register(form, token));
+            // Token chỉ dùng được một lần: gửi đi là bỏ, lỗi thì màn hình reset widget để lấy token mới. Bỏ sau
+            // submit để màn hình đã thấy trạng thái đang gửi.
+            turnstileToken.setValue(null);
+        });
+    }
+
+    private static Result<User> invalid(Set<AccountRules.Field> errors) {
+        return Result.error(ErrorCode.VALIDATION, errors.stream().map(Enum::name).collect(Collectors.joining(",")));
     }
 
     private void submit(Supplier<Result<User>> request) {

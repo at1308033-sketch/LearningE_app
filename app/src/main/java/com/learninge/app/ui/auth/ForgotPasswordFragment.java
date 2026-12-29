@@ -1,5 +1,6 @@
 package com.learninge.app.ui.auth;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
@@ -8,11 +9,15 @@ import androidx.annotation.Nullable;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.learninge.app.NavAuthDirections;
 import com.learninge.app.R;
 import com.learninge.app.core.ErrorCode;
 import com.learninge.app.databinding.FragmentForgotPasswordBinding;
+import com.learninge.app.domain.rules.AccountRules;
 import com.learninge.app.ui.common.BaseFragment;
+import com.learninge.app.ui.common.ErrorMessages;
 import com.learninge.app.ui.common.FeedbackBannerView;
+import com.learninge.app.ui.main.MainActivity;
 
 /**
  * Quên mật khẩu — 2 bước: (1) nhập email → lấy câu hỏi bảo mật, (2) trả lời + mật khẩu mới.
@@ -21,6 +26,11 @@ public class ForgotPasswordFragment extends BaseFragment {
 
     public ForgotPasswordFragment() {
         super(R.layout.fragment_forgot_password);
+    }
+
+    @Override
+    protected boolean hasDarkHeader() {
+        return true;
     }
 
     @Override
@@ -35,6 +45,7 @@ public class ForgotPasswordFragment extends BaseFragment {
 
         // Bước 1 → lấy câu hỏi bảo mật
         binding.btnForgotNext.setOnClickListener(v -> {
+            binding.bannerForgot.hide();
             String email = text(binding.etForgotEmail);
             if (email.isEmpty()) {
                 binding.tilForgotEmail.setError(getString(R.string.register_error_email));
@@ -48,6 +59,7 @@ public class ForgotPasswordFragment extends BaseFragment {
         vm.questionResult().observe(getViewLifecycleOwner(), result -> {
             binding.btnForgotNext.setEnabled(true);
             if (result.isOk()) {
+                binding.bannerForgot.hide();
                 // Hiện câu hỏi bảo mật tương ứng questionId (1-based)
                 String[] questions = getResources().getStringArray(R.array.security_questions);
                 int idx = result.value - 1;
@@ -55,18 +67,24 @@ public class ForgotPasswordFragment extends BaseFragment {
                 binding.tvForgotQuestion.setText(question);
                 binding.stepEmail.setVisibility(View.GONE);
                 binding.stepReset.setVisibility(View.VISIBLE);
+            } else if (result.error == ErrorCode.VALIDATION) {
+                binding.tilForgotEmail.setError(getString(R.string.register_error_email));
+            } else if (result.error == ErrorCode.NOT_FOUND) {
+                binding.bannerForgot.show(FeedbackBannerView.Kind.ERROR,
+                        getString(R.string.forgot_email_not_found));
             } else {
-                String msg = result.error == ErrorCode.NOT_FOUND
-                        ? getString(R.string.forgot_email_not_found)
-                        : getString(R.string.error_network_timeout);
-                binding.bannerForgot.show(FeedbackBannerView.Kind.ERROR, msg);
+                binding.bannerForgot.show(FeedbackBannerView.Kind.ERROR,
+                        ErrorMessages.of(requireContext(), result.error));
             }
         });
 
         // Bước 2 → đặt lại mật khẩu
         binding.btnForgotSubmit.setOnClickListener(v -> {
+            binding.bannerForgot.hide();
             String answer = text(binding.etForgotAnswer);
             String newPwd = text(binding.etForgotNewPassword);
+            binding.tilForgotAnswer.setError(null);
+            binding.tilForgotNewPassword.setError(null);
             if (answer.isEmpty()) {
                 binding.tilForgotAnswer.setError(getString(R.string.forgot_error_answer));
                 return;
@@ -75,8 +93,6 @@ public class ForgotPasswordFragment extends BaseFragment {
                 binding.tilForgotNewPassword.setError(getString(R.string.register_error_password));
                 return;
             }
-            binding.tilForgotAnswer.setError(null);
-            binding.tilForgotNewPassword.setError(null);
             binding.btnForgotSubmit.setEnabled(false);
             vm.resetPassword(answer, newPwd);
         });
@@ -84,13 +100,26 @@ public class ForgotPasswordFragment extends BaseFragment {
         vm.resetResult().observe(getViewLifecycleOwner(), result -> {
             binding.btnForgotSubmit.setEnabled(true);
             if (result.isOk()) {
-                // Đăng nhập xong → về Login (pop back stack)
-                NavHostFragment.findNavController(this).navigateUp();
+                if (services().authService().needsEmailVerification()) {
+                    NavHostFragment.findNavController(this)
+                            .navigate(NavAuthDirections.actionGlobalVerifyEmail().setAfterRegister(false));
+                } else {
+                    startActivity(new Intent(requireContext(), MainActivity.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                    requireActivity().finish();
+                }
+            } else if (result.error == ErrorCode.VALIDATION) {
+                if (AccountRules.Field.PASSWORD.name().equals(result.detail)) {
+                    binding.tilForgotNewPassword.setError(getString(R.string.register_error_password));
+                } else if (AccountRules.Field.ANSWER.name().equals(result.detail)) {
+                    binding.tilForgotAnswer.setError(getString(R.string.forgot_error_answer));
+                } else {
+                    binding.bannerForgot.show(FeedbackBannerView.Kind.ERROR,
+                            ErrorMessages.of(requireContext(), result.error));
+                }
             } else {
-                String msg = result.error == ErrorCode.VALIDATION
-                        ? getString(R.string.forgot_error_answer)
-                        : getString(R.string.error_network_timeout);
-                binding.bannerForgot.show(FeedbackBannerView.Kind.ERROR, msg);
+                binding.bannerForgot.show(FeedbackBannerView.Kind.ERROR,
+                        ErrorMessages.of(requireContext(), result.error));
             }
         });
     }

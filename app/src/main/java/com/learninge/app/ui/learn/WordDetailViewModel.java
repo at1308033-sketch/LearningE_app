@@ -63,6 +63,14 @@ public class WordDetailViewModel extends BaseViewModel {
         targets.setValue(null);
     }
 
+    void onCopiedShown() {
+        copied.setValue(null);
+    }
+
+    void onDeletedShown() {
+        deleted.setValue(null);
+    }
+
     void copyTo(long wordId, long deckId) {
         services.executors().dbWrite().execute(() ->
                 copied.postValue(services.deckEditor().copyToDeck(wordId, deckId)));

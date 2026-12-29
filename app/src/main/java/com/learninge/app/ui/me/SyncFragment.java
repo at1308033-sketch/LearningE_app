@@ -17,6 +17,7 @@ import com.learninge.app.R;
 import com.learninge.app.core.ErrorCode;
 import com.learninge.app.databinding.FragmentSyncBinding;
 import com.learninge.app.sync.SyncView;
+import com.learninge.app.ui.auth.AuthActivity;
 import com.learninge.app.ui.common.BaseFragment;
 import com.learninge.app.ui.common.ErrorMessages;
 import com.learninge.app.ui.common.FeedbackBannerView;
@@ -40,12 +41,36 @@ public class SyncFragment extends BaseFragment {
         FragmentSyncBinding binding = FragmentSyncBinding.bind(view);
         padStatusBar(binding.headerSync);
         binding.toolbarSync.setNavigationOnClickListener(v -> NavHostFragment.findNavController(this).navigateUp());
+        if (!services().sessionStore().isSignedIn()) {
+            renderGuest(binding);
+            return;
+        }
         binding.bannerSync.show(FeedbackBannerView.Kind.INFO, getString(R.string.sync_safe_note));
         SyncViewModel viewModel = new ViewModelProvider(this).get(SyncViewModel.class);
         binding.btnSync.setOnClickListener(v -> viewModel.syncNow());
         viewModel.state().observe(getViewLifecycleOwner(), state -> render(binding, state));
         viewModel.syncStatus().observe(getViewLifecycleOwner(), status -> viewModel.refresh());
         viewModel.online().observe(getViewLifecycleOwner(), online -> viewModel.refresh());
+    }
+
+    private void renderGuest(FragmentSyncBinding binding) {
+        binding.ivSync.setImageResource(R.drawable.ic_cloud_off);
+        binding.ivSync.setBackgroundTintList(color(R.color.surface_variant));
+        binding.ivSync.setImageTintList(color(R.color.on_surface_variant));
+        binding.tvSyncTitle.setText(R.string.sync_guest_title);
+        binding.tvSyncMessage.setText(R.string.sync_guest_note);
+        binding.piSync.setVisibility(View.GONE);
+        if (binding.rowServer.getParent() != null
+                && binding.rowServer.getParent().getParent() instanceof View detailCard) {
+            detailCard.setVisibility(View.GONE);
+        }
+        binding.tvSyncDisabled.setVisibility(View.GONE);
+        binding.bannerSync.hide();
+        binding.btnSync.setEnabled(true);
+        binding.btnSync.setText(R.string.sync_guest_action);
+        binding.btnSync.setIcon(null);
+        binding.btnSync.setOnClickListener(v ->
+                startActivity(AuthActivity.newGuestLoginIntent(requireContext())));
     }
 
     private void render(FragmentSyncBinding binding, SyncViewModel.State state) {

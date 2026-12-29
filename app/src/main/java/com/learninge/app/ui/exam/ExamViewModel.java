@@ -15,6 +15,7 @@ import com.learninge.app.ui.common.BaseViewModel;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Lượt thi đang làm; mỗi câu được lưu ngay khi chọn.
@@ -43,7 +44,8 @@ public class ExamViewModel extends BaseViewModel {
 
     private final MutableLiveData<State> state = new MutableLiveData<>();
     private final MutableLiveData<Finished> finished = new MutableLiveData<>();
-    private boolean isSubmitting;
+    private final AtomicBoolean isFinishing = new AtomicBoolean(false);
+    private final AtomicBoolean isLoading = new AtomicBoolean(false);
 
     public ExamViewModel(@NonNull Application application) {
         super(application);
@@ -58,17 +60,36 @@ public class ExamViewModel extends BaseViewModel {
     }
 
     void start(String testCode) {
-        if (state.getValue() != null) {
+        if (state.getValue() != null || isFinishing.get()) {
+            return;
+        }
+        load(testCode);
+    }
+
+    void retry(String testCode) {
+        State current = state.getValue();
+        if ((current != null && current.session() != null) || isFinishing.get()) {
+            return;
+        }
+        load(testCode);
+    }
+
+    private void load(String testCode) {
+        if (!isLoading.compareAndSet(false, true)) {
             return;
         }
         services.executors().dbWrite().execute(() -> {
-            Result<ExamSession> session = services.examService().startOrResume(testCode);
-            if (session.error == ErrorCode.TIME_UP) {
-                onTimeUp(session);
-            } else if (session.value == null) {
-                state.postValue(new State(null, 0, session.error));
-            } else {
-                state.postValue(opened(session.value));
+            try {
+                Result<ExamSession> session = services.examService().startOrResume(testCode);
+                if (session.error == ErrorCode.TIME_UP) {
+                    onTimeUp(session);
+                } else if (session.value == null) {
+                    state.postValue(new State(null, 0, session.error));
+                } else {
+                    state.postValue(opened(session.value));
+                }
+            } finally {
+                isLoading.set(false);
             }
         });
     }
@@ -103,10 +124,9 @@ public class ExamViewModel extends BaseViewModel {
 
     void submit(boolean isTimeUp) {
         State current = state.getValue();
-        if (current == null || current.session() == null || isSubmitting) {
+        if (current == null || current.session() == null || !isFinishing.compareAndSet(false, true)) {
             return;
         }
-        isSubmitting = true;
         long attemptId = current.session().attempt().id();
         services.executors().dbWrite().execute(() -> {
             Result<ExamSession> result = services.examService().submit(attemptId);
@@ -114,7 +134,7 @@ public class ExamViewModel extends BaseViewModel {
                 services.syncScheduler().onActivityFinished();
                 finished.postValue(new Finished(attemptId, isTimeUp));
             } else {
-                isSubmitting = false;
+                isFinishing.set(false);
                 state.postValue(new State(current.session(), current.index(), result.error));
             }
         });
@@ -132,6 +152,9 @@ public class ExamViewModel extends BaseViewModel {
 
     // Hiện lựa chọn ngay rồi mới ghi xuống CSDL.
     private void save(State current, Integer option, boolean isFlagged) {
+        if (isFinishing.get()) {
+            return;
+        }
         ExamQuestion old = current.question();
         ExamQuestion changed = new ExamQuestion(old.id(), old.number(), old.passage(), old.question(), old.options(),
                 old.correctIndex(), old.explanation(), old.wordId(), option, isFlagged);
@@ -148,6 +171,9 @@ public class ExamViewModel extends BaseViewModel {
     }
 
     private void onTimeUp(Result<?> result) {
+        if (!isFinishing.compareAndSet(false, true)) {
+            return;
+        }
         services.syncScheduler().onActivityFinished();
         finished.postValue(new Finished(Long.parseLong(result.detail), true));
     }

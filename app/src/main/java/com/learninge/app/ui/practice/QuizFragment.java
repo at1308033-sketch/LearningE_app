@@ -3,6 +3,7 @@ package com.learninge.app.ui.practice;
 import android.animation.Animator;
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
+import android.app.Dialog;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -13,8 +14,10 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.chip.Chip;
@@ -37,11 +40,17 @@ import java.util.List;
 public class QuizFragment extends BaseFragment {
     private static final String[] LETTERS = {"A", "B", "C", "D"};
     private static final long COLOR_ANIM_MS = 200;
+    private static final String STATE_RENDERED_INDEX = "rendered_index";
+    private static final String STATE_LAST_ANIMATED_INDEX = "last_animated_index";
+    private static final String STATE_LAST_SPOKEN_INDEX = "last_spoken_index";
+    private static final String STATE_BANK = "bank";
+    private static final String STATE_PLACED = "placed";
 
     private final List<Animator> optionAnimators = new ArrayList<>();
     private final List<String> bank = new ArrayList<>();
     private final List<String> placed = new ArrayList<>();
     private TtsHelper tts;
+    private Dialog exitDialog;
     private int lastAnimatedIndex = -1;
     private int renderedIndex = -1;
     private int lastSpokenIndex = -1;
@@ -52,10 +61,25 @@ public class QuizFragment extends BaseFragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        if (savedInstanceState != null) {
+            renderedIndex = savedInstanceState.getInt(STATE_RENDERED_INDEX, -1);
+            lastAnimatedIndex = savedInstanceState.getInt(STATE_LAST_ANIMATED_INDEX, -1);
+            lastSpokenIndex = savedInstanceState.getInt(STATE_LAST_SPOKEN_INDEX, -1);
+            ArrayList<String> savedBank = savedInstanceState.getStringArrayList(STATE_BANK);
+            ArrayList<String> savedPlaced = savedInstanceState.getStringArrayList(STATE_PLACED);
+            bank.clear();
+            if (savedBank != null) {
+                bank.addAll(savedBank);
+            }
+            placed.clear();
+            if (savedPlaced != null) {
+                placed.addAll(savedPlaced);
+            }
+        }
         FragmentQuizBinding binding = FragmentQuizBinding.bind(view);
         QuizFragmentArgs args = QuizFragmentArgs.fromBundle(requireArguments());
         QuizViewModel viewModel = new ViewModelProvider(this).get(QuizViewModel.class);
-        tts = new TtsHelper(requireContext(), this);
+        tts = new TtsHelper(requireContext(), getViewLifecycleOwner());
         padStatusBar(binding.headerQuiz);
 
         binding.btnQuizClose.setOnClickListener(v -> confirmExit());
@@ -74,16 +98,33 @@ public class QuizFragment extends BaseFragment {
             NavHostFragment.findNavController(this).navigateUp();
         });
         viewModel.finished().observe(getViewLifecycleOwner(), fin -> {
-            NavHostFragment.findNavController(this).navigate(
-                    QuizFragmentDirections.actionQuizToResult()
-                            .setDeckId(args.getDeckId())
-                            .setDeckName(fin.deckName())
-                            .setCorrect(fin.correct())
-                            .setTotal(fin.total())
-                            .setAttemptId(fin.attemptId()));
+            dismissExitDialog();
+            if (!isAdded()) {
+                return;
+            }
+            NavController nav = NavHostFragment.findNavController(this);
+            if (nav.getCurrentDestination() != null
+                    && nav.getCurrentDestination().getId() == R.id.quiz_fragment) {
+                nav.navigate(QuizFragmentDirections.actionQuizToResult()
+                        .setDeckId(args.getDeckId())
+                        .setDeckName(fin.deckName())
+                        .setCorrect(fin.correct())
+                        .setTotal(fin.total())
+                        .setAttemptId(fin.attemptId()));
+            }
         });
 
         viewModel.start(args.getDeckId(), args.getDeckName());
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_RENDERED_INDEX, renderedIndex);
+        outState.putInt(STATE_LAST_ANIMATED_INDEX, lastAnimatedIndex);
+        outState.putInt(STATE_LAST_SPOKEN_INDEX, lastSpokenIndex);
+        outState.putStringArrayList(STATE_BANK, new ArrayList<>(bank));
+        outState.putStringArrayList(STATE_PLACED, new ArrayList<>(placed));
     }
 
     private void render(FragmentQuizBinding binding, QuizViewModel viewModel, QuizViewModel.State state) {
@@ -390,17 +431,35 @@ public class QuizFragment extends BaseFragment {
 
     @Override
     public void onDestroyView() {
+        dismissExitDialog();
         cancelOptionAnimators();
         super.onDestroyView();
     }
 
     private void confirmExit() {
-        new MaterialAlertDialogBuilder(requireContext())
+        dismissExitDialog();
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.quiz_exit_title)
                 .setMessage(R.string.quiz_exit_message)
                 .setNegativeButton(R.string.exam_exit_stay, null)
-                .setPositiveButton(R.string.exam_exit_leave, (d, w) ->
-                        NavHostFragment.findNavController(this).navigateUp())
+                .setPositiveButton(R.string.exam_exit_leave, (d, w) -> {
+                    if (isAdded()) {
+                        NavHostFragment.findNavController(this).navigateUp();
+                    }
+                })
                 .show();
+        exitDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (exitDialog == d) {
+                exitDialog = null;
+            }
+        });
+    }
+
+    private void dismissExitDialog() {
+        if (exitDialog != null) {
+            exitDialog.dismiss();
+            exitDialog = null;
+        }
     }
 }

@@ -141,6 +141,16 @@
             android:name="reviewed"
             android:defaultValue="0"
             app:argType="integer" />
+
+        <action
+            android:id="@+id/action_result_to_flashcard"
+            app:destination="@id/flashcard_fragment"
+            app:enterAnim="@anim/nav_enter"
+            app:exitAnim="@anim/nav_exit"
+            app:popEnterAnim="@anim/nav_pop_enter"
+            app:popExitAnim="@anim/nav_pop_exit"
+            app:popUpTo="@id/session_result_fragment"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <action

@@ -16,8 +16,6 @@ import com.learninge.app.ui.common.BaseFragment;
 import com.learninge.app.ui.common.ErrorMessages;
 import com.learninge.app.ui.common.FeedbackBannerView;
 
-import java.util.Objects;
-
 /**
  * Đổi mật khẩu.
  */
@@ -36,20 +34,30 @@ public class ChangePasswordFragment extends BaseFragment {
 
         ChangePasswordViewModel vm = new ViewModelProvider(this).get(ChangePasswordViewModel.class);
         vm.result().observe(getViewLifecycleOwner(), result -> {
+            if (result == null) {
+                return;
+            }
+            vm.consumeResult();
             binding.btnSavePassword.setEnabled(true);
-            if (result == null) return;
             if (result.isOk()) {
                 binding.bannerChangePassword.show(FeedbackBannerView.Kind.SUCCESS,
                         getString(R.string.change_password_success));
                 binding.etCurrentPassword.setText("");
                 binding.etNewPassword.setText("");
                 binding.etConfirmPassword.setText("");
+            } else if (result.error == ErrorCode.INVALID_CREDENTIALS) {
+                binding.bannerChangePassword.show(FeedbackBannerView.Kind.ERROR,
+                        getString(R.string.error_wrong_password));
             } else if (result.error == ErrorCode.VALIDATION && "MISMATCH".equals(result.detail)) {
                 binding.bannerChangePassword.show(FeedbackBannerView.Kind.ERROR,
                         getString(R.string.change_password_mismatch));
-            } else if (result.error == ErrorCode.VALIDATION && "EMPTY".equals(result.detail)) {
+            } else if (result.error == ErrorCode.VALIDATION
+                    && ("EMPTY".equals(result.detail) || "CURRENT_PASSWORD".equals(result.detail))) {
                 binding.bannerChangePassword.show(FeedbackBannerView.Kind.ERROR,
                         getString(R.string.change_password_empty));
+            } else if (result.error == ErrorCode.VALIDATION && "PASSWORD".equals(result.detail)) {
+                binding.bannerChangePassword.show(FeedbackBannerView.Kind.ERROR,
+                        getString(R.string.register_error_password));
             } else {
                 binding.bannerChangePassword.show(FeedbackBannerView.Kind.ERROR,
                         ErrorMessages.of(requireContext(), result.error));

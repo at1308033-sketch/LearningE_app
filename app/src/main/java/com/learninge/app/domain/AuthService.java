@@ -30,6 +30,12 @@ import java.util.stream.Collectors;
  * Tài khoản qua máy chủ. Mọi phương thức chặn, gọi trên luồng {@code io}.
  */
 public class AuthService {
+    /**
+     * Số thay đổi chưa đồng bộ sẽ mất khi đổi sang tài khoản khác, kèm việc dữ liệu cũ có phải của Khách hay không.
+     */
+    public record SwitchLoss(int pendingCount, boolean isGuest) {
+    }
+
     /** Register đã tự gửi mã nhưng không báo thời gian chờ: đếm ngược như lần gửi đầu. */
     public static final int RESEND_AFTER_REGISTER_SECONDS = 60;
     /** detail của lỗi VALIDATION khi mã xác thực sai định dạng. */
@@ -337,12 +343,23 @@ public class AuthService {
     }
 
     /**
+     * Số thay đổi chưa đồng bộ sẽ mất nếu đăng nhập bằng tài khoản khác với tài khoản còn dữ liệu trên máy,
+     * kèm thông tin tài khoản cũ có phải chế độ Khách hay không.
+     */
+    public SwitchLoss switchLossFor(String email) {
+        User last = accounts.findLast();
+        boolean isOther = last != null && !last.email().equals(AccountRules.normalizeEmail(email));
+        if (!isOther) {
+            return new SwitchLoss(0, false);
+        }
+        return new SwitchLoss(accounts.countPending(last.id()), AccountRepository.GUEST_EMAIL.equals(last.email()));
+    }
+
+    /**
      * Số thay đổi chưa đồng bộ sẽ mất nếu đăng nhập bằng tài khoản khác với tài khoản còn dữ liệu trên máy.
      */
     public int pendingLostBySwitchingTo(String email) {
-        User last = accounts.findLast();
-        boolean isOther = last != null && !last.email().equals(AccountRules.normalizeEmail(email));
-        return isOther ? accounts.countPending(last.id()) : 0;
+        return switchLossFor(email).pendingCount();
     }
 
     /**

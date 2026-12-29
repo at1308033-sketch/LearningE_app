@@ -8,6 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -33,6 +34,7 @@ public class FlashcardFragment extends BaseFragment {
     private static final float CAMERA_DISTANCE_DP = 8000;
 
     private FlashcardViewModel.State shown;
+    private ObjectAnimator flipAnimator;
 
     public FlashcardFragment() {
         super(R.layout.fragment_flashcard);
@@ -57,12 +59,20 @@ public class FlashcardFragment extends BaseFragment {
         viewModel.start(source, args.getDeckId());
     }
 
+    @Override
+    public void onDestroyView() {
+        cancelFlip();
+        super.onDestroyView();
+    }
+
     private void render(FragmentFlashcardBinding binding, TtsHelper tts, StudySource source,
                         FlashcardViewModel.State state) {
+        cancelFlip();
         boolean isEmpty = state.cards().isEmpty();
         binding.groupStudy.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
         binding.esFlashcard.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         if (isEmpty) {
+            shown = null;
             renderEmpty(binding, source, state.error());
             return;
         }
@@ -77,13 +87,13 @@ public class FlashcardFragment extends BaseFragment {
         binding.llRating.setVisibility(state.isFlipped() ? View.VISIBLE : View.INVISIBLE);
         boolean isFlipOfSameCard = shown != null && shown.index() == state.index()
                 && shown.isFlipped() != state.isFlipped();
+        shown = state;
         if (isFlipOfSameCard && Motion.isEnabled(requireContext())) {
             flip(binding, tts, state);
         } else {
             binding.cardFlash.setRotationY(0);
             showSide(binding, tts, state);
         }
-        shown = state;
     }
 
     private void renderEmpty(FragmentFlashcardBinding binding, StudySource source, ErrorCode error) {
@@ -103,16 +113,31 @@ public class FlashcardFragment extends BaseFragment {
         ObjectAnimator out = ObjectAnimator.ofFloat(binding.cardFlash, View.ROTATION_Y, 0, 90);
         out.setDuration(HALF_FLIP_MILLIS);
         out.setInterpolator(new FastOutSlowInInterpolator());
+        flipAnimator = out;
         Motion.onEnd(out, () -> {
-            if (getView() == null) {
+            if (flipAnimator != out || getView() == null || shown != state) {
                 return;
             }
             showSide(binding, tts, state);
             ObjectAnimator in = ObjectAnimator.ofFloat(binding.cardFlash, View.ROTATION_Y, -90, 0);
             in.setDuration(HALF_FLIP_MILLIS);
+            flipAnimator = in;
+            Motion.onEnd(in, () -> {
+                if (flipAnimator == in) {
+                    flipAnimator = null;
+                }
+            });
             in.start();
         });
         out.start();
+    }
+
+    private void cancelFlip() {
+        if (flipAnimator != null) {
+            ObjectAnimator running = flipAnimator;
+            flipAnimator = null;
+            running.cancel();
+        }
     }
 
     private void showSide(FragmentFlashcardBinding binding, TtsHelper tts, FlashcardViewModel.State state) {
@@ -140,10 +165,17 @@ public class FlashcardFragment extends BaseFragment {
     }
 
     private void openResult(SessionSummary summary) {
-        NavHostFragment.findNavController(this).navigate(FlashcardFragmentDirections.actionFlashcardToResult(
-                summary.kind(), summary.deckId(), summary.displayName(), summary.remembered(), summary.forgotten(),
-                summary.streakBefore(), summary.streak(), summary.xp().xp(), summary.xp().isCapped(),
-                toArray(summary.boxesBefore()), toArray(summary.boxesAfter())).setReviewed(summary.reviewed()));
+        if (!isAdded()) {
+            return;
+        }
+        NavController nav = NavHostFragment.findNavController(this);
+        if (nav.getCurrentDestination() != null
+                && nav.getCurrentDestination().getId() == R.id.flashcard_fragment) {
+            nav.navigate(FlashcardFragmentDirections.actionFlashcardToResult(
+                    summary.kind(), summary.deckId(), summary.displayName(), summary.remembered(), summary.forgotten(),
+                    summary.streakBefore(), summary.streak(), summary.xp().xp(), summary.xp().isCapped(),
+                    toArray(summary.boxesBefore()), toArray(summary.boxesAfter())).setReviewed(summary.reviewed()));
+        }
     }
 
     private static int[] toArray(java.util.List<Integer> values) {

@@ -9,7 +9,6 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.learninge.app.core.Result;
-import com.learninge.app.data.model.DeckSummary;
 import com.learninge.app.data.model.WordItem;
 import com.learninge.app.domain.DeckService;
 import com.learninge.app.ui.common.BaseViewModel;
@@ -150,21 +149,7 @@ public class SearchViewModel extends BaseViewModel {
     }
 
     private long findDefaultNotebookDeckId() {
-        Result<List<DeckSummary>> myDecks = services.deckService().listMyDecks();
-        if (myDecks != null && myDecks.isOk() && myDecks.value != null) {
-            for (DeckSummary summary : myDecks.value) {
-                if (summary != null && summary.deck() != null && summary.deck().isDefault()) {
-                    return summary.deck().id();
-                }
-            }
-            for (DeckSummary summary : myDecks.value) {
-                if (summary != null && summary.deck() != null && !summary.deck().isBuiltin()
-                        && summary.deck().id() > 0) {
-                    return summary.deck().id();
-                }
-            }
-        }
-        return -1L;
+        return services.deckService().findNotebookDeckId();
     }
 
     private static List<WordItem> capList(List<WordItem> list, int limit) {

@@ -152,9 +152,10 @@ public class LearnFragment extends BaseFragment {
         binding.ivMapCurrentIcon.setImageResource(TopicArt.icon(active.deck()));
         binding.ivMapCurrentIcon.setBackgroundTintList(ColorStateList.valueOf(tile));
         binding.tvMapCurrentName.setText(active.deck().name());
-        int stars = TopicStars.stars(active.mastered(), active.total());
+        int learned = active.mastered() + active.learning();
+        int stars = TopicStars.stars(learned, active.total());
         binding.tvMapCurrentMeta.setText(getString(R.string.learn_map_dock_meta,
-                active.mastered(), active.total(), stars));
+                learned, active.total(), stars));
         View.OnClickListener openActive = v -> openWordList(active.deck().id());
         binding.cardMapCurrent.setOnClickListener(openActive);
         binding.btnMapContinue.setOnClickListener(openActive);

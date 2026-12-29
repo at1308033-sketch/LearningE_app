@@ -45,6 +45,9 @@ public class SyncViewModel extends BaseViewModel {
      * Đọc lại mỗi khi mạng hoặc lượt đồng bộ đổi trạng thái.
      */
     void refresh() {
+        if (!services.sessionStore().isSignedIn()) {
+            return;
+        }
         SyncStatus status = services.syncManager().status().getValue();
         services.executors().io().execute(() -> {
             long userId = services.sessionStore().userId();
@@ -58,6 +61,9 @@ public class SyncViewModel extends BaseViewModel {
     }
 
     void syncNow() {
+        if (!services.sessionStore().isSignedIn()) {
+            return;
+        }
         services.syncScheduler().onManualRequest();
     }
 }

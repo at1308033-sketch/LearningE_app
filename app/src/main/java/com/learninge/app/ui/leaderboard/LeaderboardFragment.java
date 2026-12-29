@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,6 +16,7 @@ import com.learninge.app.R;
 import com.learninge.app.core.ErrorCode;
 import com.learninge.app.data.model.Leaderboard;
 import com.learninge.app.databinding.FragmentLeaderboardBinding;
+import com.learninge.app.ui.auth.AuthActivity;
 import com.learninge.app.ui.common.BaseFragment;
 import com.learninge.app.ui.common.ErrorMessages;
 import com.learninge.app.ui.common.TimeText;
@@ -62,11 +64,28 @@ public class LeaderboardFragment extends BaseFragment {
 
     private void render(FragmentLeaderboardBinding binding, RankAdapter adapter, LeaderboardViewModel viewModel,
                         LeaderboardViewModel.State state) {
+        if (state.isGuest() || !services().sessionStore().isSignedIn()) {
+            ticker.removeCallbacksAndMessages(null);
+            binding.piLeaderboard.setVisibility(View.GONE);
+            binding.groupBoard.setVisibility(View.GONE);
+            binding.tvCountdown.setVisibility(View.GONE);
+            binding.esLeaderboard.setVisibility(View.VISIBLE);
+            ImageView art = binding.esLeaderboard.findViewById(R.id.iv_empty_art);
+            if (art != null) {
+                art.setImageResource(R.drawable.px_trophy);
+                art.setVisibility(View.VISIBLE);
+            }
+            binding.esLeaderboard.setTitle(R.string.leaderboard_guest_prompt);
+            binding.esLeaderboard.setAction(R.string.leaderboard_guest_action,
+                    v -> startActivity(AuthActivity.newGuestLoginIntent(requireContext())));
+            return;
+        }
         binding.piLeaderboard.setVisibility(state.isLoading() ? View.VISIBLE : View.GONE);
         boolean hasBoard = state.board() != null;
         binding.groupBoard.setVisibility(hasBoard ? View.VISIBLE : View.GONE);
         binding.esLeaderboard.setVisibility(View.GONE);
         if (hasBoard) {
+            binding.tvCountdown.setVisibility(View.VISIBLE);
             renderBoard(binding, adapter, viewModel, state.board());
         } else if (!state.isLoading()) {
             showEmpty(binding, viewModel, state.error());

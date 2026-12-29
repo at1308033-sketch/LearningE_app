@@ -447,4 +447,25 @@ public class QuizGeneratorTest {
         }
         assertTrue(mcq > 0);
     }
+
+    @Test
+    public void generate_twoWordsWithSameMeaning_neverCreatesSingleOptionQuestion() {
+        List<QuizGenerator.Candidate> pool = List.of(
+                word(1, "big", "to lớn", "A big house.", "một ngôi nhà to lớn", 2, "deck-a", "A1"),
+                word(2, "large", "to lớn", "A large room.", "một căn phòng to lớn", 2, "deck-a", "A1"));
+
+        for (int seed = 0; seed < 20; seed++) {
+            List<QuizGenerator.Question> questions =
+                    QuizGenerator.generate(pool, pool, 10, new Random(seed));
+            assertFalse(questions.isEmpty());
+            for (QuizGenerator.Question question : questions) {
+                if (question.type() == QuizQuestionType.MCQ_TERM_MEANING
+                        || question.type() == QuizQuestionType.MCQ_MEANING_TERM
+                        || question.type() == QuizQuestionType.LISTEN) {
+                    assertTrue("câu chọn đáp án phải có ít nhất 2 lựa chọn: " + question.type(),
+                            question.options().size() >= 2);
+                }
+            }
+        }
+    }
 }

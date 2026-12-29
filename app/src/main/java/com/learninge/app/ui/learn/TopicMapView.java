@@ -207,7 +207,8 @@ public class TopicMapView extends NestedScrollView {
         nameView.setText(item.deck().name());
         labelCard.addView(nameView);
 
-        int stars = TopicStars.stars(item.mastered(), item.total());
+        int learned = item.mastered() + item.learning();
+        int stars = TopicStars.stars(learned, item.total());
         if (unlocked) {
             LinearLayout starsRow = new LinearLayout(context);
             starsRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -237,12 +238,12 @@ public class TopicMapView extends NestedScrollView {
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             countParams.topMargin = dp(2);
             countView.setLayoutParams(countParams);
-            countView.setText(res.getString(R.string.learn_map_words_count, item.mastered(), item.total()));
+            countView.setText(res.getString(R.string.learn_map_words_count, learned, item.total()));
             labelCard.addView(countView);
 
             int descRes = isActive ? R.string.learn_map_desc_active : R.string.learn_map_desc_unlocked;
             container.setContentDescription(res.getString(descRes, item.deck().name(), item.deck().level(),
-                    item.mastered(), item.total(), stars));
+                    learned, item.total(), stars));
         } else {
             LinearLayout lockRow = new LinearLayout(context);
             lockRow.setOrientation(LinearLayout.HORIZONTAL);

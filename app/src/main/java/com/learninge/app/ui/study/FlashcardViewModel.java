@@ -98,7 +98,7 @@ public class FlashcardViewModel extends BaseViewModel {
 
     void flip() {
         State current = state.getValue();
-        if (current != null && current.error() == null) {
+        if (current != null && current.error() == null && !isSaving) {
             state.setValue(new State(current.cards(), current.reviewCount(), current.index(), !current.isFlipped(),
                     null));
         }

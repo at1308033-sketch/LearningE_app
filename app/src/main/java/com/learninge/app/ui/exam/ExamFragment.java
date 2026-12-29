@@ -1,16 +1,21 @@
 package com.learninge.app.ui.exam;
 
+import android.app.Dialog;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.LinearLayout;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -21,6 +26,7 @@ import com.learninge.app.data.model.ExamSession;
 import com.learninge.app.databinding.FragmentExamBinding;
 import com.learninge.app.databinding.ItemOptionBinding;
 import com.learninge.app.ui.common.BaseFragment;
+import com.learninge.app.ui.common.EmptyStateView;
 import com.learninge.app.ui.common.ErrorMessages;
 
 import java.util.Locale;
@@ -35,6 +41,11 @@ public class ExamFragment extends BaseFragment {
     private static final long LAST_ANNOUNCE_SECONDS = 60;
 
     private CountDownTimer timer;
+    private Dialog activeDialog;
+    private View examBody;
+    private View examControls;
+    private EmptyStateView errorView;
+    private String testCode;
     private boolean hasShownRestore;
 
     public ExamFragment() {
@@ -47,13 +58,21 @@ public class ExamFragment extends BaseFragment {
         // Xoay màn hình thì không báo lại.
         hasShownRestore = hasShownRestore || savedInstanceState != null;
         padStatusBar(binding.headerExam);
+        examBody = binding.getRoot().getChildAt(1);
+        examControls = binding.getRoot().getChildAt(2);
+        errorView = new EmptyStateView(requireContext(), null);
+        errorView.setGravity(Gravity.CENTER);
+        errorView.setVisibility(View.GONE);
+        binding.getRoot().addView(errorView,
+                new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        testCode = ExamFragmentArgs.fromBundle(requireArguments()).getTestCode();
         ExamViewModel viewModel = new ViewModelProvider(this).get(ExamViewModel.class);
-        binding.btnExamClose.setOnClickListener(v -> confirmExit());
+        binding.btnExamClose.setOnClickListener(v -> handleExit(viewModel));
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
                 new OnBackPressedCallback(true) {
                     @Override
                     public void handleOnBackPressed() {
-                        confirmExit();
+                        handleExit(viewModel);
                     }
                 });
         binding.btnPrevious.setOnClickListener(v -> viewModel.goTo(index(viewModel) - 1));
@@ -62,12 +81,16 @@ public class ExamFragment extends BaseFragment {
         binding.btnGrid.setOnClickListener(v -> showGrid(viewModel));
         viewModel.state().observe(getViewLifecycleOwner(), state -> render(binding, viewModel, state));
         viewModel.finished().observe(getViewLifecycleOwner(), this::openResult);
-        viewModel.start(ExamFragmentArgs.fromBundle(requireArguments()).getTestCode());
+        viewModel.start(testCode);
     }
 
     @Override
     public void onDestroyView() {
         stopTimer();
+        dismissActiveDialog();
+        examBody = null;
+        examControls = null;
+        errorView = null;
         super.onDestroyView();
     }
 
@@ -82,7 +105,18 @@ public class ExamFragment extends BaseFragment {
                     Snackbar.LENGTH_LONG).show();
         }
         if (state.session() == null) {
+            setExamContentVisible(binding, false);
+            if (errorView != null) {
+                errorView.setVisibility(View.VISIBLE);
+                errorView.setTitle(state.error() == null ? getString(R.string.error_generic)
+                        : ErrorMessages.of(requireContext(), state.error()));
+                errorView.setAction(R.string.common_retry, v -> viewModel.retry(testCode));
+            }
             return;
+        }
+        setExamContentVisible(binding, true);
+        if (errorView != null) {
+            errorView.setVisibility(View.GONE);
         }
         if (timer == null) {
             startTimer(binding, viewModel);
@@ -143,32 +177,89 @@ public class ExamFragment extends BaseFragment {
         }
     }
 
+    private void setExamContentVisible(FragmentExamBinding binding, boolean visible) {
+        int visibility = visible ? View.VISIBLE : View.GONE;
+        binding.tvTimer.setVisibility(visibility);
+        binding.tvExamPosition.setVisibility(visibility);
+        binding.tvExamDone.setVisibility(visibility);
+        binding.piExam.setVisibility(visibility);
+        if (examBody != null) {
+            examBody.setVisibility(visibility);
+        }
+        if (examControls != null) {
+            examControls.setVisibility(visibility);
+        }
+    }
+
+    private void handleExit(ExamViewModel viewModel) {
+        ExamViewModel.State state = viewModel.state().getValue();
+        if (state == null || state.session() == null) {
+            if (isAdded()) {
+                NavHostFragment.findNavController(this).navigateUp();
+            }
+            return;
+        }
+        confirmExit();
+    }
+
     private void showGrid(ExamViewModel viewModel) {
         ExamViewModel.State state = viewModel.state().getValue();
         if (state != null && state.session() != null) {
-            QuestionGridSheet.show(requireContext(), state.session(), state.index(), viewModel::goTo,
-                    () -> confirmSubmit(viewModel, state.session()));
+            dismissActiveDialog();
+            trackDialog(QuestionGridSheet.show(requireContext(), state.session(), state.index(), viewModel::goTo,
+                    () -> {
+                        if (isAdded()) {
+                            confirmSubmit(viewModel, state.session());
+                        }
+                    }));
         }
     }
 
     private void confirmSubmit(ExamViewModel viewModel, ExamSession session) {
+        dismissActiveDialog();
         int left = session.questions().size() - session.answered();
-        new MaterialAlertDialogBuilder(requireContext())
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(left == 0 ? getString(R.string.exam_submit_title)
                         : getString(R.string.exam_submit_left, left))
                 .setNegativeButton(R.string.common_cancel, null)
-                .setPositiveButton(R.string.exam_submit, (dialog, which) -> viewModel.submit(false))
+                .setPositiveButton(R.string.exam_submit, (d, which) -> {
+                    if (isAdded()) {
+                        viewModel.submit(false);
+                    }
+                })
                 .show();
+        trackDialog(dialog);
     }
 
     private void confirmExit() {
-        new MaterialAlertDialogBuilder(requireContext())
+        dismissActiveDialog();
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.exam_exit_title)
                 .setMessage(R.string.exam_exit_message)
                 .setNegativeButton(R.string.exam_exit_stay, null)
-                .setPositiveButton(R.string.exam_exit_leave, (dialog, which) ->
-                        NavHostFragment.findNavController(this).navigateUp())
+                .setPositiveButton(R.string.exam_exit_leave, (d, which) -> {
+                    if (isAdded()) {
+                        NavHostFragment.findNavController(this).navigateUp();
+                    }
+                })
                 .show();
+        trackDialog(dialog);
+    }
+
+    private void trackDialog(Dialog dialog) {
+        activeDialog = dialog;
+        dialog.setOnDismissListener(d -> {
+            if (activeDialog == d) {
+                activeDialog = null;
+            }
+        });
+    }
+
+    private void dismissActiveDialog() {
+        if (activeDialog != null) {
+            activeDialog.dismiss();
+            activeDialog = null;
+        }
     }
 
     private void startTimer(FragmentExamBinding binding, ExamViewModel viewModel) {
@@ -208,7 +299,15 @@ public class ExamFragment extends BaseFragment {
 
     private void openResult(ExamViewModel.Finished finished) {
         stopTimer();
-        NavHostFragment.findNavController(this).navigate(ExamFragmentDirections.actionExamToResult(
-                finished.attemptId()).setIsTimeUp(finished.isTimeUp()));
+        dismissActiveDialog();
+        if (!isAdded()) {
+            return;
+        }
+        NavController nav = NavHostFragment.findNavController(this);
+        if (nav.getCurrentDestination() != null
+                && nav.getCurrentDestination().getId() == R.id.exam_fragment) {
+            nav.navigate(ExamFragmentDirections.actionExamToResult(
+                    finished.attemptId()).setIsTimeUp(finished.isTimeUp()));
+        }
     }
 }

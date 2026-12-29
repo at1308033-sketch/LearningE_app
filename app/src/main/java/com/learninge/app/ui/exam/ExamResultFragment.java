@@ -87,8 +87,12 @@ public class ExamResultFragment extends BaseFragment {
         }
         binding.tvExamSummary.setText(getString(R.string.exam_summary, attempt.correct(), attempt.total(),
                 attempt.durationSec() / 60, attempt.durationSec() % 60));
-        binding.btnExamRetry.setOnClickListener(v -> nav.navigate(
-                ExamResultFragmentDirections.actionResultToExam(attempt.test().code())));
+        binding.btnExamRetry.setOnClickListener(v -> {
+            if (nav.getCurrentDestination() != null
+                    && nav.getCurrentDestination().getId() == R.id.exam_result_fragment) {
+                nav.navigate(ExamResultFragmentDirections.actionResultToExam(attempt.test().code()));
+            }
+        });
         binding.llAnswers.removeAllViews();
         result.value.questions().forEach(question -> addAnswer(binding, question));
     }

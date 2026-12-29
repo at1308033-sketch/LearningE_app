@@ -89,6 +89,7 @@ public class MeFragment extends BaseFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         binding = FragmentMeBinding.bind(view);
+        settingsLoaded = false;
         padStatusBar(binding.headerMe);
 
         viewModel = new ViewModelProvider(this).get(MeViewModel.class);
@@ -96,7 +97,9 @@ public class MeFragment extends BaseFragment {
         boolean signedIn = services().sessionStore().isSignedIn();
         binding.cardMeGuest.setVisibility(signedIn ? View.GONE : View.VISIBLE);
         binding.cardMeProfile.setVisibility(signedIn ? View.VISIBLE : View.GONE);
-        binding.cardMeSettings.setVisibility(signedIn ? View.VISIBLE : View.GONE);
+        binding.cardMeSettings.setVisibility(View.VISIBLE);
+        binding.llMeReminderToggle.setVisibility(signedIn ? View.VISIBLE : View.GONE);
+        binding.rowMeReminderTime.setVisibility(signedIn ? View.VISIBLE : View.GONE);
         // Tài khoản chỉ có Google không có mật khẩu để đổi (máy chủ từ chối).
         boolean hasPassword = services().sessionStore().hasPassword();
         binding.rowChangePassword.setVisibility(signedIn && hasPassword ? View.VISIBLE : View.GONE);
@@ -106,7 +109,7 @@ public class MeFragment extends BaseFragment {
         setSettingsEnabled(false);
 
         binding.btnMeLogin.setOnClickListener(v ->
-                startActivity(AuthActivity.newLoginTask(requireContext())));
+                startActivity(AuthActivity.newGuestLoginIntent(requireContext())));
 
         binding.rowProgress.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(NavMainDirections.actionGlobalProgress()));
@@ -133,7 +136,8 @@ public class MeFragment extends BaseFragment {
         binding.chipMeGoal15.setOnClickListener(v -> changeGoal(15));
         binding.chipMeGoal20.setOnClickListener(v -> changeGoal(20));
         binding.switchMeReminder.setOnCheckedChangeListener((button, checked) -> {
-            if (renderingReminder || !settingsLoaded) {
+            if (renderingReminder || !settingsLoaded || !services().sessionStore().isSignedIn()
+                    || checked == reminderEnabled) {
                 return;
             }
             if (checked) {
@@ -158,7 +162,9 @@ public class MeFragment extends BaseFragment {
             boolean isAccount = !AccountRepository.GUEST_EMAIL.equals(user.email())
                     && !AccountRepository.GUEST_UUID.equals(user.serverUuid());
             binding.cardMeProfile.setVisibility(isAccount ? View.VISIBLE : View.GONE);
-            binding.cardMeSettings.setVisibility(isAccount ? View.VISIBLE : View.GONE);
+            binding.cardMeSettings.setVisibility(View.VISIBLE);
+            binding.llMeReminderToggle.setVisibility(isAccount ? View.VISIBLE : View.GONE);
+            binding.rowMeReminderTime.setVisibility(isAccount ? View.VISIBLE : View.GONE);
             renderUser(user);
         });
         viewModel.settings().observe(getViewLifecycleOwner(), this::renderSettings);

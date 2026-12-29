@@ -15,7 +15,6 @@ import com.learninge.app.domain.rules.WordInput;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -35,8 +34,13 @@ public abstract class WordDao {
             + "FROM words w LEFT JOIN card_progress p ON p.word_id = w.id AND p.user_id = :userId "
             + "LEFT JOIN favorites f ON f.word_id = w.id AND f.user_id = :userId AND f.deleted = 0 "
             + "WHERE w.deleted = 0 AND ";
-    private static final String MATCHES = "(w.search_term LIKE :like OR w.search_reading LIKE :like "
-            + "OR w.search_meaning LIKE :like) ";
+    private static final String MATCHES = "(w.search_term LIKE :like ESCAPE '\\' "
+            + "OR w.search_term LIKE :likeRaw ESCAPE '\\' "
+            + "OR w.search_reading LIKE :like ESCAPE '\\' "
+            + "OR w.search_reading LIKE :likeRaw ESCAPE '\\' "
+            + "OR w.search_meaning LIKE :like ESCAPE '\\') ";
+    private static final String ACCESSIBLE_DECK = "EXISTS (SELECT 1 FROM decks d WHERE d.id = w.deck_id "
+            + "AND d.deleted = 0 AND (d.owner_user_id IS NULL OR d.owner_user_id = :userId)) ";
     private static final String DUE_FIRST = "ORDER BY p.next_review_date, p.box, w.id LIMIT :limit";
     private static final String LOW_BOX_FIRST = "ORDER BY p.box, p.next_review_date, w.id LIMIT :limit";
 
@@ -55,6 +59,15 @@ public abstract class WordDao {
     @Query(SELECT + "w.deck_id <> :exceptDeckId AND w.deck_id IN (SELECT d.id FROM decks d "
             + "WHERE d.owner_user_id IS NULL AND d.deleted = 0 AND d.level = :level) ORDER BY RANDOM() LIMIT :limit")
     public abstract List<WordItem> listRandomByLevel(long userId, String level, long exceptDeckId, int limit);
+
+    /**
+     * Từ của các bộ có sẵn cùng ngôn ngữ (trừ bộ {@code exceptDeckId}), lấy ngẫu nhiên, dùng làm đáp án nhiễu
+     * khi bộ hiện tại không có cấp độ (bộ tự tạo, Yêu thích).
+     */
+    @Query(SELECT + "w.deck_id <> :exceptDeckId AND w.deck_id IN (SELECT d.id FROM decks d "
+            + "WHERE d.owner_user_id IS NULL AND d.deleted = 0 AND d.language_code = :languageCode) "
+            + "ORDER BY RANDOM() LIMIT :limit")
+    public abstract List<WordItem> listRandomByLanguage(long userId, String languageCode, long exceptDeckId, int limit);
 
     @Query(SELECT + "f.word_id IS NOT NULL ORDER BY f.created_at DESC, w.id")
     public abstract List<WordItem> listFavorites(long userId);
@@ -98,7 +111,11 @@ public abstract class WordDao {
      */
     public List<WordItem> search(long userId, String query) {
         String like = likePattern(query);
-        return like == null ? new ArrayList<>() : listMatches(userId, like);
+        String likeRaw = rawLikePattern(query);
+        if (like == null && likeRaw == null) {
+            return new ArrayList<>();
+        }
+        return listMatches(userId, like != null ? like : likeRaw, likeRaw != null ? likeRaw : like);
     }
 
     /**
@@ -106,7 +123,11 @@ public abstract class WordDao {
      */
     public List<WordItem> searchFavorites(long userId, String query) {
         String like = likePattern(query);
-        return like == null ? new ArrayList<>() : listFavoriteMatches(userId, like);
+        String likeRaw = rawLikePattern(query);
+        if (like == null && likeRaw == null) {
+            return new ArrayList<>();
+        }
+        return listFavoriteMatches(userId, like != null ? like : likeRaw, likeRaw != null ? likeRaw : like);
     }
 
     /**
@@ -114,24 +135,52 @@ public abstract class WordDao {
      */
     public List<WordItem> searchInDeck(long userId, long deckId, String query) {
         String like = likePattern(query);
-        return like == null ? new ArrayList<>() : listDeckMatches(userId, deckId, like);
+        String likeRaw = rawLikePattern(query);
+        if (like == null && likeRaw == null) {
+            return new ArrayList<>();
+        }
+        return listDeckMatches(userId, deckId, like != null ? like : likeRaw, likeRaw != null ? likeRaw : like);
     }
 
-    @Query(SELECT + MATCHES + "ORDER BY CASE WHEN w.search_term LIKE :like THEN 0 ELSE 1 END, w.id LIMIT 50")
-    abstract List<WordItem> listMatches(long userId, String like);
+    @Query(SELECT + MATCHES + "AND " + ACCESSIBLE_DECK
+            + "ORDER BY CASE WHEN w.search_term LIKE :like ESCAPE '\\' "
+            + "OR w.search_term LIKE :likeRaw ESCAPE '\\' THEN 0 ELSE 1 END, w.id LIMIT 50")
+    abstract List<WordItem> listMatches(long userId, String like, String likeRaw);
 
-    @Query(SELECT + "f.word_id IS NOT NULL AND " + MATCHES + "ORDER BY f.created_at DESC, w.id LIMIT 50")
-    abstract List<WordItem> listFavoriteMatches(long userId, String like);
+    @Query(SELECT + "f.word_id IS NOT NULL AND " + ACCESSIBLE_DECK + "AND " + MATCHES
+            + "ORDER BY f.created_at DESC, w.id LIMIT 50")
+    abstract List<WordItem> listFavoriteMatches(long userId, String like, String likeRaw);
 
-    @Query(SELECT + "w.deck_id = :deckId AND " + MATCHES + "ORDER BY w.sort_order, w.id LIMIT 50")
-    abstract List<WordItem> listDeckMatches(long userId, long deckId, String like);
+    @Query(SELECT + "w.deck_id = :deckId AND EXISTS (SELECT 1 FROM decks d WHERE d.id = w.deck_id AND d.deleted = 0) "
+            + "AND " + MATCHES + "ORDER BY w.sort_order, w.id LIMIT 50")
+    abstract List<WordItem> listDeckMatches(long userId, long deckId, String like, String likeRaw);
 
     /**
-     * Mẫu LIKE đã chuẩn hoá; null nếu từ khoá rỗng.
+     * Escape các ký tự đại diện {@code \}, {@code %}, {@code _} cho mệnh đề {@code LIKE ... ESCAPE '\'}.
      */
-    private static String likePattern(String query) {
-        String key = TextNormalizer.stripMarks(query == null ? "" : query.trim().toLowerCase(Locale.ROOT));
-        return key.isEmpty() ? null : "%" + key + "%";
+    public static String escapeLike(String value) {
+        if (value == null || value.isEmpty()) {
+            return "";
+        }
+        return value.replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+    }
+
+    /**
+     * Mẫu LIKE đã bỏ dấu và escape ký tự đại diện; null nếu từ khoá rỗng.
+     */
+    static String likePattern(String query) {
+        String key = TextNormalizer.stripMarks(query == null ? "" : query);
+        return key.isEmpty() ? null : "%" + escapeLike(key) + "%";
+    }
+
+    /**
+     * Mẫu LIKE giữ dấu theo NFKC (cho tiếng Nhật/Trung/Hàn có dakuten/handakuten); null nếu từ khoá rỗng.
+     */
+    static String rawLikePattern(String query) {
+        String key = TextNormalizer.searchKey(query == null ? "" : query, "ja");
+        return key.isEmpty() ? null : "%" + escapeLike(key) + "%";
     }
 
     @Query("SELECT EXISTS (SELECT 1 FROM words WHERE deck_id = :deckId AND search_term = :searchTerm "

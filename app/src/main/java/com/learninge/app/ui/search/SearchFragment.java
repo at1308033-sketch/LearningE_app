@@ -26,6 +26,7 @@ import java.util.List;
  * Tra từ: tìm kiếm và lọc theo Kết quả / Yêu thích / Sổ tay.
  */
 public class SearchFragment extends BaseFragment {
+    private boolean isOpeningNotebook;
 
     public SearchFragment() {
         super(R.layout.fragment_search);
@@ -66,11 +67,28 @@ public class SearchFragment extends BaseFragment {
         binding.cgSearchFilter.setOnCheckedStateChangeListener((group, checkedIds) ->
                 viewModel.setFilter(filterOf(checkedIds.isEmpty() ? View.NO_ID : checkedIds.get(0))));
 
-        binding.btnAddToNotebook.setOnClickListener(v ->
-                viewModel.openAddToNotebook(deckId -> {
-                    if (!isAdded() || deckId <= 0) return;
+        isOpeningNotebook = false;
+        binding.btnAddToNotebook.setOnClickListener(v -> {
+            if (isOpeningNotebook) {
+                return;
+            }
+            isOpeningNotebook = true;
+            binding.btnAddToNotebook.setEnabled(false);
+            viewModel.openAddToNotebook(deckId -> {
+                isOpeningNotebook = false;
+                if (!isAdded() || getView() == null) {
+                    return;
+                }
+                binding.btnAddToNotebook.setEnabled(true);
+                if (deckId <= 0) {
+                    return;
+                }
+                if (navController.getCurrentDestination() != null
+                        && navController.getCurrentDestination().getId() == R.id.search_fragment) {
                     navController.navigate(NavMainDirections.actionGlobalWordEdit(deckId));
-                }));
+                }
+            });
+        });
 
         viewModel.results().observe(getViewLifecycleOwner(), results -> render(binding, adapter, viewModel));
 

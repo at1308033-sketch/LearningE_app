@@ -43,6 +43,14 @@ public class DeckDetailViewModel extends BaseViewModel {
         return exported;
     }
 
+    void consumeExported() {
+        exported.setValue(null);
+    }
+
+    void consumeDeleted() {
+        deleted.setValue(null);
+    }
+
     void export(long deckId, Uri target) {
         services.executors().io().execute(() -> {
             try {

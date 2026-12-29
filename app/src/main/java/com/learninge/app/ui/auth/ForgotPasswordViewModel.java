@@ -37,8 +37,13 @@ public class ForgotPasswordViewModel extends BaseViewModel {
 
     /** Bước 2: gửi đáp án + mật khẩu mới → đăng nhập luôn. */
     void resetPassword(String answer, String newPassword) {
-        services.executors().io().execute(() ->
-                resetResult.postValue(
-                        services.authService().resetPassword(pendingEmail, answer, newPassword)));
+        String email = pendingEmail == null ? "" : pendingEmail;
+        services.executors().io().execute(() -> {
+            Result<User> result = services.authService().resetPassword(email, answer, newPassword);
+            if (result.isOk()) {
+                services.syncScheduler().onSignedIn();
+            }
+            resetResult.postValue(result);
+        });
     }
 }

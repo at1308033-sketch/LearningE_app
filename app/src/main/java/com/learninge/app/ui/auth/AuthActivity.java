@@ -30,9 +30,13 @@ public class AuthActivity extends AppCompatActivity {
      * Mở lại luồng đăng nhập và xóa ngăn xếp của luồng chính. {@code reason} null = người dùng tự đăng xuất.
      */
     public static Intent newTask(Context context, @Nullable ErrorCode reason) {
-        return new Intent(context, AuthActivity.class)
+        Intent intent = new Intent(context, AuthActivity.class)
                 .putExtra(EXTRA_REASON, reason == null ? null : reason.name())
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        if (reason != null) {
+            intent.putExtra(EXTRA_FORCE_LOGIN, true);
+        }
+        return intent;
     }
 
     /**
@@ -42,6 +46,14 @@ public class AuthActivity extends AppCompatActivity {
         return new Intent(context, AuthActivity.class)
                 .putExtra(EXTRA_FORCE_LOGIN, true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+    }
+
+    /**
+     * Mở màn hình đăng nhập từ chế độ Khách mà không xóa ngăn xếp để nút Back quay lại được chế độ Khách.
+     */
+    public static Intent newGuestLoginIntent(Context context) {
+        return new Intent(context, AuthActivity.class)
+                .putExtra(EXTRA_FORCE_LOGIN, true);
     }
 
     public boolean isForceLogin() {
