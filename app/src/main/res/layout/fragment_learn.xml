@@ -195,6 +195,7 @@
             android:id="@+id/rv_topics"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clipChildren="false"
             android:clipToPadding="false"
             android:paddingHorizontal="@dimen/space_3"
             android:paddingBottom="@dimen/space_4"

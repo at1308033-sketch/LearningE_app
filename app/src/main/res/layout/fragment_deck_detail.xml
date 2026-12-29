@@ -57,6 +57,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/space_4"
                 android:layout_marginTop="@dimen/space_3"
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
@@ -65,47 +67,83 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:paddingHorizontal="@dimen/space_2"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="6dp"
                     android:text="@string/tab_learn"
+                    app:autoSizeMaxTextSize="13sp"
+                    app:autoSizeMinTextSize="10sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform"
                     app:icon="@drawable/ic_book_open"
-                    app:iconGravity="textStart" />
+                    app:iconGravity="textStart"
+                    app:iconPadding="4dp"
+                    app:iconSize="16dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_deck_review"
                     style="@style/Widget.LearningE.Button.White"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_2"
+                    android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:paddingHorizontal="@dimen/space_2"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="6dp"
                     android:text="@string/deck_review"
+                    app:autoSizeMaxTextSize="13sp"
+                    app:autoSizeMinTextSize="10sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform"
                     app:icon="@drawable/ic_refresh"
-                    app:iconGravity="textStart" />
+                    app:iconGravity="textStart"
+                    app:iconPadding="4dp"
+                    app:iconSize="16dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_deck_quiz"
                     style="@style/Widget.LearningE.Button.White"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_2"
+                    android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:paddingHorizontal="@dimen/space_2"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="6dp"
                     android:text="@string/quiz_button_label"
+                    app:autoSizeMaxTextSize="13sp"
+                    app:autoSizeMinTextSize="10sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform"
                     app:icon="@drawable/ic_clipboard_check"
-                    app:iconGravity="textStart" />
+                    app:iconGravity="textStart"
+                    app:iconPadding="4dp"
+                    app:iconSize="16dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_deck_export"
                     style="@style/Widget.LearningE.Button.White"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_2"
+                    android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:paddingHorizontal="@dimen/space_2"
                     android:contentDescription="@string/deck_export"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="6dp"
                     android:text="@string/deck_export_short"
+                    app:autoSizeMaxTextSize="13sp"
+                    app:autoSizeMinTextSize="10sp"
+                    app:autoSizeStepGranularity="1sp"
+                    app:autoSizeTextType="uniform"
                     app:icon="@drawable/ic_download"
-                    app:iconGravity="textStart" />
+                    app:iconGravity="textStart"
+                    app:iconPadding="4dp"
+                    app:iconSize="16dp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -117,6 +155,7 @@
                 android:id="@+id/rv_deck_words"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:clipChildren="false"
                 android:clipToPadding="false"
                 android:paddingTop="@dimen/space_2"
                 android:paddingBottom="@dimen/fab_space"

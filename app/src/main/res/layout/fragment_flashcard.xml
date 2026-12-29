@@ -253,8 +253,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:maxLines="1"
                 android:minHeight="@dimen/button_height_l"
+                android:paddingHorizontal="@dimen/space_2"
                 android:text="@string/study_forgot"
+                app:autoSizeMaxTextSize="14sp"
+                app:autoSizeMinTextSize="11sp"
+                app:autoSizeStepGranularity="1sp"
+                app:autoSizeTextType="uniform"
                 app:icon="@drawable/ic_x"
                 app:iconGravity="textStart" />
 
@@ -265,8 +271,14 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/space_3"
                 android:layout_weight="1"
+                android:maxLines="1"
                 android:minHeight="@dimen/button_height_l"
+                android:paddingHorizontal="@dimen/space_2"
                 android:text="@string/study_remembered"
+                app:autoSizeMaxTextSize="14sp"
+                app:autoSizeMinTextSize="11sp"
+                app:autoSizeStepGranularity="1sp"
+                app:autoSizeTextType="uniform"
                 app:icon="@drawable/ic_check"
                 app:iconGravity="textStart" />
         </LinearLayout>

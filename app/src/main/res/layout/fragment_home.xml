@@ -4,17 +4,20 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background">
+    android:background="@color/background"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:id="@+id/ll_home"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
         android:clipToPadding="false"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/space_4"
         android:paddingTop="@dimen/space_4"
-        android:paddingBottom="@dimen/space_4">
+        android:paddingBottom="@dimen/space_5">
 
         <LinearLayout
             android:layout_width="match_parent"

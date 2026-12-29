@@ -41,6 +41,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="-36dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingBottom="@dimen/space_6">
 
@@ -262,7 +264,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/space_2"
-                        app:chipSpacingHorizontal="@dimen/space_2">
+                        app:chipSpacingHorizontal="6dp"
+                        app:chipSpacingVertical="@dimen/space_1">
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip_me_goal_5"
@@ -270,7 +273,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:checkable="true"
-                            android:text="@string/me_goal_5" />
+                            android:text="@string/me_goal_5"
+                            android:textSize="13sp"
+                            app:chipEndPadding="4dp"
+                            app:chipStartPadding="4dp"
+                            app:iconEndPadding="0dp"
+                            app:iconStartPadding="2dp"
+                            app:textEndPadding="4dp"
+                            app:textStartPadding="4dp" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip_me_goal_10"
@@ -278,7 +288,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:checkable="true"
-                            android:text="@string/me_goal_10" />
+                            android:text="@string/me_goal_10"
+                            android:textSize="13sp"
+                            app:chipEndPadding="4dp"
+                            app:chipStartPadding="4dp"
+                            app:iconEndPadding="0dp"
+                            app:iconStartPadding="2dp"
+                            app:textEndPadding="4dp"
+                            app:textStartPadding="4dp" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip_me_goal_15"
@@ -286,7 +303,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:checkable="true"
-                            android:text="@string/me_goal_15" />
+                            android:text="@string/me_goal_15"
+                            android:textSize="13sp"
+                            app:chipEndPadding="4dp"
+                            app:chipStartPadding="4dp"
+                            app:iconEndPadding="0dp"
+                            app:iconStartPadding="2dp"
+                            app:textEndPadding="4dp"
+                            app:textStartPadding="4dp" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip_me_goal_20"
@@ -294,7 +318,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:checkable="true"
-                            android:text="@string/me_goal_20" />
+                            android:text="@string/me_goal_20"
+                            android:textSize="13sp"
+                            app:chipEndPadding="4dp"
+                            app:chipStartPadding="4dp"
+                            app:iconEndPadding="0dp"
+                            app:iconStartPadding="2dp"
+                            app:textEndPadding="4dp"
+                            app:textStartPadding="4dp" />
                     </com.google.android.material.chip.ChipGroup>
 
                     <LinearLayout

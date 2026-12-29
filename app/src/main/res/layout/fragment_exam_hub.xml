@@ -66,11 +66,14 @@
     <androidx.core.widget.NestedScrollView
         android:id="@+id/sv_exam_hub"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
             android:clipToPadding="false"
             android:orientation="vertical"
             android:padding="@dimen/space_4">
@@ -80,6 +83,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="vertical" />
 
             <com.google.android.material.card.MaterialCardView

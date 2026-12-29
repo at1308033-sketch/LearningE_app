@@ -20,9 +20,15 @@
             android:layout_height="56dp"
             android:background="@drawable/bg_pill"
             android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="4dp"
             android:textAppearance="@style/TextAppearance.LearningE.TitleM"
+            app:autoSizeMaxTextSize="16sp"
+            app:autoSizeMinTextSize="11sp"
+            app:autoSizeStepGranularity="1sp"
+            app:autoSizeTextType="uniform"
             tools:backgroundTint="@color/success_container"
-            tools:text="80%"
+            tools:text="100%"
             tools:textColor="@color/success" />
 
         <LinearLayout
@@ -55,6 +61,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/space_2"
                     android:backgroundTint="@color/feat_quiz_container"
+                    android:maxLines="1"
                     android:textColor="@color/feat_quiz"
                     tools:text="Bộ từ" />
             </LinearLayout>

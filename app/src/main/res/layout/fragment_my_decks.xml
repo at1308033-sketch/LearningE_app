@@ -22,7 +22,13 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/space_3"
             android:layout_weight="1"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/space_2"
             android:text="@string/deck_import"
+            app:autoSizeMaxTextSize="14sp"
+            app:autoSizeMinTextSize="11sp"
+            app:autoSizeStepGranularity="1sp"
+            app:autoSizeTextType="uniform"
             app:icon="@drawable/ic_upload"
             app:iconGravity="textStart" />
 
@@ -32,7 +38,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/space_2"
             android:text="@string/deck_create"
+            app:autoSizeMaxTextSize="14sp"
+            app:autoSizeMinTextSize="11sp"
+            app:autoSizeStepGranularity="1sp"
+            app:autoSizeTextType="uniform"
             app:icon="@drawable/ic_plus"
             app:iconGravity="textStart" />
     </LinearLayout>
@@ -86,6 +98,7 @@
             android:id="@+id/rv_decks"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clipChildren="false"
             android:clipToPadding="false"
             android:paddingBottom="@dimen/space_4"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
